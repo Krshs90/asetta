@@ -52,7 +52,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A105 (A124 to A128), A27, A68, then A90 | Marketing site: the B23 fixes, GIFs to video, tests, then Lenis | The landing shares no code with the platform, so this runs beside any batch. A126's false claims and A125's old screenshot first; A27 goes with A125 and A126 (new screenshots and video replace the GIFs); Lenis last, once the layout has settled. If A106 picks one typeface for both apps, A124 follows it. |
-| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A57 to A61, A63, A64, A70 to A73, A80, A81, A82, A85, A131, A133 | Remaining items | As time allows. Founder calls first: D12, A73, A80, A81 and A85. A64 once the D11 marker has `finishedAt`; A71 only if spam arrives. |
+| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A57, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A85, A131, A133 | Remaining items | As time allows. Founder calls first: D12, A73, A80, A81 and A85. A64 once the D11 marker has `finishedAt`; A71 only if spam arrives. |
 
 ## Open items
 
@@ -253,11 +253,10 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
     - [P3] "Need 89.6% average" is always green, however hard the number. Weights are editable here and in the table.
   - **Touches (B25):** `GradeCalculator.tsx`, `GradeOverviewCards.tsx`, `AssessmentBreakdown.tsx`, `NumberField.tsx`.
 
-- [ ] **A120 · Add tab: uploading takes two steps, and a typo makes a new course** · M · risk M · screen P17 · found in B23
+- [ ] **A120 · Add tab: uploading takes two steps** · M · risk M · screen P17 · found in B23
   - **Where:** `components/pages/dashboard-tabs/AddTab.tsx`, `forms/UploadForm.tsx`, `forms/AddAssessmentForm.tsx`.
   - **Found:**
     - [P2] Drop the files, then press "Extract assessments", a full-width disabled bar until then. Start on drop or pick.
-    - [P2] The course field is free text, so "CIS3760" makes a second course (A58). Suggest the semester's courses as the student types.
     - [P2] Marketing copy above the drop zone (A110).
     - [P3] Weight starts at 0 and the date at today; both save if unnoticed.
   - **Touches (B25):** `UploadForm.tsx` with `OnboardingUploadForm.tsx` (A21), `AddAssessmentForm.tsx` (A23).
@@ -466,11 +465,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Problem:** `onError` only logs and closes the editor, so a validation message (empty, over 100 characters) or a Firestore failure never reaches the student, who just sees the old name. One Enter calls `renameCourse` twice: Enter submits, `isRenaming` disables the input, the input loses focus, and `onBlur` submits again. The B11 baseline logged two "Course rename failed" errors for one Enter. A successful second run repeats the same writes, so it does no harm today. The rename also swallows a failed read of the old preferences doc (`console.warn`) and commits without moving it, so the renamed course shows the default color and target.
   - **Fix:** show the error inline, as the color picker's `colorError` already does. Ignore a submit while a rename is running. Fail the rename when the preferences read fails.
 
-- [ ] **A58 · Course names aren't trimmed or capped in the Add form** · S · risk L · found during B11 (`/code-review`)
-  - **Where:** `components/forms/AddAssessmentForm.tsx` (`addDoc` with `...formData` as typed). Check the assessment edit row's save too.
-  - **Problem:** "CIS 3760 " and "CIS 3760" become two courses (two cards, two preferences docs). Rename trims the old name, so on the spaced one it finds none of its assessments and not its preferences doc. There's no length cap either, while rename and upload cap at 100. A name over 1,500 bytes can't be a doc ID even escaped (A13), so its color and target can't save.
-  - **Fix:** trim and cap at 100 wherever a course name is saved (reuse `validateCourseName` from `utils/courseName.ts`).
-
 - [ ] **A59 · Renaming a course onto another course's name replaces that course's preferences** · S · risk L · found during B11 (`/code-review`)
   - **Where:** `hooks/useCourseRename.ts` (`batch.set(newPrefsRef, prefsData)`).
   - **Problem:** renaming "MATH 2050" to an existing "MATH/STAT 2050" merges the two courses' assessments. When the renamed course has a preferences doc, it overwrites the other course's color and target grade. Read from the code, not reproduced. A13 made cross-listed names reachable here; the behavior itself is older.
@@ -602,6 +596,7 @@ Full text and what shipped: archive, "Done items".
 - [x] A53 · The grade breakdown labels a Missed assessment "Pending" or "Overdue" · 2026-10-19, PR #23
 - [x] A54 · Sign-in reads the onboarding status on its own, and a read error sends an onboarded user to onboarding · 2026-10-29, PR #26
 - [x] A56 · The calendar's Today button never opens today · 2026-10-19, PR #23
+- [x] A58 · Course names aren't trimmed or capped in the Add form · 2026-12-19
 - [x] A65 · Scrollbars: one clean look on every OS, no sideways jumps · 2026-10-19, PR #20
 - [x] A67 · Landing scrollbars have the same Chrome bug · 2026-10-19, PR #20
 - [x] A74 · The assessments table's "Submitted" filter shows Missed assessments · 2026-10-29, PR #25

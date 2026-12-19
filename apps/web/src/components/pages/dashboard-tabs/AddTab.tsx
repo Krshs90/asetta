@@ -7,7 +7,7 @@ import EmptyState from "../../ui/EmptyState";
 import PanelHeader from "../../ui/PanelHeader";
 
 const AddTab = memo(function AddTab({ data, urlSemesterId }: TabComponentProps) {
-  const { selectedSemesterId } = data;
+  const { selectedSemesterId, availableCourses, courseColors } = data;
 
   return (
     <div>
@@ -24,7 +24,11 @@ const AddTab = memo(function AddTab({ data, urlSemesterId }: TabComponentProps) 
             <div className="h-px flex-1 bg-border" />
           </div>
 
-          <AddAssessmentForm semesterId={selectedSemesterId} />
+          <AddAssessmentForm
+            semesterId={selectedSemesterId}
+            courses={availableCourses}
+            courseColors={courseColors}
+          />
         </div>
       ) : (
         <EmptyState

@@ -4,14 +4,17 @@ import { useAuth } from "../../contexts/AuthContext";
 import { addDoc } from "firebase/firestore";
 import { getAssessmentsRef } from "../../lib/firebaseUtils";
 import { AddAssessmentFormProps, AssessmentStatus } from "../../types/assessment";
+import { validateCourseName } from "../../utils/courseName";
+import { matchingCourse } from "../../utils/courseSuggestions";
 import { getTodayDateString } from "../../utils/dateUtils";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
+import CourseCombobox from "../ui/CourseCombobox";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import StatusSelect from "../tables/assessments/StatusSelect";
 
-const AddAssessmentForm = ({ semesterId }: AddAssessmentFormProps) => {
+const AddAssessmentForm = ({ semesterId, courses, courseColors }: AddAssessmentFormProps) => {
   const { user } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -45,6 +48,12 @@ const AddAssessmentForm = ({ semesterId }: AddAssessmentFormProps) => {
     e.preventDefault();
     if (!user) return;
 
+    const courseError = validateCourseName(formData.courseName);
+    if (courseError) {
+      setMessage({ text: courseError, type: "error" });
+      return;
+    }
+
     setIsSubmitting(true);
     setMessage({ text: "", type: "" });
 
@@ -53,6 +62,8 @@ const AddAssessmentForm = ({ semesterId }: AddAssessmentFormProps) => {
 
       await addDoc(assessmentRef, {
         ...formData,
+        // Enter submits from inside the field, before leaving it matches the name to a course
+        courseName: matchingCourse(courses, formData.courseName) ?? formData.courseName.trim(),
         createdAt: new Date(),
       });
 
@@ -81,15 +92,16 @@ const AddAssessmentForm = ({ semesterId }: AddAssessmentFormProps) => {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="courseName">
-            Course name/code <span className="text-destructive">*</span>
+            Course <span className="text-destructive">*</span>
           </Label>
-          <Input
-            type="text"
+          <CourseCombobox
             id="courseName"
             name="courseName"
             value={formData.courseName}
-            onChange={handleChange}
-            placeholder="e.g., CS101"
+            onValueChange={(courseName) => setFormData((prev) => ({ ...prev, courseName }))}
+            courses={courses}
+            courseColors={courseColors}
+            placeholder={courses.length > 0 ? "Choose or type a course" : "e.g., CS101"}
             required
           />
         </div>

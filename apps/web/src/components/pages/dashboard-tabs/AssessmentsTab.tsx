@@ -10,7 +10,7 @@ const AssessmentsTab = memo(function AssessmentsTab({ data }: { data: DashboardD
   const router = useRouter();
   const { setActiveTab } = useTab();
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
-  const { selectedSemesterId, assessments, error, courseColors } = data;
+  const { selectedSemesterId, assessments, availableCourses, error, courseColors } = data;
 
   useEffect(() => {
     if (router.query.course && typeof router.query.course === "string") {
@@ -38,6 +38,7 @@ const AssessmentsTab = memo(function AssessmentsTab({ data }: { data: DashboardD
           assessments={assessments}
           error={error}
           semesterId={selectedSemesterId}
+          courses={availableCourses}
           selectedCourse={selectedCourse}
           onBack={handleClearCourseSelection}
           courseColors={courseColors}
@@ -50,6 +51,7 @@ const AssessmentsTab = memo(function AssessmentsTab({ data }: { data: DashboardD
             <AssessmentsTable
               assessments={assessments}
               semesterId={selectedSemesterId}
+              courses={availableCourses}
               courseColors={courseColors}
             />
           )}

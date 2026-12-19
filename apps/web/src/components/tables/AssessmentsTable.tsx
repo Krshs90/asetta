@@ -8,6 +8,8 @@ import { useTab } from "../../contexts/TabContext";
 import { useNow } from "../../hooks/useNow";
 import { getDaysUntil, parseLocalDateTime } from "../../utils/dateUtils";
 import { Assessment, AssessmentStatus, AssessmentsTableProps } from "../../types/assessment";
+import { validateCourseName } from "../../utils/courseName";
+import { coursesForEdit, matchingCourse } from "../../utils/courseSuggestions";
 import { matchesAssessmentFilter } from "../../utils/semesterAssessments";
 import { resolveCourseColor } from "../../constants/courseColors";
 import ConfirmationModal from "../common/ConfirmationModal";
@@ -38,6 +40,7 @@ const filterOptions = [
 const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   assessments,
   semesterId,
+  courses,
   title = "Assessments",
   courseColors,
 }) => {
@@ -51,6 +54,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   const { sortKey, sortOrder, filter, setFilter } = useTableSettings();
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [courseError, setCourseError] = useState<string | null>(null);
   const { showDaysTillDue, showWeight, showNotes } = displayPreferences;
   const now = useNow();
   const [editFormData, setEditFormData] = useState<Assessment>({
@@ -171,6 +175,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   const handleEditClick = (assessment: Assessment) => {
     if (!assessment.id) return;
     setEditingId(assessment.id);
+    setCourseError(null);
     setEditFormData({
       ...assessment,
       notes: assessment.notes || "",
@@ -189,11 +194,25 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     }));
   };
 
+  const editingAssessment = assessments.find((a) => a.id === editingId);
+  const editCourses = editingAssessment
+    ? coursesForEdit(courses, assessments, editingAssessment)
+    : courses;
+
   const handleSaveEdit = async (assessmentId: string) => {
     if (!user) return;
+    const nameError = validateCourseName(editFormData.courseName);
+    setCourseError(nameError);
+    if (nameError) return;
     try {
       const assessmentRef = getAssessmentDocRef(user.uid, semesterId, assessmentId);
-      const { courseName, assignmentName, dueDate, dueTime, weight, status } = editFormData;
+      const { assignmentName, dueDate, dueTime, weight, status } = editFormData;
+      // An untouched name is saved as it is, even when another course is spelled almost the same
+      const courseName =
+        editFormData.courseName === editingAssessment?.courseName
+          ? editFormData.courseName
+          : (matchingCourse(editCourses, editFormData.courseName) ??
+            editFormData.courseName.trim());
       // Only the fields the row edits: the rules refuse the rest of the row's data (its `id`).
       // Saving the edit row is the student's check of the date, so it clears the review flag.
       await updateDoc(assessmentRef, {
@@ -369,6 +388,12 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                   onToggleSelect={() => toggleRowSelection(assessment.id || "")}
                   editFormData={editFormData}
                   onFieldChange={handleEditFormChange}
+                  onCourseChange={(courseName) =>
+                    setEditFormData((prev) => ({ ...prev, courseName }))
+                  }
+                  courses={editCourses}
+                  courseColors={courseColors}
+                  courseError={courseError}
                   onStatusChange={(value) =>
                     setEditFormData((prev) => ({ ...prev, status: value }))
                   }

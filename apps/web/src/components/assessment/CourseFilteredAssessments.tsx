@@ -12,6 +12,7 @@ const CourseFilteredAssessments = ({
   assessments: semesterAssessments,
   error,
   semesterId,
+  courses,
   selectedCourse,
   onBack,
   courseColors,
@@ -71,6 +72,7 @@ const CourseFilteredAssessments = ({
       title={breadcrumb}
       assessments={assessments}
       semesterId={semesterId}
+      courses={courses}
       courseColors={courseColors}
     />
   );

@@ -2,6 +2,7 @@ import { Check, X } from "lucide-react";
 import { Assessment, AssessmentStatus } from "@/types/assessment";
 import { Button } from "../../ui/button";
 import { Checkbox } from "../../ui/checkbox";
+import CourseCombobox from "../../ui/CourseCombobox";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
 import StatusSelect from "./StatusSelect";
@@ -14,6 +15,11 @@ interface AssessmentEditRowProps {
   onFieldChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => void;
+  onCourseChange: (courseName: string) => void;
+  courses: string[];
+  courseColors: Record<string, string>;
+  /** Why the course name can't be saved, shown under the field. */
+  courseError: string | null;
   onStatusChange: (value: AssessmentStatus) => void;
   onSave: () => void;
   onCancel: () => void;
@@ -26,6 +32,10 @@ const AssessmentEditRow = ({
   onToggleSelect,
   editFormData,
   onFieldChange,
+  onCourseChange,
+  courses,
+  courseColors,
+  courseError,
   onStatusChange,
   onSave,
   onCancel,
@@ -47,14 +57,22 @@ const AssessmentEditRow = ({
       <div className="space-y-3">
         <div className="space-y-1.5">
           <Label htmlFor="edit-course">Course</Label>
-          <Input
+          <CourseCombobox
             id="edit-course"
-            type="text"
             name="courseName"
             value={editFormData.courseName}
-            onChange={onFieldChange}
+            onValueChange={onCourseChange}
+            courses={courses}
+            courseColors={courseColors}
             placeholder="Course name"
+            aria-invalid={courseError !== null}
+            aria-describedby={courseError ? "edit-course-error" : undefined}
           />
+          {courseError && (
+            <p id="edit-course-error" role="alert" className="text-sm text-destructive">
+              {courseError}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
@@ -133,15 +151,24 @@ const AssessmentEditRow = ({
         size="sm"
         className="w-full min-w-0"
       />
-      <Input
-        type="text"
-        name="courseName"
-        value={editFormData.courseName}
-        onChange={onFieldChange}
-        placeholder="Course name"
-        aria-label="Course name"
-        className="min-w-0"
-      />
+      <div className="min-w-0">
+        <CourseCombobox
+          name="courseName"
+          value={editFormData.courseName}
+          onValueChange={onCourseChange}
+          courses={courses}
+          courseColors={courseColors}
+          placeholder="Course name"
+          aria-label="Course name"
+          aria-invalid={courseError !== null}
+          aria-describedby={courseError ? "edit-row-course-error" : undefined}
+        />
+        {courseError && (
+          <p id="edit-row-course-error" role="alert" className="mt-1 text-xs text-destructive">
+            {courseError}
+          </p>
+        )}
+      </div>
       <Input
         type="text"
         name="assignmentName"
