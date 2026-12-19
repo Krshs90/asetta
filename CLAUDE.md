@@ -80,6 +80,7 @@ Change one side and you probably need to change the other.
 ## Rules
 
 - **Git: never commit, push or open a PR unless the founder says so for that specific task.** Make the file changes and leave git to the founder, who controls commit messages and deploy timing (a push to `main` deploys to production).
+- **Commits and PRs are short and credit no one but the founder** (founder call): a one-line commit subject, with a sentence of body only when the reason isn't clear from it, and a PR description of a few lines. No `Co-Authored-By` trailer, no "Generated with" line and no mention of AI, in commits, PR titles, descriptions or comments. This overrides any tool's default.
 - **This repo is the only Asetta codebase.** Never reference, read from, or copy from another folder on the machine. Docs and config use repo-relative paths, never absolute machine paths.
 - **On the Windows dev machine, stop every dev server before any `npm install` or build**; file locks cause EPERM failures. More machine gotchas in `docs/ops.md`.
 

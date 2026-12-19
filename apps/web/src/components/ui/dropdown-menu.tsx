@@ -30,8 +30,11 @@ DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+    /** `destructive` for an item that deletes. */
+    variant?: "default" | "destructive";
+  }
+>(({ className, variant = "default", ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
@@ -39,6 +42,8 @@ const DropdownMenuItem = React.forwardRef<
       "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       "data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary",
       "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+      variant === "destructive" &&
+        "text-destructive focus:bg-destructive/10 focus:text-destructive [&_svg]:text-destructive",
       className,
     )}
     {...props}

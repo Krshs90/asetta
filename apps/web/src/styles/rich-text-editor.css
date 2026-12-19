@@ -1,14 +1,13 @@
 @reference "./globals.css";
 
 /* Tiptap content styles (semantic tokens only). The editor chrome (toolbar,
-   container fill, focus ring) is styled in RichTextEditor.tsx / NotesModal.tsx;
+   container fill) is styled in RichTextEditor.tsx and NoteEditor.tsx;
    these rules cover the ProseMirror-generated content markup. */
 
-/* EditorContent's wrapper (RichTextEditor.tsx) scrolls, never this element: one scroller per
-   surface */
 .rich-text-editor .ProseMirror {
   /* text-base: editor content is input text (16px also prevents iOS zoom) */
-  @apply min-h-[200px] text-base text-foreground outline-hidden;
+  @apply min-h-24 text-base text-foreground outline-hidden;
+  overflow-wrap: anywhere;
 }
 
 .rich-text-editor .ProseMirror p {

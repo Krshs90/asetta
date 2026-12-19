@@ -27,7 +27,7 @@ const statusOptions: { value: AssessmentStatus; icon: typeof Clock }[] = [
 
 /* Tinted chip per status (the bg-primary/10 text-primary recipe from standards.md);
    the neutral tint uses foreground/5 so it reads on any surface in both themes.
-   The static map is shared with read-only status chips (NotesModal). */
+   The static map is shared with read-only status chips (the calendar). */
 export const statusTintClasses: Record<AssessmentStatus, string> = {
   "Not started": "bg-foreground/5 text-muted-foreground",
   "In progress": "bg-primary/10 text-primary",

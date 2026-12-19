@@ -502,6 +502,11 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Support (checked 2026-12-19, MDN's data and caniuse):** Chrome and Edge from 139, Safari from 27.3; Firefox not yet (caniuse lists 165, planned for 2027-02-09). The rest keep today's corners.
   - **Not done:** the marketing site, which has its own radii (`apps/landing`).
 
+- [x] **A138 · Notes on the row, row actions in a menu** · M · risk M · UI · test-first · the founder's request, from a student who read the notes icon as an edit button (2026-12-19) (done 2026-12-19)
+  - **Problem:** the note was the first of three icons, beside the pencil and the trash, and a saved note showed only as an amber icon. Writing one opened a pop-up whose Cancel dropped the text without a word.
+  - **Shipped:** the note shows under its assessment and is written there (`RowNote`, `NoteEditor`); "Add note" shows where there is none. Edit, "Copy details" (the pop-up's Copy button, now with the note as plain text instead of its HTML) and Delete are in a "..." menu named after the assessment (`RowMenu`). Notes save as the student types (`useAssessmentAutoSave`, now with `flush`). `NotesModal` and `ui/icons.tsx` are gone. Closes A122's notes finding and A112's repeated button names.
+  - **Long notes (the founder's question: hide them?):** a closed note is always two lines, however long it is, so no row needs a hide button. Settings' "Assessment notes" switch still hides them all.
+
 ## Baselines as recorded
 
 The first baseline (2026-10-10) and every update after it, as each session wrote them. The latest numbers are in `docs/AUDIT.md`.
@@ -1502,3 +1507,17 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - A failed first page load means a script's cookie was never set. Check for the emulator banner before typing any credentials: a page without it is talking to the placeholder project.
   - A broad `closest()` match on `[role=switch]` can land on the card's main switch, as it did here; pick switches by `aria-label` or position.
   - Scripts are in `node_modules/.cache/b25/` (`seed.cjs`, `dev.cjs`, `dump.cjs`, `set-doc.cjs`, `make-link.cjs`, `load-rules.cjs`, `find-uid.cjs`, `emu/`); `npm ci` deletes them.
+
+### 2026-12-19 · the founder's UI requests: squircle corners, course field, notes on the row (A137, A58, A138) (`feat/squircle-corners`, `feat/course-field`, `feat/row-notes`)
+
+- **A137, A58 and A138 done**, one branch each, stacked in that order (each holds the commits before it). Parts of A112, A116, A120 and A122 went with them; those items say what is left. The founder wants UI/UX before the rest of B25, so the batch table now has B26 first; `docs/superpowers/b25-plan.md` no longer lists the notes write.
+- **Calls made:** doubled radii for the squircle (compared at 1, 1.5 and 2 times); near-identical course names join the existing course instead of warning; a closed note is two lines with no hide button per row; the pop-up's Copy button became "Copy details" in the menu, with the note as plain text.
+- **Checks:**
+  - Tests first: `courseSuggestions` and `notes` failed before the code existed, then passed in both zones.
+  - Browser, on scratch emulators (`demo-asetta-ui`, the real rules, no real keys), dev and production builds: the course list by mouse and keyboard, "psyc1000" and "cis3760" joining their courses from both forms, a new course, a blank one refused, a semester with no courses, the single-course view; a note added, reopened from the keyboard, switched mid-word, emptied, refused by the rules and retried, a 30-point note with its sticky toolbar, the link dialog's Escape; Edit, Copy details and Delete from the menu; the Settings switch; the grade calculator's save indicator. Light and dark, 1280, 375 and 320px, no sideways scroll.
+  - The verification loop, and `npm run test:rules` against the running emulator (44 passing).
+  - Not checked: Firefox, Edge, Safari and a real phone. The fallback corners were compared in Chromium by switching the squircle off.
+- **Gotchas:**
+  - A hidden browser tab stretches animation frames to as much as a second, and Tiptap focuses on the next frame: wait for focus before typing, and don't read that delay as the app's (the editor itself is in the page within 50 ms).
+  - Keys sent together can arrive before a menu has focus and pick its first item; wait for the focused item.
+  - Stopping the preview left its Next process on port 3000; it was stopped by PID after checking its command line and start time.

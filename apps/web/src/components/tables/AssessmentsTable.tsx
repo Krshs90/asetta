@@ -27,7 +27,6 @@ import BulkActionsBar from "./assessments/BulkActionsBar";
 import TableHeader from "./assessments/TableHeader";
 import AssessmentRow from "./assessments/AssessmentRow";
 import AssessmentEditRow from "./assessments/AssessmentEditRow";
-import NotesModal from "./assessments/NotesModal";
 
 // Done holds Missed too, so it isn't called Submitted. The keys are older than the labels
 // and stay, so a filter stored by useTableSettings carries over.
@@ -67,7 +66,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     notes: "",
     weight: 0,
   });
-  const [selectedAssessment, setSelectedAssessment] = useState<Assessment | null>(null);
+  const [openNoteId, setOpenNoteId] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [assessmentToDelete, setAssessmentToDelete] = useState<Assessment | null>(null);
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
@@ -175,6 +174,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   const handleEditClick = (assessment: Assessment) => {
     if (!assessment.id) return;
     setEditingId(assessment.id);
+    setOpenNoteId(null);
     setCourseError(null);
     setEditFormData({
       ...assessment,
@@ -231,27 +231,10 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     }
   };
 
-  const handleNotesClick = (assessment: Assessment) => {
-    setSelectedAssessment(assessment);
-  };
-
-  const handleSaveNotes = async (notes: string) => {
-    if (!user || !selectedAssessment?.id) return;
-    try {
-      const assessmentRef = getAssessmentDocRef(user.uid, semesterId, selectedAssessment.id);
-
-      // Strip tags to detect visually-empty notes; empty notes remove the field
-      const strippedContent = notes.replace(/<[^>]*>/g, "").trim();
-      const updateData =
-        strippedContent === ""
-          ? { updatedAt: new Date(), notes: null }
-          : { notes, updatedAt: new Date() };
-
-      await updateDoc(assessmentRef, updateData);
-      setSelectedAssessment(null);
-    } catch (error) {
-      console.error("Error saving notes:", error);
-    }
+  // The listener shows the saved note a moment later; until then the row keeps what was typed
+  const handleNoteClose = (assessmentId: string | undefined, notes: string) => {
+    setLocalAssessments((prev) => prev.map((a) => (a.id === assessmentId ? { ...a, notes } : a)));
+    setOpenNoteId(null);
   };
 
   const handleDeleteClick = (assessment: Assessment) => {
@@ -405,6 +388,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                 <AssessmentRow
                   key={assessment.id}
                   assessment={assessment}
+                  semesterId={semesterId}
                   courseColor={resolveCourseColor(
                     courseColors[assessment.courseName],
                     assessment.courseName,
@@ -418,7 +402,9 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                   onStatusChange={(value) =>
                     assessment.id && handleStatusChange(assessment.id, value)
                   }
-                  onNotesClick={() => handleNotesClick(assessment)}
+                  isNoteOpen={openNoteId === assessment.id}
+                  onNoteOpen={() => setOpenNoteId(assessment.id ?? null)}
+                  onNoteClose={(notes) => handleNoteClose(assessment.id, notes)}
                   onEditClick={() => handleEditClick(assessment)}
                   onDeleteClick={() => handleDeleteClick(assessment)}
                 />
@@ -426,13 +412,6 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
             })}
           </div>
         </div>
-      )}
-      {selectedAssessment && (
-        <NotesModal
-          assessment={selectedAssessment}
-          onClose={() => setSelectedAssessment(null)}
-          onSave={handleSaveNotes}
-        />
       )}
       <ConfirmationModal
         isOpen={showDeleteModal}

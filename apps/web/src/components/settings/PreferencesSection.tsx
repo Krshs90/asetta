@@ -83,7 +83,7 @@ const PreferencesSection = ({ prefs, onPrefChange }: PreferencesSectionProps) =>
           />
           <ToggleRow
             title="Assessment notes"
-            description="Show notes and additional information in the assessments table"
+            description="Show each assessment's note under it in the assessments table"
             checked={prefs.showNotes}
             onCheckedChange={(value) => onPrefChange("showNotes", value)}
           />

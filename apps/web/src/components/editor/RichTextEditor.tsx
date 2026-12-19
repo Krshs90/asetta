@@ -126,6 +126,8 @@ const RichTextEditor = ({
   content,
   onChange,
   placeholder = "Start typing...",
+  autoFocus = false,
+  toolbarEnd,
 }: RichTextEditorProps) => {
   const [showLinkModal, setShowLinkModal] = useState(false);
 
@@ -136,6 +138,10 @@ const RichTextEditor = ({
       Placeholder.configure({ placeholder }),
     ],
     content,
+    onCreate: ({ editor }) => {
+      // Without scrolling: a long note opens at its first line, not at the caret
+      if (autoFocus) editor.commands.focus("end", { scrollIntoView: false });
+    },
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },
@@ -163,9 +169,10 @@ const RichTextEditor = ({
   };
 
   return (
-    /* Fills its container: the toolbar stays put and only the text area scrolls */
-    <div className="rich-text-editor flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap gap-1 border-b border-border p-2">
+    /* Grows with its text, so the page is the only scroller; the toolbar sticks to the top of the
+       window while the text under it scrolls */
+    <div className="rich-text-editor">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 rounded-t-xl border-b border-border bg-card p-2">
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           title="Bold"
@@ -215,8 +222,9 @@ const RichTextEditor = ({
         >
           <Redo2 className="size-4" aria-hidden />
         </ToolbarButton>
+        {toolbarEnd && <div className="ml-auto flex items-center gap-3">{toolbarEnd}</div>}
       </div>
-      <EditorContent editor={editor} className="min-h-0 flex-1 overflow-y-auto p-4" />
+      <EditorContent editor={editor} className="px-4 py-3" />
       {showLinkModal && (
         <LinkModal
           hasSelection={!editor.state.selection.empty}

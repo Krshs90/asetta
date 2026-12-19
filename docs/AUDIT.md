@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A138, D14**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A139, D14**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -47,8 +47,8 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | --- | --- | --- | --- | --- |
 | any | | A117's overflow only | The Courses tab scrolls sideways on phones | A one-line layout fix on a P1 found in B23; it needn't wait for the redesign. |
 | any | | A129 | Self-serve account deletion | The privacy policy already promises it. Server code and a Settings section, so it can go before or with A121. |
-| 1 | B25 | A94, A95, A21, A22, A23, A83 | Simplify and modularize | Test-first wherever logic moves. Before the UI work so each screen is restyled once, in its final files. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
-| 2 | B26 | A106 first; then A107, A108, A109, A112 (with A104, A103, A66); then the screens in this order: A116, A117, A118, A114, A119, A120, A115, A121, A122, A123, A113; A110 and A111 alongside; A69 with A120 | UI/UX implementation | One screen or theme per PR, from B23's findings, each checked in both themes, at 320 to 390px and with the detector re-run. A106 rewrites the rules once (the founder's call: the old rules don't bind), so each screen is restyled once against them. Screens go by how often a student uses them. |
+| 1 | B26 | A106 first; then A107, A108, A109, A112 (with A104, A103, A66); then the screens in this order: A116, A117, A118, A114, A119, A120, A115, A121, A122, A123, A113; A110 and A111 alongside; A69 with A120 | UI/UX implementation | One screen or theme per PR, from B23's findings, each checked in both themes, at 320 to 390px and with the detector re-run. A106 rewrites the rules once (the founder's call: the old rules don't bind), so each screen is restyled once against them. Screens go by how often a student uses them. |
+| 2 | B25 | A94, A95, A21, A22, A23, A83 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A105 (A124 to A128), A27, A68, then A90 | Marketing site: the B23 fixes, GIFs to video, tests, then Lenis | The landing shares no code with the platform, so this runs beside any batch. A126's false claims and A125's old screenshot first; A27 goes with A125 and A126 (new screenshots and video replace the GIFs); Lenis last, once the layout has settled. If A106 picks one typeface for both apps, A124 follows it. |
@@ -177,7 +177,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Found:**
     - [P1] Calendar day cells are `div`s with `onClick` (`calendar/CalendarGrid.tsx`): a keyboard user can't open a day.
     - [P1] The course card's rename pencil is `opacity-0` until hover (`CoursesOverviewTable.tsx`): on a phone or touch laptop renaming can't be found, and a tap on the card navigates away.
-    - [P2] Each of 26 rows has buttons named "Edit assessment", "Delete assessment" and "View or edit notes"; a screen reader hears the same names 26 times. Put the assessment's name in each ("Edit Problem set 1").
     - [P2] Headings skip levels: Settings goes h1 to h3 ("Profile information"); the Add tab h2 to h4 ("Drop PDFs or click to browse").
     - [P2] Calendar chips show status by color alone (WCAG 1.4.1).
     - [P3] Row actions and close buttons are 32px (`icon-sm`): AA's 24px passes, the 44px touch rule doesn't.
@@ -218,7 +217,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Where:** `components/tables/AssessmentsTable.tsx`, `tables/assessments/*`, `utils/semesterAssessments.ts`.
   - **Found:**
     - [P1] "All tasks" lists the term from its first date. In the seeded term nine finished rows come before the first open one; on a 375px phone the first open assessment is about 3,000px down a 7,500px list. "What's due next?" needs a scroll every time. Default to To do, or start at today with past and done rows folded.
-    - [P2] Each row: a full status dropdown, a color dot, course, task, date and year, a relative label, weight and three icon buttons; 26 rows carry 78 icon buttons. On phones each row is a 290px card.
+    - [P2] Each row: a full status dropdown, a color dot, course, task, date and year, a relative label, weight and a menu (the three icon buttons went with A138). On phones each row is still a tall card.
     - [P2] Phones: "Select all (26) / 0 selected" sits above the list all the time; selection belongs behind a "Select" action. The edit form's time field cuts off its icon.
     - [P2] The course view repeats the course on every row; a 0% weight shows an empty cell; there is no search here (the calendar has one).
     - [P3] Every date repeats the year.
@@ -271,9 +270,8 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Touches (B25):** `UserSettings.tsx` (A83), `NotificationsSection.tsx`.
 
 - [ ] **A122 · Overlays** · S · risk L · screen P19 · found in B23
-  - **Where:** `common/ConfirmationModal.tsx`, `tables/assessments/NotesModal.tsx`, `calendar/DayDetailModal.tsx`, `assessment/semester-tabs/ManageSemestersModal.tsx`.
+  - **Where:** `common/ConfirmationModal.tsx`, `calendar/DayDetailModal.tsx`, `assessment/semester-tabs/ManageSemestersModal.tsx`.
   - **Found:**
-    - [P2] Notes save with a "Save notes" button while grades, preferences and colors save on their own; Cancel drops typed notes without a word.
     - [P2] Deleting one row asks "Are you sure ... cannot be undone"; an undo after the delete is quicker and safer.
     - [P2] The day detail is a dead end (A118).
 
@@ -617,14 +615,15 @@ Full text and what shipped: archive, "Done items".
 - [x] A102 · Writing rules for agents (no AI slop) · 2026-10-30, PR #27
 - [x] A132 · A selection with no PDF leaves the upload form's input out of step with its list · 2026-11-01, PR #33
 - [x] A137 · Squircle corners on the platform · 2026-12-19
+- [x] A138 · Notes on the row, row actions in a menu · 2026-12-19
 
 ## Baseline
 
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
-- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
-- Tests (after B25's user doc PR, 2026-11-04): 29 suites, 848 tests per zone, all passing (1,696 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
+- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A138, 2026-12-19): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
+- Tests (after A138, 2026-12-19): 31 suites, 871 tests per zone, all passing (1,742 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits and the live rules' deploy state: `docs/ops.md`.
