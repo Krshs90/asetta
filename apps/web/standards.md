@@ -329,6 +329,14 @@ stays visible in both themes by construction.
 `rounded-2xl` (1.5rem) for large panels. The xl/2xl/3xl values are legacy overrides kept in
 `@theme`.
 
+**Corners are squircles** (founder call): `globals.css` sets `corner-shape: squircle` on every
+element, so a `rounded-*` step needs nothing extra. Where the browser supports it, the same file
+doubles each radius step, because a squircle cuts less off a corner than a circle of the same
+radius; every other browser keeps plain rounded corners at the base values. `rounded-full` is
+always a true circle or pill. CSS that writes its own `border-radius: 9999px` or `50%` also sets
+`corner-shape: round` (`color-picker.css`). No clip-path, mask or library squircles: they cut off
+focus rings and shadows. Emails and the landing site keep plain corners.
+
 **Type**: Manrope everywhere (`--font-sans`/`--font-heading`); headings `font-semibold
 tracking-tight` in **sentence case** ("Welcome back", not "Welcome Back").
 
