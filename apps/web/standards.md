@@ -83,7 +83,7 @@ All new code follows these.
 - **Pure logic goes in `src/utils/`** as typed, testable functions (see `gradeCalculations.ts`).
   Shared constants go in `src/constants/` (see `isCompletedStatus`; never re-inline
   `["Submitted", "Missed"]`).
-- **Shared visuals**: inline SVGs used more than once go in `src/components/ui/icons.tsx`;
+- **Shared visuals**: icons come from `lucide-react`;
   full-screen loading uses `LoadingScreen`; auth-page chrome uses `components/auth/*`.
 
 ### Conventions
@@ -226,7 +226,7 @@ are what make Asetta look like Asetta and not a default shadcn app:
   dividers, typographic rules).
 - **Inputs are filled, not outlined**: resting on the `--input` tonal fill, borderless; focus
   lifts to `card` with a 2px amber ring. Never add borders back to form fields. Exception
-  (founder call): large writing canvases (the notes rich-text editor) keep the tonal fill with
+  (founder call): large writing canvases (the notes rich-text editor) sit on `bg-card` with
   **no** focus ring, because a persistent ring around a writing surface reads as noise.
 - **Buttons are flat fills**: `default` (amber, hover darkens via `--primary-hover`),
   `secondary` (tonal, hover deepens via `--accent`), `ghost`, `link`, `destructive`.
@@ -390,6 +390,10 @@ a tier, the ramp is wrong: update it here, don't invent a sixth size at the call
 - **The notes editor stays slim** (founder call): Tiptap with StarterKit + Link +
   Placeholder only (`components/editor/RichTextEditor.tsx`). Underline and text-align were
   removed on purpose; adding an extension needs a founder decision.
+- **Actions that change or remove a row live in its "..." menu** (founder call; `RowMenu` in
+  `tables/assessments/`), so the row itself only reads and takes notes. Name the trigger after its
+  row ("More actions for Midterm exam"). An item that deletes takes `DropdownMenuItem`'s
+  `variant="destructive"` and comes last.
 
 ### Icons
 
@@ -512,7 +516,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
   and edit rows must all consume it. Never re-declare columns, or headers drift off their data.
   Columns: checkbox · status · course · task · due · (weight) · actions.
 - **Headers are caption tier** (`text-xs font-medium uppercase tracking-wider`); the actions
-  column has **no header label** (icon buttons are self-describing); numeric columns (weight)
+  column has **no header label** (its controls name themselves); numeric columns (weight)
   are right-aligned `tabular-nums` in both header and cells.
 - **The task is the row's emphasized text** (`text-sm font-medium text-foreground`); its
   grouping label (course) is supporting (`text-sm text-muted-foreground`): the content
@@ -520,6 +524,13 @@ never duplicated into component state (duplicating it caused a flicker on switch
 - Rows are tonal cards (`rounded-xl bg-secondary/50`), `p-4` on mobile, tightened to `lg:py-3`
   on desktop; status chips render at the `sm` size and stretch to the status track so the chip
   column reads as a uniform rail.
+- **A note is read and written on its row, never in a pop-up** (founder call; `RowNote` and
+  `NoteEditor` in `tables/assessments/`). Closed, it shows its first two lines as plain text
+  (`notesText`), so a long note never makes a long row; a click anywhere on it opens the editor in
+  the same place, whole. A row without one shows "Add note". One note is open at a time. It saves as
+  the student types (`useAssessmentAutoSave`) and flushes on close, so Done and Escape only close
+  it; a refused save keeps it open with the text and "Try again". Never render stored note HTML in
+  the row.
 - **List rows hover with `transition-colors hover:bg-accent/50`**, the shared row-hover recipe
   (grades breakdown, assessment rows, overlay list rows). Full `hover:bg-accent` is reserved
   for clickable *cards* that navigate (course cards).
@@ -670,8 +681,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
 - **The page keeps its scrollbar strip** (`scrollbar-gutter: stable` on `html`), so content never
   shifts sideways between short and long pages. Never put `scrollbar-gutter` on `*`: it reserves
   a blank strip inside every `overflow-hidden` box.
-- **One scroller per surface**: a scrolling area never sits inside another one. In the notes
-  modal the editor's text area is the scroller; the toolbar stays put.
+- **One scroller per surface**: a scrolling area never sits inside another one. An open note grows
+  with its text and the page scrolls it, while its toolbar sticks to the top of the window.
 
 ### Overlays (the modal recipe)
 

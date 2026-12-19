@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { useAssessmentAutoSave } from "../../hooks/useAssessmentAutoSave";
+import { useAssessmentAutoSave, type AutoSaveStatus } from "../../hooks/useAssessmentAutoSave";
 import { useCoursePreferences } from "../../hooks/useCoursePreferences";
 import { Assessment } from "../../types/assessment";
 import { parseLocalDateTime } from "../../utils/dateUtils";
@@ -28,7 +28,7 @@ interface GradeCalculatorProps {
   selectedCourse: string | null;
   /** The semester's assessments, live from the dashboard's listener. */
   assessments: Assessment[];
-  onAutoSaveStatusChange?: (status: "idle" | "saving" | "saved" | "error", error?: string) => void;
+  onAutoSaveStatusChange?: (status: AutoSaveStatus) => void;
 }
 
 const GradeCalculator: React.FC<GradeCalculatorProps> = ({
@@ -56,8 +56,8 @@ const GradeCalculator: React.FC<GradeCalculatorProps> = ({
   } = useAssessmentAutoSave(user, semesterId);
 
   useEffect(() => {
-    onAutoSaveStatusChange?.(saveStatus, saveError || undefined);
-  }, [saveStatus, saveError, onAutoSaveStatusChange]);
+    onAutoSaveStatusChange?.(saveStatus);
+  }, [saveStatus, onAutoSaveStatusChange]);
 
   // Saved edits drop out once the live data shows them
   useEffect(() => {

@@ -470,7 +470,7 @@ describe("users/{uid}/semesters/{semesterId}/assessments/{assessmentId}", () => 
     });
   });
 
-  it("allows saving and clearing notes (handleSaveNotes)", async () => {
+  it("allows saving and clearing notes (NoteEditor, through useAssessmentAutoSave)", async () => {
     const { uid, db } = newUser();
     const semesterId = await seedSemester(uid);
     const id = await seedAssessment(uid, semesterId);

@@ -1,8 +1,9 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { BookOpen, Check, ChevronsUpDown, CircleAlert, GraduationCap, Loader2 } from "lucide-react";
+import { BookOpen, ChevronsUpDown, CircleAlert, GraduationCap } from "lucide-react";
 import { TabComponentProps } from "../../../types/dashboard";
 import { resolveCourseColor } from "../../../constants/courseColors";
+import type { AutoSaveStatus } from "../../../hooks/useAssessmentAutoSave";
 import GradeCalculator from "../../assessment/GradeCalculator";
 import { Alert, AlertDescription } from "../../ui/alert";
 import { Button } from "../../ui/button";
@@ -15,14 +16,12 @@ import {
 import CourseColorDot from "../../ui/CourseColorDot";
 import EmptyState from "../../ui/EmptyState";
 import PanelHeader from "../../ui/PanelHeader";
+import SaveStatus from "../../ui/SaveStatus";
 
 const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentProps) {
   const router = useRouter();
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
-  const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved" | "error">(
-    "idle",
-  );
-  const [autoSaveError, setAutoSaveError] = useState<string | undefined>();
+  const [autoSaveStatus, setAutoSaveStatus] = useState<AutoSaveStatus>("idle");
   const { selectedSemesterId, assessments, availableCourses, error, courseColors } = data;
 
   useEffect(() => {
@@ -49,14 +48,6 @@ const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentP
     router.push(`${basePath}?tab=add`);
   };
 
-  const handleAutoSaveStatusChange = useCallback(
-    (status: "idle" | "saving" | "saved" | "error", error?: string) => {
-      setAutoSaveStatus(status);
-      setAutoSaveError(error);
-    },
-    [],
-  );
-
   if (!selectedSemesterId) {
     return (
       <EmptyState
@@ -73,27 +64,7 @@ const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentP
         title="Grade calculator"
         actions={
           <>
-            {/* Feedback motion only: the indicator responds to a save the user triggered */}
-            <div className="flex min-h-5 items-center">
-              {autoSaveStatus === "saving" && (
-                <span className="flex items-center gap-2 text-sm text-muted-foreground motion-safe:animate-fade-in">
-                  <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
-                  Saving...
-                </span>
-              )}
-              {autoSaveStatus === "saved" && (
-                <span className="flex items-center gap-2 text-sm text-success motion-safe:animate-fade-in">
-                  <Check className="size-4" aria-hidden />
-                  Saved
-                </span>
-              )}
-              {autoSaveStatus === "error" && autoSaveError && (
-                <span className="flex items-center gap-2 text-sm text-destructive motion-safe:animate-fade-in">
-                  <CircleAlert className="size-4" aria-hidden />
-                  Error saving
-                </span>
-              )}
-            </div>
+            <SaveStatus status={autoSaveStatus} />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -155,7 +126,7 @@ const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentP
           semesterId={selectedSemesterId}
           selectedCourse={selectedCourse}
           assessments={assessments}
-          onAutoSaveStatusChange={handleAutoSaveStatusChange}
+          onAutoSaveStatusChange={setAutoSaveStatus}
         />
       )}
     </div>
