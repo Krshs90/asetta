@@ -7,6 +7,8 @@ export interface CourseFilteredAssessmentsProps {
   assessments: Assessment[];
   error: string | null;
   semesterId: string;
+  /** The semester's course names, offered when an assessment is edited. */
+  courses: string[];
   selectedCourse: string;
   onBack: () => void;
   courseColors: Record<string, string>;

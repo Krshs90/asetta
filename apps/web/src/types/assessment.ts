@@ -21,11 +21,16 @@ export interface Assessment {
 
 export interface AddAssessmentFormProps {
   semesterId: string;
+  /** The semester's course names, offered in the course field. */
+  courses: string[];
+  courseColors: Record<string, string>;
 }
 
 export interface AssessmentsTableProps {
   assessments: Assessment[];
   semesterId: string;
+  /** The semester's course names (every course, in the course-filtered view too). */
+  courses: string[];
   /** Panel title; the course-filtered view passes its breadcrumb here. */
   title?: ReactNode;
   courseColors: Record<string, string>;

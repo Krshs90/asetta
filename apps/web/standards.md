@@ -259,6 +259,12 @@ are what make Asetta look like Asetta and not a default shadcn app:
 - **Date and time fields open their picker from a click anywhere in the field**, at the `Input`
   primitive (`showPicker()`): Chrome and Edge open it only from the small icon otherwise. Don't
   add per-field picker handlers.
+- **A course is picked or typed in `ui/CourseCombobox`**, never a bare text input: it lists the
+  semester's courses, filters as the student types, and offers a name no course has as a new one
+  (founder call). Course names that differ only in case, spaces or separators are one course
+  (`utils/courseSuggestions.ts`), so leaving the field turns "cis3760" into "CIS 3760", and the save
+  applies the same rule (`matchingCourse`) after `validateCourseName`, because Enter submits before
+  the field is left. With no courses yet it is a plain text field.
 - **Numeric fields that live-parse keep the raw string in the field while focused**
   (`assessment/grade-calculator/NumberField.tsx`): the parent owns parsed/clamped numbers,
   the field snaps to canonical on blur. Controlling an input with a value reformatted on
