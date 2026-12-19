@@ -594,7 +594,7 @@ Full text and what shipped: archive, "Done items".
 - [x] A53 · The grade breakdown labels a Missed assessment "Pending" or "Overdue" · 2026-10-19, PR #23
 - [x] A54 · Sign-in reads the onboarding status on its own, and a read error sends an onboarded user to onboarding · 2026-10-29, PR #26
 - [x] A56 · The calendar's Today button never opens today · 2026-10-19, PR #23
-- [x] A58 · Course names aren't trimmed or capped in the Add form · 2026-12-19
+- [x] A58 · Course names aren't trimmed or capped in the Add form · 2026-12-19, PR #36
 - [x] A65 · Scrollbars: one clean look on every OS, no sideways jumps · 2026-10-19, PR #20
 - [x] A67 · Landing scrollbars have the same Chrome bug · 2026-10-19, PR #20
 - [x] A74 · The assessments table's "Submitted" filter shows Missed assessments · 2026-10-29, PR #25
@@ -614,8 +614,8 @@ Full text and what shipped: archive, "Done items".
 - [x] A97 · Clean this file · 2026-10-30, PR #27
 - [x] A102 · Writing rules for agents (no AI slop) · 2026-10-30, PR #27
 - [x] A132 · A selection with no PDF leaves the upload form's input out of step with its list · 2026-11-01, PR #33
-- [x] A137 · Squircle corners on the platform · 2026-12-19
-- [x] A138 · Notes on the row, row actions in a menu · 2026-12-19
+- [x] A137 · Squircle corners on the platform · 2026-12-19, PR #35
+- [x] A138 · Notes on the row, row actions in a menu · 2026-12-19, PR #37
 
 ## Baseline
 

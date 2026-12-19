@@ -361,7 +361,7 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Problem:** it compares each day's midnight with `new Date()` (the current time), which never matches, so the month moves but today's day never opens.
   - **Fix:** compare with the start of today.
 
-- [x] **A58 · Course names aren't trimmed or capped in the Add form** · S · risk L · found during B11 (`/code-review`) (done 2026-12-19)
+- [x] **A58 · Course names aren't trimmed or capped in the Add form** · S · risk L · found during B11 (`/code-review`) (done 2026-12-19, PR #36)
   - **Shipped (the founder's request, 2026-12-19):** the Add form and the edit row use `ui/CourseCombobox`, which offers the semester's courses as the student types (A120's finding, dropped from that item). Both saves go through `validateCourseName` (an empty or over-long name shows an inline error) and `matchingCourse`, so a name that differs only in case, spaces or separators joins the existing course. The edit row leaves out the row's own course when nothing else is in it, so its spelling can still be corrected there.
   - **Where:** `components/forms/AddAssessmentForm.tsx` (`addDoc` with `...formData` as typed). Check the assessment edit row's save too.
   - **Problem:** "CIS 3760 " and "CIS 3760" become two courses (two cards, two preferences docs). Rename trims the old name, so on the spaced one it finds none of its assessments and not its preferences doc. There's no length cap either, while rename and upload cap at 100. A name over 1,500 bytes can't be a doc ID even escaped (A13), so its color and target can't save.
@@ -496,13 +496,13 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Problem:** read from the code, not reproduced: when a picked selection holds no PDF, `processFiles` shows "Please select PDF files only." and returns without resetting the input, which still holds what the dialog just set, while the list still shows the earlier PDFs. Extract then sends the non-PDF files; the route's mimetype filter drops them, so the student sees nothing extracted from the PDFs the list shows. The onboarding form (`OnboardingUploadForm.tsx`) may share the pattern.
   - **Fix:** on that path reset the input to the files the list shows (or clear both), as the validation-error path already clears both; or have `handleUpload` send the `files` the list holds. Check by picking a PDF, then a .docx, then pressing Extract.
 
-- [x] **A137 · Squircle corners on the platform** · S · risk L · UI · the founder's request (2026-12-19) (done 2026-12-19)
+- [x] **A137 · Squircle corners on the platform** · S · risk L · UI · the founder's request (2026-12-19) (done 2026-12-19, PR #35)
   - **Where:** `apps/web/src/styles/globals.css`, `color-picker.css`; the rule is in `standards.md` ("Radius ladder").
   - **Shipped:** `corner-shape: squircle` on every element, true circles for `rounded-full` and the color picker's handles, and doubled radius steps behind `@supports`. Compared at 1, 1.5 and 2 times the radius on the assessments table: at the same radius a squircle looks squarer than today's corners, at 1.5 still a little, at 2 it looks as round.
   - **Support (checked 2026-12-19, MDN's data and caniuse):** Chrome and Edge from 139, Safari from 27.3; Firefox not yet (caniuse lists 165, planned for 2027-02-09). The rest keep today's corners.
   - **Not done:** the marketing site, which has its own radii (`apps/landing`).
 
-- [x] **A138 · Notes on the row, row actions in a menu** · M · risk M · UI · test-first · the founder's request, from a student who read the notes icon as an edit button (2026-12-19) (done 2026-12-19)
+- [x] **A138 · Notes on the row, row actions in a menu** · M · risk M · UI · test-first · the founder's request, from a student who read the notes icon as an edit button (2026-12-19) (done 2026-12-19, PR #37)
   - **Problem:** the note was the first of three icons, beside the pencil and the trash, and a saved note showed only as an amber icon. Writing one opened a pop-up whose Cancel dropped the text without a word.
   - **Shipped:** the note shows under its assessment and is written there (`RowNote`, `NoteEditor`); "Add note" shows where there is none. Edit, "Copy details" (the pop-up's Copy button, now with the note as plain text instead of its HTML) and Delete are in a "..." menu named after the assessment (`RowMenu`). Notes save as the student types (`useAssessmentAutoSave`, now with `flush`). `NotesModal` and `ui/icons.tsx` are gone. Closes A122's notes finding and A112's repeated button names.
   - **Long notes (the founder's question: hide them?):** a closed note is always two lines, however long it is, so no row needs a hide button. Settings' "Assessment notes" switch still hides them all.
@@ -1508,7 +1508,7 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - A broad `closest()` match on `[role=switch]` can land on the card's main switch, as it did here; pick switches by `aria-label` or position.
   - Scripts are in `node_modules/.cache/b25/` (`seed.cjs`, `dev.cjs`, `dump.cjs`, `set-doc.cjs`, `make-link.cjs`, `load-rules.cjs`, `find-uid.cjs`, `emu/`); `npm ci` deletes them.
 
-### 2026-12-19 · the founder's UI requests: squircle corners, course field, notes on the row (A137, A58, A138) (`feat/squircle-corners`, `feat/course-field`, `feat/row-notes`)
+### 2026-12-19 · the founder's UI requests: squircle corners, course field, notes on the row (A137, A58, A138) (`feat/squircle-corners`, PR #35; `feat/course-field`, PR #36; `feat/row-notes`, PR #37)
 
 - **A137, A58 and A138 done**, one branch each, stacked in that order (each holds the commits before it). Parts of A112, A116, A120 and A122 went with them; those items say what is left. The founder wants UI/UX before the rest of B25, so the batch table now has B26 first; `docs/superpowers/b25-plan.md` no longer lists the notes write.
 - **Calls made:** doubled radii for the squircle (compared at 1, 1.5 and 2 times); near-identical course names join the existing course instead of warning; a closed note is two lines with no hide button per row; the pop-up's Copy button became "Copy details" in the menu, with the note as plain text.
