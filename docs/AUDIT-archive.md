@@ -490,6 +490,12 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Problem:** read from the code, not reproduced: when a picked selection holds no PDF, `processFiles` shows "Please select PDF files only." and returns without resetting the input, which still holds what the dialog just set, while the list still shows the earlier PDFs. Extract then sends the non-PDF files; the route's mimetype filter drops them, so the student sees nothing extracted from the PDFs the list shows. The onboarding form (`OnboardingUploadForm.tsx`) may share the pattern.
   - **Fix:** on that path reset the input to the files the list shows (or clear both), as the validation-error path already clears both; or have `handleUpload` send the `files` the list holds. Check by picking a PDF, then a .docx, then pressing Extract.
 
+- [x] **A137 · Squircle corners on the platform** · S · risk L · UI · the founder's request (2026-12-19) (done 2026-12-19)
+  - **Where:** `apps/web/src/styles/globals.css`, `color-picker.css`; the rule is in `standards.md` ("Radius ladder").
+  - **Shipped:** `corner-shape: squircle` on every element, true circles for `rounded-full` and the color picker's handles, and doubled radius steps behind `@supports`. Compared at 1, 1.5 and 2 times the radius on the assessments table: at the same radius a squircle looks squarer than today's corners, at 1.5 still a little, at 2 it looks as round.
+  - **Support (checked 2026-12-19, MDN's data and caniuse):** Chrome and Edge from 139, Safari from 27.3; Firefox not yet (caniuse lists 165, planned for 2027-02-09). The rest keep today's corners.
+  - **Not done:** the marketing site, which has its own radii (`apps/landing`).
+
 ## Baselines as recorded
 
 The first baseline (2026-10-10) and every update after it, as each session wrote them. The latest numbers are in `docs/AUDIT.md`.

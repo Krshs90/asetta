@@ -124,6 +124,35 @@
   }
 }
 
+/* Circles and pills stay true circles; the squircle below would flatten them */
+@utility rounded-full {
+  corner-shape: round;
+}
+
+/*
+  Squircle corners (standards.md, "Radius ladder"). A browser without corner-shape ignores it and
+  keeps the plain rounded corners and the base radii. A squircle cuts less off a corner than a
+  circle of the same radius, so where it applies every radius step doubles to look as round.
+*/
+@layer base {
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
+  }
+
+  @supports (corner-shape: squircle) {
+    :root {
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 2rem;
+      --radius-2xl: 3rem;
+      --radius-3xl: 4rem;
+    }
+  }
+}
+
 @utility pt-safe {
   padding-top: max(1rem, env(safe-area-inset-top));
 }
