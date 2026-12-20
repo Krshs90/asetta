@@ -15,7 +15,7 @@ import { breakdownStatus, type BreakdownStatus } from "../../../utils/gradeCalcu
 import { NEEDS_REVIEW_LABEL } from "../../../utils/urgency";
 import EmptyState from "../../ui/EmptyState";
 import { statusTintClasses } from "../../tables/assessments/StatusSelect";
-import NumberField from "./NumberField";
+import NumberField from "../../ui/NumberField";
 
 interface AssessmentBreakdownProps {
   assessments: Assessment[];

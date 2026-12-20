@@ -35,11 +35,12 @@ export const statusTintClasses: Record<AssessmentStatus, string> = {
   Missed: "bg-destructive/10 text-destructive",
 };
 
+// An open menu keeps its chip on the hover tint, which says whose menu it is
 const chipHoverClasses: Record<AssessmentStatus, string> = {
-  "Not started": "hover:bg-foreground/10",
-  "In progress": "hover:bg-primary/15",
-  Submitted: "hover:bg-success/15",
-  Missed: "hover:bg-destructive/15",
+  "Not started": "hover:bg-foreground/10 data-[state=open]:bg-foreground/10",
+  "In progress": "hover:bg-primary/15 data-[state=open]:bg-primary/15",
+  Submitted: "hover:bg-success/15 data-[state=open]:bg-success/15",
+  Missed: "hover:bg-destructive/15 data-[state=open]:bg-destructive/15",
 };
 
 const sizeClasses = {
@@ -66,7 +67,6 @@ const StatusSelect = ({
         className={cn(
           "inline-flex items-center justify-between gap-1.5 rounded-lg font-medium transition-colors outline-hidden",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "data-[state=open]:ring-2 data-[state=open]:ring-ring",
           "disabled:pointer-events-none disabled:opacity-50",
           sizeClasses[size],
           value ? statusTintClasses[value] : statusTintClasses["Not started"],

@@ -31,7 +31,7 @@ All new code follows these.
   `hooks/useRedirectAfterAuth.ts`); a doc that couldn't be read has no status and goes to the
   dashboard, whose error screen shows it, never to onboarding. A form that starts from the doc
   holds only the user's edits and lays them over the live values (`utils/formEdits.ts`:
-  onboarding's `userData`, Settings' Profile and Notifications cards), so nothing waits on a read
+  onboarding's `userData`, Settings' typed fields), so nothing waits on a read
   of its own. Writes to the doc are plain functions in `hooks/userDocWrites.ts`. The sign-in
   writes run on the server's first answer: the doc is created only when the server says it is
   missing (an offline cache can't, or the app would write a new doc over the real one),
@@ -225,7 +225,7 @@ are what make Asetta look like Asetta and not a default shadcn app:
   `card`), never by hairlines. `--border` exists for true structural rules only (table row
   dividers, typographic rules).
 - **Inputs are filled, not outlined**: resting on the `--input` tonal fill, borderless; focus
-  lifts to `card` with a 2px amber ring. Never add borders back to form fields. Exception
+  lifts to `card` with a 1px neutral ring. Never add borders back to form fields. Exception
   (founder call): large writing canvases (the notes rich-text editor) sit on `bg-card` with
   **no** focus ring, because a persistent ring around a writing surface reads as noise.
 - **Buttons are flat fills**: `default` (amber, hover darkens via `--primary-hover`),
@@ -235,9 +235,9 @@ are what make Asetta look like Asetta and not a default shadcn app:
 - **No gradients, glows, badges-as-decoration, or fixed-dark sections.** Brand surfaces (e.g. the
   auth panel) are tonal bands that follow the active theme.
 - **Headings are solid `foreground`**, with no colored or highlighted words. Amber appears only on
-  primary buttons, the logo, links, focus rings, and today's date in the calendar (a solid amber
-  circle with `text-primary-foreground`, plus a "Today" label where the cell is wide enough, so
-  today never depends on color alone).
+  primary buttons, the logo, links, switches that are on, and today's date in the calendar (a solid
+  amber circle with `text-primary-foreground`, plus a "Today" label where the cell is wide enough,
+  so today never depends on color alone).
 - **Shadows**: `shadow-soft` for elevated cards/panels; nothing heavier without a reason.
 - **Copy**: sentence case, quiet voice; the writing rules in the root `CLAUDE.md` apply.
 
@@ -266,7 +266,7 @@ are what make Asetta look like Asetta and not a default shadcn app:
   applies the same rule (`matchingCourse`) after `validateCourseName`, because Enter submits before
   the field is left. With no courses yet it is a plain text field.
 - **Numeric fields that live-parse keep the raw string in the field while focused**
-  (`assessment/grade-calculator/NumberField.tsx`): the parent owns parsed/clamped numbers,
+  (`ui/NumberField.tsx`): the parent owns parsed/clamped numbers,
   the field snaps to canonical on blur. Controlling an input with a value reformatted on
   every keystroke ("12." re-rendering as "12") resets the caret. A keystroke that leaves no
   number (an emptied field, "-", ".") saves nothing, so deleting a value to retype it never
@@ -321,7 +321,7 @@ Defined in `globals.css` (`:root` = light, `.dark` = dark) and mapped to utiliti
 | `--destructive` | `#DC2626` | `#EF4444` | errors, deletes |
 | `--success` | `#059669` | `#10B981` | success alerts, met criteria |
 | `--border` | `#E5E5E5` | `#2E2E2E` | structural rules only (no decorative borders) |
-| `--ring` | `#D97706` | `#F59E0B` | focus rings |
+| `--ring` | `#737373` | `#8F8F8F` | focus rings; neutral, at least 3:1 on every surface |
 
 **Dark-mode elevation ramp**: four distinct steps, `#141414` page, `#1E1E1E` surface,
 `#292929` fill, `#333333` hover. Soft (no near-black against mid-grey) but every adjacent pair
@@ -450,7 +450,10 @@ a tier, the ramp is wrong: update it here, don't invent a sixth size at the call
 
 ### Quality bar for every screen
 
-- Keyboard: visible `focus-visible` rings on all interactive elements; logical tab order.
+- Keyboard: visible `focus-visible` rings on all interactive elements; logical tab order. Rings are
+  neutral (`--ring`), never amber (founder call): 2px on controls, where only the keyboard shows
+  them, and 1px on text fields, where a click does too. An open menu marks its trigger with the
+  hover fill, never a ring.
 - Existing `aria-label`s and form semantics are preserved or improved, never dropped.
 - Touch targets at least 44px on mobile.
 - Motion is subtle and respects `prefers-reduced-motion`.
@@ -647,21 +650,23 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### Settings page
 
-- One `max-w-3xl` column of stacked `rounded-xl bg-card shadow-soft` cards (Profile,
-  Preferences, Notifications) on a single scroll. No tab bar.
+- One `max-w-2xl` column of titled groups (Profile, Display, Email reminders, Account) on a single
+  scroll. No tab bar. A group is an `h2` over one card (`SettingsSection`) whose rows are divided by
+  hairlines (`SettingsRow`: label and description on the left, control on the right; a field or menu
+  drops under its label on phones). Never a tinted card inside that card, and no explainer under a
+  group's title: the rows explain themselves.
 - **Avatars are initials only** (founder call): `ui/Avatar` renders the first letter
   of the display name. No photo uploads and no icon picker.
-- **Preferences apply instantly**: theme and display toggles persist per field the moment they
-  change. The toggles read the live doc, which shows the local write at once; a refused write is
-  reverted by Firestore and shows an inline destructive alert. No Save button on instant-apply
-  cards.
-- **The reminder timing says when reminders go out**, under its menu for every choice, in the
-  Notifications card and in onboarding's notifications step alike: "Reminders go out at about
-  9:30 AM in your time zone." The menu's trigger is `aria-describedby` that line; the custom-days
-  panel adds only its range ("Choose between 1 and 30 days.").
-- **Profile and Notifications save per card**: each card is its own small form with its own
-  Save button, dirty check of its edits against the live values, and success/error message scoped
-  to the card. A save clears the edits it wrote.
+- **Everything that is picked applies at once** (theme, switches, reminder timing): the controls
+  read the live doc, which shows the local write at once; a refused write is reverted by Firestore
+  and shows an inline destructive alert in its group.
+- **What is typed saves from one bar** (`SaveBar`): the name, the institution and the reminder
+  address. It floats over the bottom of the page while something is unsaved, so showing it moves
+  nothing, and it offers Discard. Enter in a field saves too. A save clears the edits it wrote.
+- **The reminder timing says when reminders go out**, beside its menu for every choice, in the
+  Email reminders group and in onboarding's notifications step alike: "Reminders go out at about
+  9:30 AM in your time zone". The menu's trigger is `aria-describedby` that line; the custom-days
+  row adds only its range ("Choose between 1 and 30 days").
 - Subpages render the slim bar (no semester switcher, no CTA; the greeting stays) plus their
   own in-page page-title-tier heading ("Settings").
   Subpages never show the mobile bottom nav.
@@ -679,8 +684,11 @@ never duplicated into component state (duplicating it caused a flicker on switch
   ignores every `::-webkit-scrollbar` rule on an element that has either. The Firefox rule sits
   behind `@supports not selector(::-webkit-scrollbar)`.
 - **The page keeps its scrollbar strip** (`scrollbar-gutter: stable` on `html`), so content never
-  shifts sideways between short and long pages. Never put `scrollbar-gutter` on `*`: it reserves
-  a blank strip inside every `overflow-hidden` box.
+  shifts sideways between short and long pages. Nothing else may make room for the scrollbar: a
+  menu is never modal (`ui/dropdown-menu.tsx` sets `modal={false}`), because Radix's modal mode hides
+  the scrollbar and pads the body for it a second time, which squeezed every page by 10px whenever a
+  menu opened. Overlays lock the page with `useScrollLock`, which knows about the strip. Never put
+  `scrollbar-gutter` on `*`: it reserves a blank strip inside every `overflow-hidden` box.
 - **One scroller per surface**: a scrolling area never sits inside another one. An open note grows
   with its text and the page scrolls it, while its toolbar sticks to the top of the window.
 

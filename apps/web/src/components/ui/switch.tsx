@@ -7,9 +7,9 @@ interface SwitchProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 /**
- * Asetta switch. Dependency-free (`role="switch"` button, no Radix): tonal
- * `--accent` track when off (one step deeper than list surfaces, like the
- * checkbox), primary amber when on, elevated `--card` thumb. The 44px hit
+ * Asetta switch. Dependency-free (`role="switch"` button, no Radix): a gray track
+ * when off (3:1 against a card, so an off switch is still plainly a switch),
+ * primary amber when on, elevated `--card` thumb. The 44px hit
  * area comes from the padding wrapper; the visible track stays compact.
  */
 const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
@@ -22,7 +22,7 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "group inline-flex min-h-11 min-w-11 items-center justify-center outline-hidden",
+        "group inline-flex min-h-11 min-w-11 items-center justify-end outline-hidden",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
@@ -30,17 +30,17 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
     >
       <span
         className={cn(
-          "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors",
+          "relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors",
           "group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background",
-          checked ? "bg-primary" : "bg-accent",
+          checked ? "bg-primary" : "bg-muted-foreground/75",
         )}
       >
         {/* dark: override justified: the thumb must stay light in both themes;
-            dark bg-card (#1E1E1E) would disappear on the dark accent track (#333) */}
+            dark bg-card (#1E1E1E) would disappear on the dark gray track */}
         <span
           className={cn(
-            "inline-block size-5 rounded-full bg-card shadow-sm dark:bg-foreground motion-safe:transition-transform motion-safe:duration-200",
-            checked ? "translate-x-6" : "translate-x-1",
+            "inline-block size-5 rounded-full bg-card shadow-sm dark:bg-foreground motion-safe:transition-transform motion-safe:duration-150",
+            checked ? "translate-x-[1.125rem]" : "translate-x-0.5",
           )}
         />
       </span>

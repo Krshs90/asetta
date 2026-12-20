@@ -97,7 +97,7 @@ export function profileFromUserDoc(data: DocumentData | undefined): UserProfile 
   return { displayName: data?.displayName || "", institution: data?.institution || "" };
 }
 
-/** The reminder choices the Notifications card edits. */
+/** The reminder choices Settings edits. */
 export interface NotificationSettings {
   emailNotifications: boolean;
   notificationDaysBefore: number;
