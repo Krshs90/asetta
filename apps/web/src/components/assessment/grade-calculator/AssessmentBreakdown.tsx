@@ -26,7 +26,7 @@ interface AssessmentBreakdownProps {
 /* One grid template, two consumers (header + rows): the tableGrid.ts rule
    applied to the breakdown. Columns: assessment · status · weight · mark · points. */
 const gradeGridClass =
-  "hidden lg:grid lg:grid-cols-[minmax(0,1fr)_5rem_7rem_7rem_5rem] lg:items-center lg:gap-4";
+  "hidden lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(5rem,1fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_minmax(5rem,1fr)] lg:items-center lg:gap-4";
 
 /** Icon, tint and label of each row marker; `breakdownStatus` picks the marker. */
 const statusMarkers: Record<
@@ -87,7 +87,7 @@ const AssessmentBreakdown = ({
               return (
                 <div
                   key={assessment.id}
-                  className="rounded-xl bg-secondary/50 p-4 transition-colors hover:bg-accent/50 lg:py-3"
+                  className="rounded-card card-p-4 bg-secondary/50 transition-colors hover:bg-accent/50 lg:py-3"
                 >
                   <div className="space-y-4 lg:hidden">
                     <div className="flex items-center justify-between gap-3">

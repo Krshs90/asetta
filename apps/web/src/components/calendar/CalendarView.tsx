@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, KeyboardEvent, useCallback } from "react";
-import { ChevronLeft, ChevronRight, ChevronsUpDown, Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Download } from "lucide-react";
 import { useNow } from "../../hooks/useNow";
 import { isSameLocalDay, parseLocalDateTime } from "../../utils/dateUtils";
 import { generateICSFile } from "../../utils/icsGenerator";
@@ -195,7 +195,7 @@ const CalendarView = ({ selectedSemester, assessments }: CalendarViewProps) => {
     statusFilterOptions.find((option) => option.value === statusFilter) ?? statusFilterOptions[0];
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="panel-body">
       <PanelHeader
         title={
           <span className="flex flex-1 items-center gap-1 sm:flex-none">
@@ -235,7 +235,7 @@ const CalendarView = ({ selectedSemester, assessments }: CalendarViewProps) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search assessments"
               aria-label="Search assessments"
-              className="order-first h-10 w-full sm:order-none sm:w-48"
+              className="order-first h-10 w-full sm:order-none sm:w-40"
             />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -246,10 +246,10 @@ const CalendarView = ({ selectedSemester, assessments }: CalendarViewProps) => {
                   aria-label="Filter by status"
                 >
                   <span className="min-w-0 truncate">{activeFilter.label}</span>
-                  <ChevronsUpDown className="text-muted-foreground" aria-hidden />
+                  <ChevronDown className="text-muted-foreground" aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-44">
+              <DropdownMenuContent align="end">
                 {statusFilterOptions.map(({ value, label }) => (
                   <DropdownMenuItem
                     key={value}
@@ -280,7 +280,7 @@ const CalendarView = ({ selectedSemester, assessments }: CalendarViewProps) => {
         tabIndex={0}
         onKeyDown={handleKeyDown}
         aria-label="Calendar. Use the arrow keys to change month"
-        className="rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="rounded-card outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <CalendarGrid
           calendarDays={calendarDays}

@@ -79,7 +79,7 @@ const NoteEditor = ({ assessment, semesterId, onClose }: NoteEditorProps) => {
       role="group"
       aria-label={`Note for ${assessment.assignmentName}`}
       onKeyDown={handleKeyDown}
-      className="rounded-xl bg-card"
+      className="rounded-control bg-card"
     >
       <RichTextEditor
         content={initialNotes}
@@ -92,7 +92,14 @@ const NoteEditor = ({ assessment, semesterId, onClose }: NoteEditorProps) => {
         toolbarEnd={
           <>
             <SaveStatus status={status} />
-            <Button type="button" variant="secondary" size="sm" onClick={handleDone}>
+            {/* A part of the toolbar it ends, like the formatting buttons beside it */}
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleDone}
+              className="rounded-part"
+            >
               {status === "error" ? "Try again" : "Done"}
             </Button>
           </>

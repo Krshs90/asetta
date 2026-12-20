@@ -63,7 +63,7 @@ export function CompletionStep() {
       </div>
 
       {state.hasCompletedUpload && (
-        <div className="mb-8 rounded-xl bg-secondary/50 p-6">
+        <div className="mb-8 surface-30 surface-p-5 bg-secondary/50">
           <h3 className="mb-4 text-heading text-foreground">Setup summary</h3>
 
           <div className="grid grid-cols-1 gap-4 text-center md:grid-cols-3">
@@ -100,7 +100,7 @@ export function CompletionStep() {
                     (course: { courseName: string; assessmentCount: number }, index: number) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between rounded-lg bg-card px-3 py-2"
+                        className="flex items-center justify-between rounded-card bg-card px-3 py-2"
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
                           <CourseColorDot
@@ -126,13 +126,13 @@ export function CompletionStep() {
         </div>
       )}
 
-      <div className="mb-8 rounded-xl bg-secondary/50 p-6">
+      <div className="mb-8 surface-30 surface-p-5 bg-secondary/50">
         <h3 className="mb-4 text-heading text-foreground">What&apos;s next?</h3>
 
         <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">
           {nextSteps.map(({ icon: Icon, title, description }) => (
             <div key={title} className="flex items-start gap-3">
-              <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+              <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control bg-primary/10">
                 <Icon className="size-4 text-primary" aria-hidden />
               </div>
               <div>

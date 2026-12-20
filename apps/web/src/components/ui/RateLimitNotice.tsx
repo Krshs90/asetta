@@ -41,7 +41,7 @@ const RateLimitNotice = ({
   };
 
   return (
-    <div className="rounded-xl bg-muted p-5">
+    <div className="rounded-card card-p-5 bg-muted">
       <div className="flex items-start gap-3">
         <Clock className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1 space-y-3">
@@ -58,7 +58,7 @@ const RateLimitNotice = ({
               <div className="flex items-center gap-2">
                 <div className="h-1.5 w-full rounded-full bg-foreground/10">
                   <div
-                    className="h-1.5 rounded-full bg-primary transition-all duration-1000 ease-linear"
+                    className="h-1.5 rounded-full bg-primary transition-[width] duration-1000 ease-linear"
                     style={{ width: `${((retryAfter - countdown) / retryAfter) * 100}%` }}
                   />
                 </div>

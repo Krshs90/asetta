@@ -3,59 +3,193 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+  The assessments list is laid out by its own width, which the sidebar changes and the window's
+  width doesn't tell: cards, then columns, then one for the course too, then columns that
+  share a wide screen between them (tableGrid.ts). Set by
+  `@container/list` around the list.
+*/
+@custom-variant list-sm {
+  @container list (width >= 20rem) {
+    @slot;
+  }
+}
+@custom-variant list-md {
+  @container list (width >= 48rem) {
+    @slot;
+  }
+}
+@custom-variant list-lg {
+  @container list (width >= 56rem) {
+    @slot;
+  }
+}
+@custom-variant list-xl {
+  @container list (width >= 80rem) {
+    @slot;
+  }
+}
+
+/*
   Semantic design tokens (shadcn/ui convention). All code uses ONLY these via
   their utilities (bg-background, text-primary, ...).
   Values are locked in standards.md - change them there and here together.
 */
 :root {
-  --background: #fafafa;
+  --background: #f7f7f6;
   --foreground: #1a1a1a;
   --card: #ffffff;
   --card-foreground: #1a1a1a;
   --popover: #ffffff;
   --popover-foreground: #1a1a1a;
-  --primary: #d97706;
-  --primary-hover: #b45309;
   --primary-foreground: #ffffff;
-  --secondary: #f0efed;
+  --secondary: #f1f1ef;
   --secondary-foreground: #1a1a1a;
-  --muted: #f0efed;
-  --muted-foreground: #6b6b6b;
-  --accent: #e9e7e4;
+  --muted: #f1f1ef;
+  --muted-foreground: #5f5f5b;
+  --accent: #e7e7e4;
   --accent-foreground: #1a1a1a;
   --destructive: #dc2626;
+  --destructive-text: #b91c1e;
   --destructive-foreground: #ffffff;
   --success: #059669;
-  --border: #e5e5e5;
-  --input: #f0efed;
-  --ring: #737373;
+  --success-text: #06704c;
+  --warning: #d97706;
+  --warning-text: #8f5503;
+  --border: #e4e4e1;
+  --input: #f1f1ef;
+  --control: #85857f;
+  --ring: #737370;
 }
 
 .dark {
-  /* Dark elevation ramp: four distinct steps so adjacent surfaces stay soft
-     but never blend together (page -> surface -> fill -> hover):
-     #141414 -> #1e1e1e -> #292929 -> #333333 */
-  --background: #141414;
-  --foreground: #f5f5f4;
-  --card: #1e1e1e;
-  --card-foreground: #f5f5f4;
-  --popover: #1e1e1e;
-  --popover-foreground: #f5f5f4;
-  --primary: #f59e0b;
-  --primary-hover: #d97706;
-  --primary-foreground: #1a1a1a;
-  --secondary: #292929;
-  --secondary-foreground: #f5f5f4;
-  --muted: #292929;
-  --muted-foreground: #a6a6a6;
+  /* Dark elevation ramp: distinct steps so adjacent surfaces stay soft but never blend together
+     (page, card, menu, fill, hover) */
+  --background: #131313;
+  --foreground: #f4f4f3;
+  --card: #1c1c1c;
+  --card-foreground: #f4f4f3;
+  --popover: #242424;
+  --popover-foreground: #f4f4f3;
+  --primary-foreground: #171717;
+  --secondary: #282828;
+  --secondary-foreground: #f4f4f3;
+  --muted: #282828;
+  --muted-foreground: #a8a8a5;
   --accent: #333333;
-  --accent-foreground: #f5f5f4;
-  --destructive: #ef4444;
-  --destructive-foreground: #f5f5f4;
+  --accent-foreground: #f4f4f3;
+  --destructive: #dc2626;
+  --destructive-text: #ff7f73;
+  --destructive-foreground: #ffffff;
   --success: #10b981;
+  --success-text: #4ec491;
+  --warning: #f59e0b;
+  --warning-text: #ea942f;
   --border: #333333;
-  --input: #292929;
-  --ring: #8f8f8f;
+  --input: #282828;
+  --control: #7f7f7b;
+  --ring: #8f8f8c;
+}
+
+/*
+  The student's color (constants/accents.ts): `data-accent` on <html>, set before the first paint in
+  _document. An element can carry its own, which is how the picker draws each swatch. Amber is the
+  default. After the theme blocks, which weigh the same.
+*/
+:root,
+[data-accent="amber"] {
+  --primary: #bb5b01;
+  --primary-hover: #a14d03;
+  --primary-text: #9b4a03;
+}
+.dark,
+.dark [data-accent="amber"] {
+  --primary: #f69815;
+  --primary-hover: #da8503;
+  --primary-text: #f69815;
+}
+[data-accent="green"] {
+  --primary: #1c8742;
+  --primary-hover: #037434;
+  --primary-text: #047032;
+}
+.dark[data-accent="green"],
+[data-accent="green"] .dark,
+.dark [data-accent="green"] {
+  --primary: #76c688;
+  --primary-hover: #60b073;
+  --primary-text: #76c688;
+}
+[data-accent="teal"] {
+  --primary: #058380;
+  --primary-hover: #02706d;
+  --primary-text: #026c69;
+}
+.dark[data-accent="teal"],
+[data-accent="teal"] .dark,
+.dark [data-accent="teal"] {
+  --primary: #6bc3bf;
+  --primary-hover: #54aca9;
+  --primary-text: #6bc3bf;
+}
+[data-accent="blue"] {
+  --primary: #1e72e4;
+  --primary-hover: #015fce;
+  --primary-text: #005cc8;
+}
+.dark[data-accent="blue"],
+[data-accent="blue"] .dark,
+.dark [data-accent="blue"] {
+  --primary: #7fb3ff;
+  --primary-hover: #579bfd;
+  --primary-text: #7fb3ff;
+}
+[data-accent="indigo"] {
+  --primary: #6267e7;
+  --primary-hover: #5354d3;
+  --primary-text: #5050ce;
+}
+.dark[data-accent="indigo"],
+[data-accent="indigo"] .dark,
+.dark [data-accent="indigo"] {
+  --primary: #9da9ff;
+  --primary-hover: #848ffd;
+  --primary-text: #9da9ff;
+}
+[data-accent="violet"] {
+  --primary: #9257d7;
+  --primary-hover: #8044c3;
+  --primary-text: #7d40bf;
+}
+.dark[data-accent="violet"],
+[data-accent="violet"] .dark,
+.dark [data-accent="violet"] {
+  --primary: #c399ff;
+  --primary-hover: #af80ee;
+  --primary-text: #c399ff;
+}
+[data-accent="pink"] {
+  --primary: #cd3d83;
+  --primary-hover: #b82771;
+  --primary-text: #b2206c;
+}
+.dark[data-accent="pink"],
+[data-accent="pink"] .dark,
+.dark [data-accent="pink"] {
+  --primary: #fe81b6;
+  --primary-hover: #e66ba0;
+  --primary-text: #fe81b6;
+}
+[data-accent="graphite"] {
+  --primary: #767572;
+  --primary-hover: #656461;
+  --primary-text: #62615f;
+}
+.dark[data-accent="graphite"],
+[data-accent="graphite"] .dark,
+.dark [data-accent="graphite"] {
+  --primary: #c5c4c2;
+  --primary-hover: #afaeab;
+  --primary-text: #c5c4c2;
 }
 
 @theme inline {
@@ -77,9 +211,22 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-control: var(--control);
   --color-ring: var(--ring);
+}
+
+/*
+  The sidebar's surface: the page with some of the student's color in it. The fills of what sits on
+  it take more of the same, so a button there isn't a gray patch. Held to AA by
+  themeContrast.test.ts.
+*/
+@utility sidebar-tint {
+  background-color: color-mix(in srgb, var(--primary) 7%, var(--background));
+  --secondary: color-mix(in srgb, var(--primary) 13%, var(--background));
+  --accent: color-mix(in srgb, var(--primary) 17%, var(--background));
 }
 
 /*
@@ -124,6 +271,17 @@
   --text-meta--font-weight: 400;
 }
 
+/*
+  Colored text takes a deeper step than a fill of the same name, so `text-primary` on
+  `bg-primary/10` passes 4.5:1 with no second class to remember. After --text-* is cleared above.
+*/
+@theme inline {
+  --text-color-primary: var(--primary-text);
+  --text-color-destructive: var(--destructive-text);
+  --text-color-success: var(--success-text);
+  --text-color-warning: var(--warning-text);
+}
+
 @layer base {
   @media (width >= 40rem) and (pointer: fine) {
     :root {
@@ -140,10 +298,6 @@
 }
 
 @theme {
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-3xl: 2rem;
-
   --shadow-soft: 0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04);
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -156,7 +310,7 @@
   --font-heading:
     Manrope, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
 
-  /* Micro-motion stays under ~150ms so feedback never reads as lag */
+  /* The only two motions: a fade, and a pop-in for what opens. Never a bounce or an overshoot */
   --animate-fade-in: fadeIn 0.15s ease-out;
   --animate-scale-in: scaleIn 0.12s ease-out;
   --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -187,9 +341,100 @@
 }
 
 /*
-  Squircle corners (standards.md, "Radius ladder"). A browser without corner-shape ignores it and
-  keeps the plain rounded corners and the base radii. A squircle cuts less off a corner than a
-  circle of the same radius, so where it applies every radius step doubles to look as round.
+  Corners (standards.md, "Corners"). A corner inside a corner stays parallel to it when
+
+    inner radius = max(0, outer radius - the gap between them)
+
+  so no component picks a radius: each takes its role's, and whatever holds it works the next one
+  out from its own radius and padding. The roles, from the outside in, are surface (a panel, a
+  dialog, a menu), card (a row or a box in one), control (a button, a field, a menu item) and part
+  (a segment in a control). A role passes its result down under the next role's name, never its own:
+  a custom property that read itself would be a cycle.
+
+  Where the gap is as wide as the outer radius, the two corners are too far apart to read as nested
+  and the formula gives 0; --corner-min then keeps a control a control.
+*/
+:root {
+  --corner-scale: 1;
+  --corner-min: 6px;
+  --corner-surface: 30px;
+  --corner-card: 10px;
+  --corner-control: 10px;
+  --corner-part: 6px;
+}
+
+@theme {
+  --radius-*: initial;
+}
+
+@theme inline {
+  --radius-surface: calc(var(--corner-surface) * var(--corner-scale));
+  --radius-card: calc(var(--corner-card) * var(--corner-scale));
+  --radius-control: calc(var(--corner-control) * var(--corner-scale));
+  --radius-part: calc(var(--corner-part) * var(--corner-scale));
+  /* Swatches, the calendar's entries, a focus ring around text */
+  --radius-mark: calc(4px * var(--corner-scale));
+}
+
+/* `surface-30`: a surface with a 30px corner */
+@utility surface-* {
+  --corner-surface: calc(--value(integer) * 1px);
+  border-radius: calc(var(--corner-surface) * var(--corner-scale));
+}
+
+/* `surface-p-5`: its padding, and the corners that leaves for what it holds */
+@utility surface-p-* {
+  padding: --spacing(--value(number));
+  --corner-card: max(var(--corner-min), calc(var(--corner-surface) - --spacing(--value(number))));
+  --corner-control: max(
+    var(--corner-min),
+    calc(var(--corner-surface) - --spacing(--value(number)))
+  );
+}
+
+/* `surface-inset-5`: the same, for a surface whose sections hold the padding */
+@utility surface-inset-* {
+  --corner-card: max(var(--corner-min), calc(var(--corner-surface) - --spacing(--value(number))));
+  --corner-control: max(
+    var(--corner-min),
+    calc(var(--corner-surface) - --spacing(--value(number)))
+  );
+}
+
+@utility card-p-* {
+  padding: --spacing(--value(number));
+  --corner-control: max(var(--corner-min), calc(var(--corner-card) - --spacing(--value(number))));
+}
+
+@utility control-p-* {
+  padding: --spacing(--value(number));
+  --corner-part: max(4px, calc(var(--corner-control) - --spacing(--value(number))));
+}
+
+/* The open tab's panel, and the padding inside it: 10px corners for its contents at both sizes */
+@utility panel {
+  --corner-surface: 26px;
+  border-radius: calc(var(--corner-surface) * var(--corner-scale));
+  @media (width >= 40rem) {
+    --corner-surface: 30px;
+  }
+}
+
+@utility panel-body {
+  --panel-padding: --spacing(4);
+  padding: var(--panel-padding);
+  --corner-card: max(var(--corner-min), calc(var(--corner-surface) - var(--panel-padding)));
+  --corner-control: max(var(--corner-min), calc(var(--corner-surface) - var(--panel-padding)));
+  @media (width >= 40rem) {
+    --panel-padding: --spacing(5);
+  }
+}
+
+/*
+  Every corner is a squircle where the browser can draw one. A squircle of the same radius as a
+  circle cuts less off the corner, so nested ones drift apart by up to a fifth of the gap. At 1.841
+  times the radius it cuts exactly as much, and corners worked out in plain circle terms stay
+  parallel: subtract first, scale last.
 */
 @layer base {
   *,
@@ -197,16 +442,12 @@
   ::after {
     corner-shape: squircle;
   }
+}
 
-  @supports (corner-shape: squircle) {
-    :root {
-      --radius-sm: 0.5rem;
-      --radius-md: 0.75rem;
-      --radius-lg: 1rem;
-      --radius-xl: 2rem;
-      --radius-2xl: 3rem;
-      --radius-3xl: 4rem;
-    }
+/* Outside the layer: the default above is, and would win over a layered value */
+@supports (corner-shape: squircle) {
+  :root {
+    --corner-scale: 1.841;
   }
 }
 

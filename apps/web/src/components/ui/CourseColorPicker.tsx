@@ -115,14 +115,14 @@ const CourseColorPicker = ({
             type="button"
             aria-label={ariaLabel}
             className={cn(
-              "flex h-11 items-center gap-2 rounded-lg bg-input px-3 outline-hidden md:h-9",
+              "flex h-11 items-center gap-2 rounded-control bg-input px-3 outline-hidden md:h-9",
               "transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
               className,
             )}
           >
             <span
               aria-hidden
-              className="size-4 shrink-0 rounded-sm ring-1 ring-inset ring-foreground/10"
+              className="size-4 shrink-0 rounded-mark ring-1 ring-inset ring-foreground/10"
               style={{ backgroundColor: displayColor }}
             />
             <span className="font-mono text-body text-foreground">{displayColor}</span>
@@ -132,14 +132,14 @@ const CourseColorPicker = ({
             type="button"
             aria-label={ariaLabel}
             className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-lg outline-hidden md:size-9",
+              "flex size-11 shrink-0 items-center justify-center rounded-control outline-hidden md:size-9",
               "transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring",
               className,
             )}
           >
             <span
               aria-hidden
-              className="size-4 rounded-sm ring-1 ring-inset ring-foreground/10"
+              className="size-4 rounded-mark ring-1 ring-inset ring-foreground/10"
               style={{ backgroundColor: displayColor }}
             />
           </button>
@@ -178,11 +178,11 @@ const CourseColorPicker = ({
               type="button"
               aria-label={`Use preset ${preset}`}
               onClick={() => commitNow(preset)}
-              className="flex size-8 items-center justify-center rounded-lg outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-8 items-center justify-center rounded-control outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 aria-hidden
-                className="size-4 rounded-sm ring-1 ring-inset ring-foreground/10"
+                className="size-4 rounded-mark ring-1 ring-inset ring-foreground/10"
                 style={{ backgroundColor: preset }}
               />
             </button>

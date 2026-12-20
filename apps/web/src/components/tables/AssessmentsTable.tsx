@@ -1,45 +1,34 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { updateDoc, deleteDoc, deleteField, serverTimestamp } from "firebase/firestore";
-import { ChevronsUpDown, FileText, ListFilter } from "lucide-react";
+import { FileText, ListFilter } from "lucide-react";
 import { getAssessmentDocRef } from "../../lib/firebaseUtils";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTab } from "../../contexts/TabContext";
 import { useNow } from "../../hooks/useNow";
 import { getDaysUntil } from "../../utils/dateUtils";
 import { Assessment, AssessmentStatus, AssessmentsTableProps } from "../../types/assessment";
-import { validateCourseName } from "../../utils/courseName";
-import { coursesForEdit, matchingCourse } from "../../utils/courseSuggestions";
-import { groupByProgress, matchesAssessmentFilter } from "../../utils/semesterAssessments";
+import type { EditFields } from "../../utils/assessmentEdit";
+import { coursesForEdit } from "../../utils/courseSuggestions";
+import { arrangeAssessments, matchesAssessmentFilter } from "../../utils/semesterAssessments";
 import { resolveCourseColor } from "../../constants/courseColors";
 import ConfirmationModal from "../common/ConfirmationModal";
 import { Button } from "../ui/button";
 import EmptyState from "../ui/EmptyState";
 import PanelHeader from "../ui/PanelHeader";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
 import { useTableSettings } from "./assessments/useTableSettings";
 import BulkActionsBar from "./assessments/BulkActionsBar";
 import GroupHeader from "./assessments/GroupHeader";
+import ViewMenu from "./assessments/ViewMenu";
 import AssessmentRow from "./assessments/AssessmentRow";
-import AssessmentEditRow from "./assessments/AssessmentEditRow";
-
-// Done holds Missed too, so it isn't called Submitted. The keys are older than the labels
-// and stay, so a filter stored by useTableSettings carries over.
-const filterOptions = [
-  { value: "all", label: "All tasks" },
-  { value: "not_submitted", label: "To do" },
-  { value: "submitted", label: "Done" },
-];
+import AssessmentEditForm from "./assessments/AssessmentEditForm";
 
 const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   assessments,
   semesterId,
   courses,
   title = "Assessments",
+  summary,
   isOneCourse = false,
   courseColors,
 }) => {
@@ -50,22 +39,11 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   useEffect(() => {
     setLocalAssessments(assessments);
   }, [assessments]);
-  const { filter, setFilter } = useTableSettings();
+  const { filter, setFilter, sort, setSort } = useTableSettings();
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [courseError, setCourseError] = useState<string | null>(null);
   const { showDaysTillDue, showWeight, showNotes } = displayPreferences;
   const now = useNow();
-  const [editFormData, setEditFormData] = useState<Assessment>({
-    id: "",
-    courseName: "",
-    assignmentName: "",
-    dueDate: "",
-    dueTime: "23:59",
-    status: "Not started",
-    notes: "",
-    weight: 0,
-  });
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [assessmentToDelete, setAssessmentToDelete] = useState<Assessment | null>(null);
@@ -81,15 +59,22 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     return getDaysUntil(dueDate, dueTime, now);
   };
 
-  const groups = useMemo(() => {
-    const { open, done } = groupByProgress(
-      localAssessments.filter(({ status }) => matchesAssessmentFilter(status, filter)),
-    );
-    return [
-      { title: "To do", assessments: open },
-      { title: "Done", assessments: done },
-    ].filter(({ assessments: rows }) => rows.length > 0);
-  }, [localAssessments, filter]);
+  // No sort by what the rows don't show
+  const hiddenSorts = [...(isOneCourse ? ["course"] : []), ...(showWeight ? [] : ["weight"])];
+  const activeSort = hiddenSorts.includes(sort) ? "due" : sort;
+
+  // Under a heading that names the course, or in one course's view, the rows don't repeat it
+  const columns = { showCourse: !isOneCourse && activeSort !== "course", showWeight };
+  const colorOf = (courseName: string) => resolveCourseColor(courseColors[courseName], courseName);
+
+  const groups = useMemo(
+    () =>
+      arrangeAssessments(
+        localAssessments.filter((assessment) => matchesAssessmentFilter(assessment, filter, now)),
+        activeSort,
+      ),
+    [localAssessments, filter, now, activeSort],
+  );
   const visibleIds = groups.flatMap(({ assessments: rows }) =>
     rows.map(({ id }) => id ?? "").filter(Boolean),
   );
@@ -160,60 +145,27 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     if (!assessment.id) return;
     setEditingId(assessment.id);
     setOpenNoteId(null);
-    setCourseError(null);
-    setEditFormData({
-      ...assessment,
-      notes: assessment.notes || "",
+  };
+
+  const handleSaveEdit = async (assessmentId: string, fields: EditFields) => {
+    if (!user) return;
+    // Saving the form is the student's check of the date, so it clears the review flag
+    await updateDoc(getAssessmentDocRef(user.uid, semesterId, assessmentId), {
+      ...fields,
+      needsReview: deleteField(),
+      updatedAt: new Date(),
     });
   };
 
-  const handleCancelEdit = () => setEditingId(null);
-
-  const handleEditFormChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-    setEditFormData((prev) => ({
-      ...prev,
-      [name]: name === "weight" ? parseFloat(value) || 0 : value,
-    }));
-  };
-
-  const editingAssessment = assessments.find((a) => a.id === editingId);
-  const editCourses = editingAssessment
-    ? coursesForEdit(courses, assessments, editingAssessment)
-    : courses;
-
-  const handleSaveEdit = async (assessmentId: string) => {
-    if (!user) return;
-    const nameError = validateCourseName(editFormData.courseName);
-    setCourseError(nameError);
-    if (nameError) return;
-    try {
-      const assessmentRef = getAssessmentDocRef(user.uid, semesterId, assessmentId);
-      const { assignmentName, dueDate, dueTime, weight, status } = editFormData;
-      // An untouched name is saved as it is, even when another course is spelled almost the same
-      const courseName =
-        editFormData.courseName === editingAssessment?.courseName
-          ? editFormData.courseName
-          : (matchingCourse(editCourses, editFormData.courseName) ??
-            editFormData.courseName.trim());
-      // Only the fields the row edits: the rules refuse the rest of the row's data (its `id`).
-      // Saving the edit row is the student's check of the date, so it clears the review flag.
-      await updateDoc(assessmentRef, {
-        courseName,
-        assignmentName,
-        dueDate,
-        dueTime,
-        weight,
-        status,
-        needsReview: deleteField(),
-        updatedAt: new Date(),
-      });
-      setEditingId(null);
-    } catch (error) {
-      console.error("Error updating assessment:", error);
-    }
+  // Back to the row's menu, where the edit began. A new date can move the row, so focus also
+  // brings it into the window.
+  const handleEditClose = () => {
+    const closedId = editingId;
+    flushSync(() => setEditingId(null));
+    const menus = document.querySelectorAll<HTMLElement>(`[data-row-menu="${closedId}"]`);
+    Array.from(menus)
+      .find((menu) => menu.offsetParent !== null)
+      ?.focus();
   };
 
   // The listener shows the saved note a moment later; until then the row keeps what was typed
@@ -264,144 +216,116 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="panel-body">
       <PanelHeader
         title={title}
+        summary={summary}
         actions={
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="secondary"
-                className="w-full justify-between sm:w-auto sm:min-w-44"
-                aria-label="Filter assessments"
-              >
-                <span className="min-w-0 truncate">
-                  {filterOptions.find((option) => option.value === filter)?.label ?? "All tasks"}
-                </span>
-                <ChevronsUpDown className="text-muted-foreground" aria-hidden />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-44">
-              {filterOptions.map((option) => (
-                <DropdownMenuItem
-                  key={option.value}
-                  data-selected={filter === option.value}
-                  onSelect={() => setFilter(option.value)}
-                >
-                  {option.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ViewMenu
+            filter={filter}
+            onFilterChange={setFilter}
+            sort={sort}
+            onSortChange={setSort}
+            hiddenSorts={hiddenSorts}
+          />
         }
       />
 
-      {selectedRows.length > 0 && (
-        <BulkActionsBar
-          selectedCount={selectedRows.length}
-          showBulkStatusUpdate={showBulkStatusUpdate}
-          selectedStatus={selectedStatus}
-          onStatusSelect={handleStatusSelect}
-          onConfirmStatusUpdate={() => handleBulkStatusUpdate(selectedStatus as AssessmentStatus)}
-          onCancelStatusUpdate={handleCancelStatusUpdate}
-          onDeleteSelected={() => setShowBulkDeleteModal(true)}
-          onClearSelection={() => setSelectedRows([])}
-        />
-      )}
+      {/* Its own width, not the window's, decides between cards and columns (globals.css). The
+          dialogs stay outside: a container would trap them. */}
+      <div className="@container/list">
+        {selectedRows.length > 0 && (
+          <BulkActionsBar
+            selectedCount={selectedRows.length}
+            showBulkStatusUpdate={showBulkStatusUpdate}
+            selectedStatus={selectedStatus}
+            onStatusSelect={handleStatusSelect}
+            onConfirmStatusUpdate={() => handleBulkStatusUpdate(selectedStatus as AssessmentStatus)}
+            onCancelStatusUpdate={handleCancelStatusUpdate}
+            onDeleteSelected={() => setShowBulkDeleteModal(true)}
+            onClearSelection={() => setSelectedRows([])}
+          />
+        )}
 
-      {groups.length === 0 ? (
-        localAssessments.length === 0 ? (
-          <EmptyState
-            icon={FileText}
-            title="No assessments yet"
-            description="Upload a course outline or add assessments manually to get started."
-            action={
-              <Button type="button" onClick={() => setActiveTab("add")}>
-                Add assessment
-              </Button>
-            }
-          />
+        {groups.length === 0 ? (
+          localAssessments.length === 0 ? (
+            <EmptyState
+              icon={FileText}
+              title="No assessments yet"
+              description="Upload a course outline or add assessments manually to get started."
+              action={
+                <Button type="button" onClick={() => setActiveTab("add")}>
+                  Add assessment
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={ListFilter}
+              title="No assessments found"
+              description="Nothing matches the current filter."
+            />
+          )
         ) : (
-          <EmptyState
-            icon={ListFilter}
-            title="No assessments found"
-            description="Nothing matches the current filter."
-          />
-        )
-      ) : (
-        <div className="space-y-8">
-          {groups.map(({ title: groupTitle, assessments: rows }, groupIndex) => (
-            <section key={groupTitle} className="space-y-2">
-              <GroupHeader
-                title={groupTitle}
-                count={rows.length}
-                showWeight={showWeight}
-                selectAll={
-                  groupIndex === 0 ? { checked: allSelected, onToggle: toggleSelectAll } : undefined
-                }
-              />
-              {rows.map((assessment) => {
-                const daysTillDue = getDaysTillDue(
-                  assessment.dueDate,
-                  assessment.dueTime,
-                  assessment.status,
-                );
-                return editingId === assessment.id ? (
-                  <AssessmentEditRow
-                    key={`editing-${assessment.id}`}
-                    isSelected={selectedRows.includes(assessment.id || "")}
-                    onToggleSelect={() => toggleRowSelection(assessment.id || "")}
-                    editFormData={editFormData}
-                    onFieldChange={handleEditFormChange}
-                    onCourseChange={(courseName) =>
-                      setEditFormData((prev) => ({ ...prev, courseName }))
-                    }
-                    courses={editCourses}
-                    courseColors={courseColors}
-                    courseError={courseError}
-                    onStatusChange={(value) =>
-                      setEditFormData((prev) => ({ ...prev, status: value }))
-                    }
-                    onSave={() => assessment.id && handleSaveEdit(assessment.id)}
-                    onCancel={handleCancelEdit}
-                    showWeight={showWeight}
-                  />
-                ) : (
-                  <AssessmentRow
-                    key={assessment.id}
-                    assessment={assessment}
-                    semesterId={semesterId}
-                    courseColor={
-                      isOneCourse
-                        ? null
-                        : resolveCourseColor(
-                            courseColors[assessment.courseName],
-                            assessment.courseName,
-                          )
-                    }
-                    now={now}
-                    daysTillDue={daysTillDue}
-                    isSelected={selectedRows.includes(assessment.id || "")}
-                    onToggleSelect={() => toggleRowSelection(assessment.id || "")}
-                    showWeight={showWeight}
-                    showDaysTillDue={showDaysTillDue}
-                    showNotes={showNotes}
-                    onStatusChange={(value) =>
-                      assessment.id && handleStatusChange(assessment.id, value)
-                    }
-                    isNoteOpen={openNoteId === assessment.id}
-                    onNoteOpen={() => setOpenNoteId(assessment.id ?? null)}
-                    onNoteClose={(notes) => handleNoteClose(assessment.id, notes)}
-                    onEditClick={() => handleEditClick(assessment)}
-                    onDeleteClick={() => handleDeleteClick(assessment)}
-                  />
-                );
-              })}
-            </section>
-          ))}
-        </div>
-      )}
+          <div className="space-y-8">
+            {groups.map(({ title: groupTitle, assessments: rows }, groupIndex) => (
+              <section key={groupTitle ?? "all"} className="space-y-2">
+                <GroupHeader
+                  title={groupTitle}
+                  courseColor={activeSort === "course" && groupTitle ? colorOf(groupTitle) : null}
+                  count={rows.length}
+                  columns={columns}
+                  selectAll={
+                    groupIndex === 0
+                      ? { checked: allSelected, onToggle: toggleSelectAll }
+                      : undefined
+                  }
+                />
+                {rows.map((assessment) => {
+                  const daysTillDue = getDaysTillDue(
+                    assessment.dueDate,
+                    assessment.dueTime,
+                    assessment.status,
+                  );
+                  return editingId === assessment.id ? (
+                    <AssessmentEditForm
+                      key={`editing-${assessment.id}`}
+                      assessment={assessment}
+                      courses={coursesForEdit(courses, assessments, assessment)}
+                      courseColors={courseColors}
+                      showWeight={showWeight}
+                      onSave={(fields) => handleSaveEdit(assessment.id ?? "", fields)}
+                      onClose={handleEditClose}
+                    />
+                  ) : (
+                    <AssessmentRow
+                      key={assessment.id}
+                      assessment={assessment}
+                      semesterId={semesterId}
+                      courseColor={columns.showCourse ? colorOf(assessment.courseName) : null}
+                      now={now}
+                      daysTillDue={daysTillDue}
+                      isSelected={selectedRows.includes(assessment.id || "")}
+                      onToggleSelect={() => toggleRowSelection(assessment.id || "")}
+                      columns={columns}
+                      showDaysTillDue={showDaysTillDue}
+                      showNotes={showNotes}
+                      onStatusChange={(value) =>
+                        assessment.id && handleStatusChange(assessment.id, value)
+                      }
+                      isNoteOpen={openNoteId === assessment.id}
+                      onNoteOpen={() => setOpenNoteId(assessment.id ?? null)}
+                      onNoteClose={(notes) => handleNoteClose(assessment.id, notes)}
+                      onEditClick={() => handleEditClick(assessment)}
+                      onDeleteClick={() => handleDeleteClick(assessment)}
+                    />
+                  );
+                })}
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
       <ConfirmationModal
         isOpen={showDeleteModal}
         onClose={() => {

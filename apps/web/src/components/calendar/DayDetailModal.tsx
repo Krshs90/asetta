@@ -29,13 +29,13 @@ const DayDetailModal = ({ day, onClose, formatDateTime }: DayDetailModalProps) =
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-card shadow-lg"
+        className="w-full max-w-md surface-30 surface-inset-5 bg-card shadow-lg"
         role="dialog"
         aria-modal="true"
         aria-label={dateLabel}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between px-5 pb-1 pt-4">
+        <div className="flex items-start justify-between px-5 pt-5 pb-1">
           <div>
             <h3 className="text-heading text-foreground">{dateLabel}</h3>
             <p className="text-meta text-muted-foreground">
@@ -54,9 +54,9 @@ const DayDetailModal = ({ day, onClose, formatDateTime }: DayDetailModalProps) =
           </Button>
         </div>
         <div className="px-5 pb-5 pt-3">
-          <div className="max-h-[60vh] space-y-1.5 overflow-y-auto rounded-xl bg-secondary/50 p-1.5">
+          <div className="max-h-[60vh] space-y-1.5 overflow-y-auto">
             {day.assessments.map((assessment) => (
-              <div key={assessment.id} className="rounded-lg bg-card p-3">
+              <div key={assessment.id} className="rounded-card card-p-3 bg-secondary/50">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-body font-medium text-foreground">
@@ -68,7 +68,7 @@ const DayDetailModal = ({ day, onClose, formatDateTime }: DayDetailModalProps) =
                   </div>
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center rounded-lg px-2 py-0.5 text-meta font-medium",
+                      "inline-flex shrink-0 items-center rounded-part px-2 py-0.5 text-meta font-medium",
                       statusTintClasses[assessment.status],
                     )}
                   >
@@ -78,7 +78,7 @@ const DayDetailModal = ({ day, onClose, formatDateTime }: DayDetailModalProps) =
                 <div className="mt-2 text-body text-muted-foreground">
                   <p>Due: {formatDateTime(day.date, assessment.dueTime)}</p>
                   {assessment.needsReview && (
-                    <p className="font-medium text-primary">{NEEDS_REVIEW_LABEL}</p>
+                    <p className="font-medium text-warning">{NEEDS_REVIEW_LABEL}</p>
                   )}
                   {assessment.weight > 0 && <p>Weight: {assessment.weight}%</p>}
                 </div>

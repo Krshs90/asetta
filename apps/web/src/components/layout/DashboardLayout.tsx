@@ -3,8 +3,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import { useTab } from "../../contexts/TabContext";
-import DashboardHeader from "./DashboardHeader";
-import TabNavigationBar from "./TabNavigationBar";
+import AppShell from "./AppShell";
 import { DashboardData } from "../../types/dashboard";
 import LoadErrorScreen from "../ui/LoadErrorScreen";
 import LoadingScreen from "../ui/LoadingScreen";
@@ -26,9 +25,9 @@ const DashboardLayout = ({
   description = "Manage your semesters, track assessments, and stay organized with Asetta.",
   forceSemesterId,
 }: DashboardLayoutProps) => {
-  const { user, loading, userDocError, logout, displayPreferences } = useAuth();
+  const { user, loading, userDocError, displayPreferences } = useAuth();
   const router = useRouter();
-  const { setActiveTab } = useTab();
+  const { activeTab, setActiveTab } = useTab();
   const { showStatsBar } = displayPreferences;
 
   const {
@@ -48,11 +47,6 @@ const DashboardLayout = ({
       router.push("/login");
     }
   }, [user, loading, router]);
-
-  const handleLogout = async () => {
-    await logout();
-    router.push("/login");
-  };
 
   /* Stable identity so the memoized tab components skip re-rendering when an
      unrelated part of the layout (e.g. the active tab) changes */
@@ -88,6 +82,9 @@ const DashboardLayout = ({
     return <LoadErrorScreen error={userDocError} />;
   }
 
+  // One course's assessments are a page inside Courses, as their breadcrumb says
+  const place = activeTab === "assessments" && router.query.course ? "courses" : activeTab;
+
   const counts = [
     { label: "Total", value: stats.total },
     { label: "Complete", value: `${stats.completionRate}%` },
@@ -98,53 +95,44 @@ const DashboardLayout = ({
   ];
 
   return (
-    <div className="min-h-safe-screen bg-background">
+    <AppShell
+      activeTab={place}
+      onSelectTab={setActiveTab}
+      semester={{
+        semesters,
+        setSemesters,
+        activeSemester,
+        isLoading: semestersLoading,
+        tab: activeTab,
+      }}
+    >
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
       </Head>
-      <DashboardHeader
-        onLogout={handleLogout}
-        semesterProps={{
-          semesters,
-          setSemesters,
-          activeSemester,
-          isLoading: semestersLoading,
-        }}
-        onAddAssessment={() => setActiveTab("add")}
-      />
-      {/* pt-2 keeps the bar and tab row reading as one chrome unit (safe-area top
-          offset lives on the header itself) */}
-      <div className="p-4 pt-2 pb-24 md:p-6 md:pt-2 md:pb-6 pl-safe pr-safe">
-        <div className="max-w-7xl mx-auto">
-          <TabNavigationBar />
 
-          {showStatsBar && (
-            // One quiet strip: these counts support the tab, so they never outrank its title
-            <dl className="mt-6 grid grid-cols-3 gap-y-4 rounded-xl bg-card px-4 py-4 shadow-soft sm:px-6 lg:grid-cols-6">
-              {counts.map(({ label, value }) => (
-                <div key={label}>
-                  <dt className="text-meta text-muted-foreground">{label}</dt>
-                  <dd className="mt-0.5 text-item tabular-nums text-foreground">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          <div className="mt-6">
-            <div className="rounded-xl bg-card shadow-soft">
-              {isLoading ? (
-                <div className="flex justify-center py-16">
-                  <LoadingSpinner />
-                </div>
-              ) : (
-                children(childData)
-              )}
+      {showStatsBar && (
+        // One quiet strip: these counts support the tab, so they never outrank its title
+        <dl className="mb-4 grid grid-cols-3 gap-y-4 surface-20 bg-card px-4 py-4 shadow-soft sm:px-5 lg:grid-cols-6">
+          {counts.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-meta text-muted-foreground">{label}</dt>
+              <dd className="mt-0.5 text-item tabular-nums text-foreground">{value}</dd>
             </div>
+          ))}
+        </dl>
+      )}
+
+      <div className="panel bg-card shadow-soft">
+        {isLoading ? (
+          <div className="flex justify-center py-16">
+            <LoadingSpinner />
           </div>
-        </div>
+        ) : (
+          children(childData)
+        )}
       </div>
-    </div>
+    </AppShell>
   );
 };
 

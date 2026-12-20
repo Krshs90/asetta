@@ -228,9 +228,9 @@ export function requiredGradeView(required: number): RequiredGradeView {
 }
 
 // Three semantic tints instead of five raw-palette bands: A reads as success,
-// B/C as the neutral amber, D/F as trouble.
+// B/C as amber, D/F as trouble. Never the student's own color, which could be the green of an A.
 const successTint = "bg-success/10 text-success";
-const primaryTint = "bg-primary/10 text-primary";
+const warningTint = "bg-warning/10 text-warning";
 const destructiveTint = "bg-destructive/10 text-destructive";
 
 /** Letter grade / GPA scale, including the tint chip classes each band renders with. */
@@ -238,12 +238,12 @@ export function getGradeInfo(percentage: number): GradeInfo {
   if (percentage >= 90) return { letter: "A+", gpa: 4.0, tintClass: successTint };
   if (percentage >= 85) return { letter: "A", gpa: 4.0, tintClass: successTint };
   if (percentage >= 80) return { letter: "A-", gpa: 3.7, tintClass: successTint };
-  if (percentage >= 77) return { letter: "B+", gpa: 3.3, tintClass: primaryTint };
-  if (percentage >= 73) return { letter: "B", gpa: 3.0, tintClass: primaryTint };
-  if (percentage >= 70) return { letter: "B-", gpa: 2.7, tintClass: primaryTint };
-  if (percentage >= 67) return { letter: "C+", gpa: 2.3, tintClass: primaryTint };
-  if (percentage >= 63) return { letter: "C", gpa: 2.0, tintClass: primaryTint };
-  if (percentage >= 60) return { letter: "C-", gpa: 1.7, tintClass: primaryTint };
+  if (percentage >= 77) return { letter: "B+", gpa: 3.3, tintClass: warningTint };
+  if (percentage >= 73) return { letter: "B", gpa: 3.0, tintClass: warningTint };
+  if (percentage >= 70) return { letter: "B-", gpa: 2.7, tintClass: warningTint };
+  if (percentage >= 67) return { letter: "C+", gpa: 2.3, tintClass: warningTint };
+  if (percentage >= 63) return { letter: "C", gpa: 2.0, tintClass: warningTint };
+  if (percentage >= 60) return { letter: "C-", gpa: 1.7, tintClass: warningTint };
   if (percentage >= 57) return { letter: "D+", gpa: 1.3, tintClass: destructiveTint };
   if (percentage >= 53) return { letter: "D", gpa: 1.0, tintClass: destructiveTint };
   if (percentage >= 50) return { letter: "D-", gpa: 0.7, tintClass: destructiveTint };
@@ -252,6 +252,6 @@ export function getGradeInfo(percentage: number): GradeInfo {
 
 export function getProgressBarColor(percentage: number): string {
   if (percentage >= 85) return "bg-success";
-  if (percentage >= 60) return "bg-primary";
+  if (percentage >= 60) return "bg-warning";
   return "bg-destructive";
 }

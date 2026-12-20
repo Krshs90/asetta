@@ -55,7 +55,7 @@ const SortableSemesterList = ({
       <p className="mb-2 text-meta text-muted-foreground">
         Drag to reorder. Rename or delete with the icons.
       </p>
-      <div className="max-h-72 overflow-y-auto rounded-xl bg-secondary/50 p-1.5">
+      <div className="flex max-h-72 flex-col gap-1.5 overflow-y-auto">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext
             items={semesters.map((s) => s.id)}

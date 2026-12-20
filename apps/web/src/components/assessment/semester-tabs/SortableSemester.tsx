@@ -61,14 +61,14 @@ function SortableSemester({ semester, isSelected, onEdit, onDelete }: SortableSe
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center justify-between gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-accent/50",
+        "flex items-center justify-between gap-2 rounded-card card-p-3 bg-secondary/50 py-2 transition-colors hover:bg-accent/50",
         isDragging && "bg-accent shadow-lg",
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <button
           type="button"
-          className="cursor-move rounded-sm text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          className="cursor-move rounded-mark text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Reorder ${semester.name}`}
           {...attributes}
           {...listeners}

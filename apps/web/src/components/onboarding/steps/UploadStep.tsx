@@ -66,11 +66,11 @@ export function UploadStep() {
       {state.hasCompletedUpload && state.createdSemesterId && courseBreakdown.length > 0 && (
         <div className="mb-8">
           <p className="mb-2 text-meta text-muted-foreground">Courses detected</p>
-          <div className="rounded-xl bg-secondary/50 p-1.5">
+          <div className="rounded-card card-p-1.5 bg-secondary/50">
             {courseBreakdown.map((course) => (
               <div
                 key={course.courseName}
-                className="flex items-center justify-between gap-2 rounded-lg px-1.5 py-1"
+                className="flex items-center justify-between gap-2 px-1.5 py-1"
               >
                 <span className="flex min-w-0 items-center gap-1">
                   <CourseColorPicker

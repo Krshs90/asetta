@@ -131,39 +131,48 @@ const UserSettings = ({ user, onLogout }: UserSettingsProps) => {
 
   return (
     // noValidate: the page names a bad address itself, beside its field
-    <form onSubmit={handleSave} noValidate className="space-y-8">
-      <ProfileSection
-        name={saved.displayName}
-        accountEmail={user.email}
-        form={form}
-        onChange={setField}
-      />
+    <form onSubmit={handleSave} noValidate className="@container">
+      <div className="grid grid-cols-1 items-start gap-8 @min-[68rem]:grid-cols-2">
+        <div className="min-w-0 space-y-8">
+          <ProfileSection
+            name={saved.displayName}
+            accountEmail={user.email}
+            form={form}
+            onChange={setField}
+          />
 
-      <DisplaySection prefs={displayPreferences} onPrefChange={applyDisplay} error={displayError} />
+          <DisplaySection
+            prefs={displayPreferences}
+            onPrefChange={applyDisplay}
+            error={displayError}
+          />
+        </div>
+        <div className="min-w-0 space-y-8">
+          <RemindersSection
+            settings={reminders}
+            onApply={applyReminders}
+            email={form.email}
+            onEmailChange={(email) => setField("email", email)}
+            emailStatus={
+              // The account's own address needs no confirming, so it has no status to show
+              emailStatus !== null &&
+              emailStatus !== "account" && (
+                <EmailConfirmationStatus
+                  status={emailStatus}
+                  accountEmail={user.email}
+                  saved={emailIsSaved}
+                  linkState={linkState}
+                  sending={linkSending}
+                  onSendLink={sendConfirmLink}
+                />
+              )
+            }
+            error={remindersError}
+          />
 
-      <RemindersSection
-        settings={reminders}
-        onApply={applyReminders}
-        email={form.email}
-        onEmailChange={(email) => setField("email", email)}
-        emailStatus={
-          // The account's own address needs no confirming, so it has no status to show
-          emailStatus !== null &&
-          emailStatus !== "account" && (
-            <EmailConfirmationStatus
-              status={emailStatus}
-              accountEmail={user.email}
-              saved={emailIsSaved}
-              linkState={linkState}
-              sending={linkSending}
-              onSendLink={sendConfirmLink}
-            />
-          )
-        }
-        error={remindersError}
-      />
-
-      <AccountSection user={user} onLogout={onLogout} />
+          <AccountSection user={user} onLogout={onLogout} />
+        </div>
+      </div>
 
       {(profileChanged || emailChanged || saving) && (
         <SaveBar

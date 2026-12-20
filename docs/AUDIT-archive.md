@@ -20,6 +20,7 @@ New session log entries go at the bottom.
 | D10 | How should upload extraction read a numeric date whose day and month could swap ("03/04/2026"), when nothing in the outline settles the order? | Nothing (B8 shipped the safe default) | **Keep flagging for review, never guess.** (2026-10-11) What B8 shipped stays. **As shipped (B8):** if another numeric date in the same outline can only be one order ("15/04/2026" is day first, "04/15/2026" month first), every date in it is read that way. Otherwise the assessment is kept, dated the upload day and flagged "Check the due date" (`needsReview`), and Gemini is told to leave such a date empty. **Options:** (a) keep flagging (no wrong dates; costs a manual fix only for outlines where every numeric date has a day of 12 or less, which is rare in a full outline); (b) assume month first, the old silent behavior (US style, wrong for day-first outlines, common in Canada); (c) assume day first (the reverse). **Recommended: (a).** A wrong date that looks right is worse than a flagged one: reminders and the "Due in N days" label trust it. A cheap improvement either way: put the outline's raw date text in the flagged assessment's notes so the fix takes one look. |
 | D11 | Existing users whose reminder address isn't their account email: since B12 (A17) their reminders go to the account email until they confirm the address. Leave it, mark today's addresses confirmed, or email each a link once? | A17 follow-up | **Leave every current address confirmed.** (2026-10-18) The founder doesn't want A17 to touch current users: an address saved before A17 counts as confirmed, and only an address a student saves from now on gets the confirm link. **Shipped (PR #18):** the reminder cron's first run after the deploy marks each user's saved address as `verifiedEmail`, once (`migrations/d11-existing-addresses`), skipping blank or invalid addresses and anyone who already confirmed one through a link. Addresses saved between the B12 deploy (2026-10-16) and that run count as existing too. Removing the one-time code later is A64. |
 | D13 | One domain: which layout for the marketing site and the platform? | A98 | **(a): the platform moves to `app.asetta.me`, the marketing site to `asetta.me`.** (2026-10-30) A subdomain of the `asetta.me` the founder already owns, so nothing to buy: a DNS record and the domain added to the Vercel project. **Options were:** (a) the platform moves to `app.asetta.me`, the marketing site takes `asetta.me` (and `www` redirects to it): two Vercel projects as today, the most common SaaS layout, the smallest change; (b) one host, `asetta.me`, through Next.js multi-zones (Vercel Microfrontends): the landing project serves `asetta.me` and hands the platform's paths (`/login`, `/register`, `/dashboard/*`, `/settings`, `/onboarding`, `/api/*` and the platform's assets) to the platform project; two apps still, more routing config, every new platform route must be added to the list; (c) merge both into one Next.js app: the largest change (Next 15 vs 16, two design systems, two deploys become one). **Recommended: (a).** Today's split (the app on the bare domain, marketing on `www`) is the unusual part, not the use of two apps. Details and the migration checklist in A98. |
+| D14 | What should the platform's header be? | A115 | **(b): a sidebar** (2026-12-19). **Options were:** (a) one bar: logo, semester, the four tabs, Add and the avatar on one line, no greeting, and a short line by the tab's title ("1 overdue, 4 due this week") in place of the statistics strip; (b) a sidebar with the same parts, which costs about 200px of every desktop screen; (c) the two rows of today, with a greeting that says what is next. Phones keep the bottom bar in all three. **Recommended: (a).** It gives back a row on every screen and drops the part that says nothing. |
 
 ## Done items
 
@@ -535,6 +536,56 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Where:** the button row under the file list in `apps/web/src/components/forms/UploadForm.tsx` (`Extract assessments`, `flex-1`, beside `Clear files`).
   - **Problem:** with a file listed, at 320px the row is wider than the panel: "Clear files" ends past the card's right edge (the page itself doesn't scroll sideways). At 375 and 390px it fits. The markup is older than B25.
   - **Fix:** let the row wrap or stack on narrow screens (`flex-wrap`, or the Extract button full width with Clear below it), or fold it into A120's Add tab redesign. Check at 320px with a file listed, in both themes.
+
+- [x] **A144 · Full-width pages, a sidebar that collapses, and a real edit form** · M · risk M · UI · the founder's request (2026-12-19) (done 2026-12-19, PR #40)
+  - **Width:** no max width on the content. The list shares a wide screen between its columns, courses fit as many cards as there is room for, the grade table spreads, and Add and Settings go to two columns.
+  - **Sidebar:** its own surface in a tint of the student's color, and a button that collapses it to icons with their names on hover and focus. Kept per browser.
+  - **Editing:** was six unlabeled fields squeezed into a row's columns, with a check and an X, and a failed save said nothing. Now a labeled form in the same place (`AssessmentEditForm`), with errors under their fields, Enter and Escape, and the focus handed back. Its rules are `checkEdit`.
+
+- [x] **A143 · A sidebar, one menu for the list, and concentric corners** · L · risk M · UI · the founder's request (2026-12-19) (done 2026-12-19, PR #40)
+  - **Sidebar (D14):** `layout/AppShell`, `Sidebar`, `BottomNav` and `UserMenu` replace the header and tab bar, on Settings too. "Add" moves to the panel's corner, and a line under the title says what is overdue and due this week.
+  - **One menu:** the filter and the sort became one (`ViewMenu`), with three sorts in place of five. Chronological is the default.
+  - **The list lays out by its own width** (container variants), since the sidebar takes 240px of the window.
+  - **Corners:** measured on every screen, menu and dialog at 1280 and 375px. Of 1,772 nested pairs, 230 had corners within reach of each other: 7 ran parallel, 223 didn't, and 336 more were as round as what held them, or rounder. The cause was a 16px panel with 24px of padding. Radii are now worked out from the outside in with CSS variables, by role, and Tailwind's own are gone (`styles/corners.test.ts`).
+  - **Squircles:** subtracting the padding from squircle radii leaves the corner gap up to 19% too wide. Subtracting in circle terms and scaling by 1.841 keeps it within 3%.
+
+- [x] **A115 · App bar and tabs** · S · risk L · screen P12 · found in B23 (done 2026-12-19, PR #40)
+  - **Shipped (A143):** a sidebar from `lg` up (D14, the founder's pick), a bar without the greeting below it. Assessments comes first, a course's assessments mark Courses, and the Add tab has one "Add assessment".
+  - **Where:** `components/layout/DashboardHeader.tsx`, `TabNavigationBar.tsx`, `DashboardLayout.tsx`.
+  - **Founder (2026-12-19):** the greeting still looks wrong, and the whole header may change. D14 has the options.
+  - **Found:**
+    - [P2] On a 320px phone the greeting is cut to "E...": the semester, "+" and avatar take the bar.
+    - [P2] Opening a course from Courses moves the underline to Assessments while the panel says "Courses / CIS 3760": the tab and the breadcrumb disagree. Screen P14 (course view).
+    - [P2] The bar's "Add assessment" opens the Add tab, which ends in its own "Add assessment" button: two amber buttons with one label on one screen. Screen P17.
+    - [P3] The tabs read Courses, Assessments, Grades, Calendar while Assessments is the default; put the default first.
+  - **Touches (B25):** `components/pages/UnifiedDashboardPage.tsx` (396 lines, A22).
+
+- [x] **A141 · Consistent controls, even columns, sorts, accessible colors and a color of your own** · L · risk M · UI · the founder's request (2026-12-19) (done 2026-12-19, PR #40)
+  - **Menus:** the status chip was 13px and its menu 15px. Every control's text is `text-body`, its menu items match it, and every menu uses the same chevron.
+  - **Motion:** buttons shrank 2% when pressed and progress bars slid. Only fades and pop-ins are left, plus the switch's thumb and the rate-limit countdown.
+  - **Table:** the course has its own column, every column is left-aligned with the same gap, and weight sits beside its neighbors instead of across a 16rem gap. Earliest due is the default again; latest due, to do first, by course and heaviest first can be picked, and "Overdue" and "Due this week" are new filters.
+  - **Colors:** eight pairs failed AA, as low as 2.7:1 (A104, A107). The neutrals are one family, dark menus stand off the card, and colored text has its own deeper step.
+  - **A color of your own:** eight in Settings, Display, kept in the browser like the theme, so no Firestore field or rules deploy. Status, urgency and grade colors never change with it (`--warning` is new).
+  - **Fixed on the way:** the header sat 20px inside the page's edges above 1328px.
+
+- [x] **A104 · White on amber is below AA contrast in light mode** · S · risk L · UI · found during B22 (`/code-review`) · B26 (done 2026-12-19, PR #40)
+  - **Shipped (A141):** the light theme's amber is #bb5b01, 4.6:1 under white text, on every primary button and the calendar's today.
+  - **Where:** the light theme's `--primary` (#d97706) with `--primary-foreground` (#ffffff) in `apps/web/src/styles/globals.css`: primary buttons, and today's number in the calendar (A86).
+  - **Problem:** about 3.2:1, below WCAG AA's 4.5:1 for text under 18px (14px button labels, the calendar's day number). Dark mode (#f59e0b with #1a1a1a) is about 9:1.
+  - **Fix:** in the redesign, a light-mode pair that reaches 4.5:1 (dark text on amber, or a deeper amber such as `--primary-hover` #b45309, about 5:1, for filled surfaces), checked on every primary button and the calendar in both themes.
+  - **Done when:** every white-on-amber text in light mode reaches 4.5:1, or is 18px and up (3:1).
+
+- [x] **A107 · Text on tints, amber text and placeholders fail AA contrast** · M · risk L · theme · found in B23 (detector, both themes) · covers A104 (done 2026-12-19, PR #40)
+  - **Shipped (A141):** every color has a fill and a deeper text step (`--text-color-*`), so text on its own tint passes; placeholders are `muted-foreground`; the checkbox has a 3:1 edge (`--control`). `styles/themeContrast.test.ts` holds every pair in both themes and all eight colors, and axe found no contrast failure on sign-in, the five tabs, Settings or onboarding.
+  - **Where:** the tokens in `globals.css`; `statusTintClasses` in `tables/assessments/StatusSelect.tsx`; `urgencyTextClass` in `utils/urgency.ts`; the chips in `calendar/CalendarGrid.tsx`; the selected-item tint (`DropdownMenuItem`'s `data-selected`, the theme choice in Settings); `text-primary` links; placeholders in `ui/input.tsx`.
+  - **Found (ratios from Impeccable's detector on the rendered screens):**
+    - [P1] White on amber (#fff on #d97706, about 3.2:1) on every primary button and today's date, light mode (A104's case). Screens P01, P02, P12 to P18.
+    - [P1] Amber text on white and on its own tint (#d97706 on #fafafa, on #f7ede2): links ("Forgot password?", "Sign up"), "In progress" chips, "4 days left", the selected menu item and the selected theme. Screens P01, P12, P14, P15, P18.
+    - [P1] Status and urgency text on its tint: #dc2626 on #f5e2e1, #059669 on #e0ede8, and #ef4444 on #382727 in dark ("Missed", "Submitted", "Due today", "Overdue"). Screens P12, P14.
+    - [P1] Calendar chips in both themes (#49b392 on #e6f5f0, #e66161 on #fce9e9; #148f66 on #1d2e28, #b73a3a on #332222 in dark). Screen P15.
+    - [P2] Every placeholder (#939392 on #f0efed; #818181 on #292929 in dark). Screens P01, P02, P15, P17.
+  - **Fix:** in A106: a darker text step for each tint, or neutral chips with a colored icon; amber as text only where it passes (or a darker amber for text); placeholders at `muted-foreground`.
+  - **Done when:** the detector reports no `low-contrast` on any platform screen in either theme; close A104 with it.
 
 - [x] **A140 · Visual hierarchy: type roles and reading order on every screen** · L · risk M · UI · the founder's request (2026-12-19) (done 2026-12-19, PR #39)
   - **Problem:** 230 sizes picked by hand in 60 files. Measured on the rendered screens: the loudest text on every tab was six counts at 24px over a 20px title; a form's label was 14px and what is typed in it 16px; in an assessment's row the status, course, name and date were all 14px with the name third; "Overdue" and the calendar's entries were 12px.
@@ -1581,3 +1632,36 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
 - **Gotchas:**
   - The dev server kept serving the old stylesheet after the roles landed, so the classes existed with no rules behind them; a restart fixed it (`docs/ops.md`).
   - Deleting the browser's `firebaseLocalStorageDb` waits for every tab that has it open, and the app sits on "Loading..." until then.
+
+### 2026-12-19 · the founder's request: consistent menus, no bounce, the table, sorting, colors (A141, A104, A107) (`feat/consistent-controls`, PR #40)
+
+- **A141, A104 and A107 done.** Parts of A106, A108, A111 and A116 went with them. New: A142, and D14 (the header), which waits on the founder.
+- **Calls made:** earliest due first is the default, since it is what students had; the color is kept per browser, as the theme is; no red (it means an error) and no free color picker (it can't be held to AA); the switch's thumb still slides.
+- **Checks:**
+  - Tests first for the sorts, the filters and the contrast of every theme and color.
+  - Chromium, Firefox and WebKit through Playwright on the emulators: sign-in, the five tabs and Settings in light and dark with axe's contrast rule, the edit row, a held button, 375 and 320px.
+  - Calendar and Add in dark, and onboarding's reminders step at 320px. The A140 entry above says it covered these, but it hadn't.
+  - Not checked: a real Mac, phone or tablet.
+- **Gotcha:** the browser pane can catch a theme crossfade halfway, so a screenshot right after a change shows the old colors. Reload, or wait, before judging one.
+
+### 2026-12-19 · the founder's request: sidebar, one filter, concentric corners (A143, A115, D14) (`feat/consistent-controls`, PR #40)
+
+- **A143 and A115 done**, D14 answered. Parts of A106, A109 and A116 went with them.
+- **Calls made:** no wordmark in the sidebar (there was none in the app, and the founder asked for options before choosing a label); the sidebar starts at `lg`, so tablets keep the phone layout; latest due and to do first are gone, since the filter covers them; a control too far inside a surface for the formula keeps 6px instead of going square.
+- **Checks:**
+  - Tests first for the sorts, the overdue count and the corner roles.
+  - The corner audit again after the change: 239 of 247 pairs within reach run parallel. The other 8 are within 2.5px: the last rows in Settings, whose two gaps differ, and a 16px swatch.
+  - Real squircles in the app's browser pane (Playwright's Chromium 136 can't draw them): every tab, the list and semester menus, and the semester dialog.
+  - The production build in Chromium, Firefox and WebKit: no contrast failure on sign-in, the five tabs or Settings in light and dark; the edit row; no sideways scroll on any page at 320, 375, 768, 1024 and 1920px; the menu by keyboard; Settings opened from a second semester and left again.
+  - Not checked: a real Mac, phone or tablet.
+- **Gotcha:** a custom property set in `@layer base` loses to the same one set outside any layer, so the squircle scale did nothing until it moved out. Only a browser that draws squircles shows that.
+
+### 2026-12-19 · the founder's request: full width, a collapsing sidebar, editing (A144) (`feat/consistent-controls`, PR #40)
+
+- **A144 done.** `AssessmentsTable.tsx` is 356 lines: the form owns its draft (part of A22).
+- **Calls made:** the edit opens in the list, not in a pop-up, as notes do; a weight over 100 can't be typed any more, but one saved earlier stays; the collapsed sidebar is a choice, never automatic.
+- **Checks:**
+  - Tests first for `checkEdit`; the sidebar's tint is in the contrast test for every color. The rules suite (44).
+  - The production build in Chromium, Firefox and WebKit: every tab at 320, 375, 768, 1024, 1920 and 2560px with the sidebar open and collapsed, no sideways scroll; the edit form by keyboard, with wrong fields and a refused save (Chromium); no contrast failure, the form and the rail included; 302 of 310 nested corners parallel, the rest within 2.5px.
+  - Not checked: a real Mac, phone or tablet.
+- **Gotcha:** a second dev server in `apps/web` broke the founder's running one, because both write to `.next`. The checks then ran from a copy (`docs/ops.md`, "The Windows dev machine").

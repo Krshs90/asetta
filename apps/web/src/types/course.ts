@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { Assessment } from "./assessment";
+import type { TabType } from "../contexts/TabContext";
 import { Semester } from "./semester";
 
 export interface CourseFilteredAssessmentsProps {
@@ -19,6 +20,10 @@ export interface SemesterTabsProps {
   setSemesters: Dispatch<SetStateAction<Semester[]>>;
   activeSemester: Semester | null;
   isLoading: boolean;
+  /** The tab another semester opens on. */
+  tab: TabType;
+  /** Hugging its name in the phone's bar, filling the sidebar, or an icon in its rail. */
+  placement?: "bar" | "sidebar" | "rail";
 }
 
 export interface CourseStats {

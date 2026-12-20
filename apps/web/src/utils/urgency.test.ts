@@ -19,8 +19,8 @@ describe("urgency thresholds", () => {
     [-1, "text-destructive"],
     [0, "text-destructive"],
     [3, "text-destructive"],
-    [4, "text-primary"],
-    [7, "text-primary"],
+    [4, "text-warning"],
+    [7, "text-warning"],
     [8, "text-foreground"],
   ])("tints %i days with %s", (days, textClass) => {
     expect(urgencyTextClass(days)).toBe(textClass);

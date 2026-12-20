@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {
   isPresetTiming,
   parseCustomDays,
@@ -109,7 +109,7 @@ const RemindersSection = ({
                   <span id="timing-value" className="truncate">
                     {isCustom ? "Custom" : timingLabel(days)}
                   </span>
-                  <ChevronsUpDown className="text-muted-foreground" aria-hidden />
+                  <ChevronDown className="text-muted-foreground" aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent

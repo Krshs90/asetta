@@ -47,13 +47,13 @@ const GradeOverviewCards = ({
 
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-      <div className="flex flex-col rounded-xl bg-secondary/50 p-4">
+      <div className="flex flex-col rounded-card card-p-4 bg-secondary/50">
         <div className="flex min-h-6 items-center justify-between gap-2">
           <h3 className="text-meta text-muted-foreground">Current grade</h3>
           {current && (
             <span
               className={cn(
-                "inline-flex items-center rounded-lg px-2 py-0.5 text-meta font-medium",
+                "inline-flex items-center rounded-part px-2 py-0.5 text-meta font-medium",
                 current.info.tintClass,
               )}
             >
@@ -71,7 +71,7 @@ const GradeOverviewCards = ({
         {current && (
           <div className="mt-2 h-1.5 w-full rounded-full bg-foreground/10">
             <div
-              className={cn("h-1.5 rounded-full transition-all duration-300", current.barColor)}
+              className={cn("h-1.5 rounded-full", current.barColor)}
               style={{ width: `${Math.min(current.value, 100)}%` }}
             />
           </div>
@@ -81,7 +81,7 @@ const GradeOverviewCards = ({
         )}
       </div>
 
-      <div className="flex flex-col rounded-xl bg-secondary/50 p-4">
+      <div className="flex flex-col rounded-card card-p-4 bg-secondary/50">
         <div className="flex min-h-6 items-center">
           <h3 className="text-meta text-muted-foreground">Course weight</h3>
         </div>
@@ -90,10 +90,7 @@ const GradeOverviewCards = ({
         </div>
         <div className="mt-2 h-1.5 w-full rounded-full bg-foreground/10">
           <div
-            className={cn(
-              "h-1.5 rounded-full transition-all duration-300",
-              weightBarColor(totalWeight),
-            )}
+            className={cn("h-1.5 rounded-full", weightBarColor(totalWeight))}
             style={{ width: `${Math.min(totalWeight, 100)}%` }}
           />
         </div>
@@ -106,7 +103,7 @@ const GradeOverviewCards = ({
         </p>
       </div>
 
-      <div className="flex flex-col rounded-xl bg-secondary/50 p-4">
+      <div className="flex flex-col rounded-card card-p-4 bg-secondary/50">
         <div className="flex min-h-6 items-center">
           <h3 className="text-meta text-muted-foreground">Target grade</h3>
         </div>

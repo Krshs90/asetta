@@ -117,7 +117,7 @@ const CourseCombobox = ({
           id={listId}
           role="listbox"
           aria-label="Courses"
-          className="absolute left-0 top-full z-50 mt-1.5 max-h-64 w-full min-w-56 space-y-1 overflow-y-auto rounded-lg bg-popover p-1.5 text-popover-foreground shadow-lg"
+          className="absolute left-0 top-full z-50 mt-1.5 max-h-64 w-full min-w-56 space-y-1 overflow-y-auto surface-14 surface-p-1.5 bg-popover text-popover-foreground shadow-lg"
         >
           {options.map(({ name, isNew }, index) => (
             <li
@@ -130,10 +130,10 @@ const CourseCombobox = ({
               onMouseMove={() => setActiveIndex(index)}
               onClick={() => choose(name)}
               className={cn(
-                "flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-md px-3 py-2 text-body font-medium text-foreground transition-colors",
+                "flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-control px-3 py-2 text-body text-foreground transition-colors",
                 index === activeIndex && "bg-accent text-accent-foreground",
                 !isNew && name === value && "bg-primary/10 text-primary",
-                !isNew && name === value && index === activeIndex && "bg-primary/20",
+                !isNew && name === value && index === activeIndex && "bg-primary/15",
               )}
             >
               {isNew ? (

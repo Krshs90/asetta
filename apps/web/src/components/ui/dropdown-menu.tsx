@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Asetta dropdown menu (Radix). Customized from shadcn/ui: borderless popover
- * surface with shadow-lg (surface language), 44px-friendly items.
+ * surface with shadow-lg (surface language), 44px-friendly items. An item is the same text as the
+ * control that opens it (`text-body font-medium`), so the value never changes size between the two.
  *
  * Never modal: Radix's modal mode hides the page's scrollbar and pads the body by its width, but
  * the page already keeps that strip (`scrollbar-gutter` in globals.css), so every open menu
@@ -24,7 +25,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[12rem] space-y-1 overflow-hidden rounded-lg bg-popover p-1.5 text-popover-foreground shadow-lg",
+        "z-50 min-w-[max(11rem,var(--radix-dropdown-menu-trigger-width))] max-h-(--radix-dropdown-menu-content-available-height) space-y-1 overflow-y-auto surface-14 surface-p-1.5 bg-popover text-popover-foreground shadow-lg",
         "data-[state=open]:motion-safe:animate-scale-in origin-[var(--radix-dropdown-menu-content-transform-origin)]",
         className,
       )}
@@ -33,6 +34,12 @@ const DropdownMenuContent = React.forwardRef<
   </DropdownMenuPrimitive.Portal>
 ));
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
+
+const itemClass = cn(
+  "relative flex cursor-pointer select-none items-center gap-2.5 rounded-control px-3 py-2.5 text-body font-medium text-foreground outline-hidden transition-colors",
+  "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+  "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+);
 
 const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
@@ -44,10 +51,8 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-pointer select-none items-center gap-2.5 rounded-md px-3 py-2.5 text-body font-medium text-foreground outline-hidden transition-colors",
-      "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      "data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary",
-      "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+      itemClass,
+      "data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary data-[selected=true]:focus:bg-primary/15",
       variant === "destructive" &&
         "text-destructive focus:bg-destructive/10 focus:text-destructive [&_svg]:text-destructive",
       className,
@@ -56,6 +61,25 @@ const DropdownMenuItem = React.forwardRef<
   />
 ));
 DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
+
+/** A set where one item is always picked (which rows, in what order). */
+const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
+
+const DropdownMenuRadioItem = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
+>(({ className, ...props }, ref) => (
+  <DropdownMenuPrimitive.RadioItem
+    ref={ref}
+    className={cn(
+      itemClass,
+      "data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary data-[state=checked]:focus:bg-primary/15",
+      className,
+    )}
+    {...props}
+  />
+));
+DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
 const DropdownMenuLabel = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Label>,
@@ -87,5 +111,7 @@ export {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
 };

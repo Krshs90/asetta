@@ -88,7 +88,7 @@ const CoursesOverviewTable = ({
 
   if (courses.length === 0) {
     return (
-      <div className="p-4 sm:p-6">
+      <div className="panel-body">
         <PanelHeader title="Courses" />
         <EmptyState
           icon={BookOpen}
@@ -105,7 +105,7 @@ const CoursesOverviewTable = ({
   }
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="panel-body">
       <PanelHeader title="Courses" />
 
       {colorError && (
@@ -115,7 +115,7 @@ const CoursesOverviewTable = ({
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
         {courses.map((course) => {
           const daysUntilDue = course.nextDueDate
             ? getDaysUntil(course.nextDueDate, undefined, now)
@@ -144,7 +144,7 @@ const CoursesOverviewTable = ({
                 }
               }}
               aria-label={`View ${course.courseName} assessments`}
-              className="group rounded-xl bg-secondary/50 p-5 outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              className="group max-w-2xl rounded-card card-p-5 bg-secondary/50 outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               {/* Course name is the card's single emphasized element */}
               {editingCourse === course.courseName ? (
@@ -235,7 +235,7 @@ const CoursesOverviewTable = ({
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10">
                   <div
                     className={cn(
-                      "h-full rounded-full transition-all duration-300",
+                      "h-full rounded-full",
                       course.progress === 100 ? "bg-success" : "bg-primary",
                     )}
                     style={{ width: `${course.progress}%` }}

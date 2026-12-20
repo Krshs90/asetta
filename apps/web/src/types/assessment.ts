@@ -32,6 +32,8 @@ export interface AssessmentsTableProps {
   /** The semester's course names (every course, in the course-filtered view too). */
   courses: string[];
   /** Every row is in one course, which the title names, so the rows don't repeat it. */
+  /** One line under the title. */
+  summary?: React.ReactNode;
   isOneCourse?: boolean;
   /** Panel title; the course-filtered view passes its breadcrumb here. */
   title?: ReactNode;

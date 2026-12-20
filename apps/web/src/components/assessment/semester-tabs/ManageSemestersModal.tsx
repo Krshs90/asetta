@@ -13,7 +13,7 @@ export const loadSortableSemesterList = () => import("./SortableSemesterList");
 const ListLoading = ({ error, pastDelay, retry }: DynamicOptionsLoadingProps) => {
   if (error) {
     return (
-      <div className="rounded-xl bg-secondary/50 px-3 py-6 text-center">
+      <div className="rounded-card bg-secondary/50 px-3 py-6 text-center">
         <p className="text-body text-muted-foreground">
           Couldn&apos;t load your semesters. Check your internet connection, then try again.
         </p>
@@ -25,7 +25,7 @@ const ListLoading = ({ error, pastDelay, retry }: DynamicOptionsLoadingProps) =>
   }
   if (!pastDelay) return null;
   return (
-    <div className="flex justify-center rounded-xl bg-secondary/50 py-6">
+    <div className="flex justify-center rounded-card bg-secondary/50 py-6">
       <LoadingSpinner size="sm" />
     </div>
   );
@@ -71,13 +71,13 @@ const ManageSemestersModal = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-card shadow-lg"
+        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg"
         role="dialog"
         aria-modal="true"
         aria-label="Manage semesters"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 pb-1 pt-4">
+        <div className="flex items-center justify-between px-5 pt-5 pb-1">
           <h3 className="text-heading text-foreground">Semesters</h3>
           <Button
             type="button"
@@ -109,7 +109,7 @@ const ManageSemestersModal = ({
           </div>
 
           {semesters.length === 0 ? (
-            <div className="rounded-xl bg-secondary/50 py-8 text-center">
+            <div className="rounded-card bg-secondary/50 py-8 text-center">
               <p className="text-body text-muted-foreground">
                 No semesters yet. Add your first one above.
               </p>

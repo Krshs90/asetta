@@ -24,7 +24,7 @@ const PopoverContent = React.forwardRef<
     sideOffset={sideOffset}
     collisionPadding={collisionPadding}
     className={cn(
-      "z-50 w-64 rounded-lg bg-popover p-3 text-popover-foreground shadow-lg outline-hidden",
+      "z-50 w-64 surface-22 surface-p-3 bg-popover text-popover-foreground shadow-lg outline-hidden",
       className,
     )}
     {...props}

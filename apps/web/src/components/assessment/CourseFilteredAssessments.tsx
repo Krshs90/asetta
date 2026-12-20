@@ -33,7 +33,7 @@ const CourseFilteredAssessments = ({
         type="button"
         onClick={onBack}
         aria-label="Back to all courses"
-        className="shrink-0 rounded-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="shrink-0 rounded-mark text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         Courses
       </button>
@@ -49,7 +49,7 @@ const CourseFilteredAssessments = ({
 
   if (error || assessments.length === 0) {
     return (
-      <div className="p-4 sm:p-6">
+      <div className="panel-body">
         <PanelHeader title={breadcrumb} />
         {error ? (
           <Alert variant="destructive">
