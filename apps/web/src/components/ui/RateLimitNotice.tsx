@@ -46,8 +46,8 @@ const RateLimitNotice = ({
         <Clock className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1 space-y-3">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Servers temporarily busy</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h3 className="text-item text-foreground">Servers temporarily busy</h3>
+            <p className="mt-1 text-body text-muted-foreground">
               Our AI processing servers are handling a high volume of requests. This is normal
               during peak times and resolves shortly.
             </p>
@@ -62,12 +62,12 @@ const RateLimitNotice = ({
                     style={{ width: `${((retryAfter - countdown) / retryAfter) * 100}%` }}
                   />
                 </div>
-                <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
+                <span className="whitespace-nowrap text-meta text-muted-foreground">
                   {formatTime(countdown)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-body text-muted-foreground">
                   {autoRetry ? "Auto-retrying in" : "Please wait"} {formatTime(countdown)}
                 </p>
                 <Button
@@ -82,13 +82,13 @@ const RateLimitNotice = ({
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <div className="flex items-center gap-2 text-body font-medium text-muted-foreground">
               <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
               Retrying your request...
             </div>
           )}
 
-          <p className="text-xs text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             <span className="font-medium">Why is this happening?</span> We share AI processing
             resources across all users to keep the service free. During busy periods we may hit rate
             limits, but service typically resumes within 1-2 minutes.

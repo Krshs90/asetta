@@ -55,7 +55,7 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pb-1 pt-4">
-          <h3 className="text-base font-semibold text-foreground">Extraction complete</h3>
+          <h3 className="text-heading text-foreground">Extraction complete</h3>
           <Button
             type="button"
             variant="ghost"
@@ -68,18 +68,22 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
           </Button>
         </div>
         <div className="px-5 pb-5">
-          <p className="text-sm text-muted-foreground">Your course outline has been processed.</p>
+          <p className="text-body text-muted-foreground">Your course outline has been processed.</p>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-secondary/50 p-3 text-center">
-              <div className="text-xl font-semibold text-foreground">{result.processedFiles}</div>
-              <div className="text-xs font-medium text-muted-foreground">
+              <div className="text-figure tabular-nums text-foreground">
+                {result.processedFiles}
+              </div>
+              <div className="text-meta text-muted-foreground">
                 File{result.processedFiles !== 1 ? "s" : ""} processed
               </div>
             </div>
             <div className="rounded-xl bg-secondary/50 p-3 text-center">
-              <div className="text-xl font-semibold text-foreground">{result.totalAssessments}</div>
-              <div className="text-xs font-medium text-muted-foreground">
+              <div className="text-figure tabular-nums text-foreground">
+                {result.totalAssessments}
+              </div>
+              <div className="text-meta text-muted-foreground">
                 Assessment{result.totalAssessments !== 1 ? "s" : ""} found
               </div>
             </div>
@@ -87,7 +91,7 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
 
           {result.courseBreakdown && result.courseBreakdown.length > 0 && (
             <div className="mt-4">
-              <p className="mb-2 text-xs font-medium text-muted-foreground">Courses detected</p>
+              <p className="mb-2 text-meta text-muted-foreground">Courses detected</p>
               <div className="rounded-xl bg-secondary/50 p-1.5">
                 {result.courseBreakdown.slice(0, COURSE_DISPLAY_LIMIT).map((course, index) => (
                   <div
@@ -96,17 +100,17 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
                   >
                     <span className="flex min-w-0 items-center gap-1.5">
                       <CourseColorDot color={resolveCourseColor(undefined, course.courseName)} />
-                      <span className="truncate text-sm font-medium text-foreground">
+                      <span className="truncate text-body font-medium text-foreground">
                         {course.courseName}
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className="shrink-0 text-meta text-muted-foreground">
                       {course.assessmentCount} assessment{course.assessmentCount !== 1 ? "s" : ""}
                     </span>
                   </div>
                 ))}
                 {hiddenCourseCount > 0 && (
-                  <p className="px-2.5 py-2 text-center text-xs text-muted-foreground">
+                  <p className="px-2.5 py-2 text-center text-meta text-muted-foreground">
                     and {hiddenCourseCount} other{hiddenCourseCount !== 1 ? "s" : ""}
                   </p>
                 )}
@@ -115,7 +119,7 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
           )}
 
           {result.processingTime && (
-            <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <div className="mt-3 flex items-center justify-center gap-1.5 text-meta text-muted-foreground">
               <Clock className="size-3" aria-hidden />
               <span>Processed in {result.processingTime}s</span>
             </div>

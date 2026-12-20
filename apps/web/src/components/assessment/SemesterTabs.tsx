@@ -183,7 +183,7 @@ const SemesterTabs = ({
             type="button"
             variant="secondary"
             size="sm"
-            className="min-w-0 justify-start gap-1.5"
+            className="max-w-full min-w-0 justify-start gap-1.5"
             aria-label="Switch semester"
           >
             <span className="min-w-0 truncate">{activeSemester?.name ?? "Select semester"}</span>

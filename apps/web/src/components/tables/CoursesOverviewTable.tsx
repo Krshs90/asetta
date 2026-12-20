@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import { BookOpen, CircleAlert, Pencil } from "lucide-react";
-import { formatLocalDate, getDaysUntil } from "../../utils/dateUtils";
-import { daysUntilLabel, urgencyChipClass } from "../../utils/urgency";
+import { formatDue, getDaysUntil } from "../../utils/dateUtils";
+import { daysUntilLabel, urgencyTextClass } from "../../utils/urgency";
 import { CoursesOverviewTableProps } from "../../types/course";
 import { resolveCourseColor } from "../../constants/courseColors";
 import { useTab } from "../../contexts/TabContext";
 import { useCourseRename } from "../../hooks/useCourseRename";
+import { useNow } from "../../hooks/useNow";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
@@ -25,6 +26,7 @@ const CoursesOverviewTable = ({
 }: CoursesOverviewTableProps) => {
   const router = useRouter();
   const { setActiveTab } = useTab();
+  const now = useNow();
   const [editingCourse, setEditingCourse] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>("");
   const [colorError, setColorError] = useState<string | null>(null);
@@ -86,7 +88,7 @@ const CoursesOverviewTable = ({
 
   if (courses.length === 0) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <PanelHeader title="Courses" />
         <EmptyState
           icon={BookOpen}
@@ -103,7 +105,7 @@ const CoursesOverviewTable = ({
   }
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       <PanelHeader title="Courses" />
 
       {colorError && (
@@ -113,9 +115,11 @@ const CoursesOverviewTable = ({
         </Alert>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {courses.map((course) => {
-          const daysUntilDue = course.nextDueDate ? getDaysUntil(course.nextDueDate) : null;
+          const daysUntilDue = course.nextDueDate
+            ? getDaysUntil(course.nextDueDate, undefined, now)
+            : null;
           const color = resolveCourseColor(courseColors[course.courseName], course.courseName);
 
           return (
@@ -185,7 +189,7 @@ const CoursesOverviewTable = ({
                 </div>
               ) : (
                 <div className="flex min-h-9 items-center gap-1">
-                  <h3 className="line-clamp-2 min-w-0 flex-1 text-base font-semibold text-foreground">
+                  <h3 className="line-clamp-2 min-w-0 flex-1 text-heading text-foreground">
                     <CourseColorDot
                       color={color}
                       className="mb-0.5 mr-2 inline-block align-middle"
@@ -206,7 +210,28 @@ const CoursesOverviewTable = ({
                 </div>
               )}
 
-              <div className="mt-4">
+              <div className="mt-3">
+                {course.nextDueDate && course.nextAssignment ? (
+                  <>
+                    <p className="truncate font-medium text-foreground">{course.nextAssignment}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-meta text-muted-foreground">
+                      {daysUntilDue !== null && (
+                        <span className={cn("font-medium", urgencyTextClass(daysUntilDue))}>
+                          {daysUntilLabel(daysUntilDue)}
+                        </span>
+                      )}
+                      <span aria-hidden>·</span>
+                      {formatDue(course.nextDueDate, null, now)}
+                    </p>
+                  </>
+                ) : course.pendingAssessments === 0 ? (
+                  <p className="font-medium text-success">All done</p>
+                ) : (
+                  <p className="text-muted-foreground">Nothing due next</p>
+                )}
+              </div>
+
+              <div className="mt-5">
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10">
                   <div
                     className={cn(
@@ -217,41 +242,13 @@ const CoursesOverviewTable = ({
                   />
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-muted-foreground">
+                  <span className="text-meta text-muted-foreground">
                     {course.completedAssessments} of {course.totalAssessments} completed
                   </span>
-                  <span className="text-xs font-medium tabular-nums text-muted-foreground">
+                  <span className="text-meta font-medium tabular-nums text-muted-foreground">
                     {course.progress}%
                   </span>
                 </div>
-              </div>
-
-              <div className="mt-4 border-t border-border pt-4">
-                {course.nextDueDate && course.nextAssignment ? (
-                  <>
-                    <p className="text-xs font-medium text-muted-foreground">Next due</p>
-                    <p className="mt-1 truncate text-sm font-medium text-foreground">
-                      {course.nextAssignment}
-                    </p>
-                    <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                      {formatLocalDate(course.nextDueDate)}
-                      {daysUntilDue !== null && (
-                        <span
-                          className={cn(
-                            "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                            urgencyChipClass(daysUntilDue),
-                          )}
-                        >
-                          {daysUntilLabel(daysUntilDue)}
-                        </span>
-                      )}
-                    </p>
-                  </>
-                ) : course.pendingAssessments === 0 ? (
-                  <p className="text-sm font-medium text-success">All assessments completed</p>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No upcoming due dates</p>
-                )}
               </div>
             </div>
           );

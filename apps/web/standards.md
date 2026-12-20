@@ -320,7 +320,7 @@ Defined in `globals.css` (`:root` = light, `.dark` = dark) and mapped to utiliti
 | `--primary-foreground` | `#FFFFFF` | `#1A1A1A` | text on primary |
 | `--destructive` | `#DC2626` | `#EF4444` | errors, deletes |
 | `--success` | `#059669` | `#10B981` | success alerts, met criteria |
-| `--border` | `#E5E5E5` | `#2E2E2E` | structural rules only (no decorative borders) |
+| `--border` | `#E5E5E5` | `#333333` | structural rules only (no decorative borders) |
 | `--ring` | `#737373` | `#8F8F8F` | focus rings; neutral, at least 3:1 on every surface |
 
 **Dark-mode elevation ramp**: four distinct steps, `#141414` page, `#1E1E1E` surface,
@@ -328,7 +328,7 @@ Defined in `globals.css` (`:root` = light, `.dark` = dark) and mapped to utiliti
 must remain visibly distinct: a fill must read against both the page AND a card (a tab pill
 on a track of the same `#1E1E1E` once made the selection invisible). Interactive
 selection states prefer the amber tint (`bg-primary/10 text-primary`) over surface swaps, which
-stays visible in both themes by construction.
+stays visible in both themes by construction (`ThemePicker` swaps surfaces, with its own dark fill).
 
 **Radius ladder** (no `--radius` indirection; the platform's existing scale):
 `rounded-lg` (0.5rem) for controls (buttons, inputs), `rounded-xl` (1rem) for cards/tiles,
@@ -343,34 +343,39 @@ always a true circle or pill. CSS that writes its own `border-radius: 9999px` or
 `corner-shape: round` (`color-picker.css`). No clip-path, mask or library squircles: they cut off
 focus rings and shadows. Emails and the landing site keep plain corners.
 
-**Type**: Manrope everywhere (`--font-sans`/`--font-heading`); headings `font-semibold
-tracking-tight` in **sentence case** ("Welcome back", not "Welcome Back").
+**Type**: Manrope everywhere (`--font-sans`), headings in **sentence case** ("Welcome back", not
+"Welcome Back"). Sizes and weights: "Type roles".
 
-### Type ramp
+### Type roles
 
-Five tiers; every piece of text in app code states its tier explicitly. If text doesn't fit
-a tier, the ramp is wrong: update it here, don't invent a sixth size at the call site.
+**A text's class says what it is, never how big it is.** The roles live in `globals.css`
+(`@theme`), and each brings its size, line height, weight and tracking. Tailwind's own sizes
+(`text-sm`, `text-[13px]`) don't exist here: `styles/typeRoles.test.ts` fails on one.
 
-| Tier | Classes | Used for |
-| --- | --- | --- |
-| Page title | `text-2xl md:text-3xl font-semibold tracking-tight text-foreground` | one per screen: auth headings, the settings in-page title |
-| Section heading | `text-xl font-semibold tracking-tight text-foreground` | panel headings ("Assessments") |
-| Item title | `text-base font-semibold text-foreground` | the app-bar greeting, card titles (mobile assessment cards, course cards), empty-state titles, overlay titles |
-| Body | `text-sm text-foreground`; `font-medium` for emphasis and control labels; `text-muted-foreground` for supporting text | the app default: table cells, buttons, menus, form labels, descriptions |
-| Caption | `text-xs font-medium text-muted-foreground` | column headers (add `uppercase tracking-wider`), counts, stat labels, timestamps |
+| Role | Mouse / touch | Weight | Used for |
+| --- | --- | --- | --- |
+| `text-title` | 26 / 24px | 600 | the screen's one title: the open tab's, Settings, an auth page, an onboarding step |
+| `text-heading` | 18 / 19px | 600 | a group on that screen: "To do", a settings group, a course card's name, an overlay's title |
+| `text-item` | 16 / 17px | 600 | the name of a thing: an assessment, an empty state |
+| `text-body` | 15 / 16px | 400 | everything else, and the page's default: values, buttons, inputs, descriptions |
+| `text-meta` | 13 / 14px | 400 | what supports the line above it: a course under its assessment, a date under "Due tomorrow", column labels, chips |
+| `text-figure` | 22px | 600 | a number that is the point of its tile (the grade tiles) |
+| `text-hero` | 56px | 600 | the auth brand panel and the 404, nowhere else |
 
-- **Stat/display numbers**: `text-xl md:text-2xl font-semibold text-foreground` (numbers, not
-  headings, so no tracking-tight).
-- **Two weights only** in app UI: `font-medium` (emphasis) and `font-semibold` (titles). No
-  `font-bold`, no `font-light`.
-- `text-base` appears ONLY as item titles (and the 16px input text that prevents iOS zoom);
-  running app text is `text-sm`. The content hierarchy decides the tier: the row's entity (the
-  assignment) is the emphasized text, its grouping labels (course) are supporting.
-- The `h1` to `h6` base styles in `globals.css` are retained as a semantic baseline (they use
-  `text-foreground` + the tier sizes) so bare headings (rich-text notes content, for example) render
-  sensibly; components still set their tier classes explicitly rather than relying on it.
-- Deliberate exception: the auth brand panel hero (`text-5xl/6xl`) is marketing-scale on purpose
-  (shared with the landing); nothing inside the app uses it.
+- **One title per screen, and nothing on it is louder.** Counts, figures and the greeting stay under
+  it. Below it the eye should find the groups, then the names, then their details.
+- **A question is never quieter than its answer.** A form label is `text-body font-semibold`
+  (`ui/label.tsx`), what is typed is `text-body` at 400, and both are the same size on every screen.
+- **Lead with what the student came for.** In a row or a card the name comes first, then what it
+  means for them ("Due tomorrow"), then the fact behind it (the date), in that order on the page and
+  in the markup. Two lines of text beside each other never share a size, a weight and a color.
+- **Step back with color before size.** Supporting text is `text-muted-foreground`; finished work
+  keeps its size and turns muted. Nothing a student has to act on is `text-meta`.
+- **Weights:** 400 to read, 500 for controls and chips, 600 for names and titles. No `font-bold`, no
+  `font-light`. Column labels are sentence case, never capitals.
+- The touch sizes are the default; the smaller ones need a mouse and a wide screen. Body text is
+  16px on touch because iOS zooms the page into a focused field with smaller text.
+- `cn()` knows the roles (`lib/utils.ts`). A new role goes there, in `globals.css` and in this table.
 
 ### Component rules
 
@@ -427,16 +432,17 @@ a tier, the ramp is wrong: update it here, don't invent a sixth size at the call
 - **No legacy styling.** The old `light-*`/`dark-*` token families and the `.btn-*`/`.input`/
   `.form-*`/`.card*`/`.badge*`/`.modal-*` utilities no longer exist; reintroducing any of them is
   a regression. Reach for a semantic token or a `ui/` primitive. What `globals.css` holds is
-  intentional: semantic tokens, the radius/shadow/font/animation `@theme` scales, safe-area
-  utilities, scrollbar styling, the `h1` to `h6` baseline, and the SVG logo filters.
+  intentional: semantic tokens, the type roles, the radius/shadow/font/animation `@theme` scales,
+  safe-area utilities, scrollbar styling, the roles of bare headings (those typed in a note), and
+  the SVG logo filters.
 
 ### Dark/light mode rules
 
 - Strategy: class-based (`.dark` on `<html>` via `@custom-variant`), managed by **next-themes**
   (`ThemeProvider` in `_app.tsx`, `defaultTheme="light"`). It owns the no-flash pre-hydration
   script and persistence (`theme` key).
-- **Theme is a Light / Dark / System choice** set in Settings, Preferences (the radiogroup on the
-  amber selection language). It applies **immediately** via `setThemeWithTransition`
+- **Theme is a Light / Dark / System choice** set in Settings, Display (`ThemePicker`, a segmented
+  control of native radios). It applies **immediately** via `setThemeWithTransition`
   (`utils/theme.ts`): the crossfade, not a Save round-trip. `defaultTheme` stays `"light"` on
   purpose: System is an explicit opt-in, so no existing user's appearance changes without their
   action. When rendering UI keyed off the selected theme, guard the highlight with a mounted flag
@@ -474,13 +480,15 @@ for Safari, and the PR says so.
 - Nothing is reachable by hover only: a touch laptop or phone has a visible way to every control,
   and focus rings show for the keyboard.
 - File picking and drag and drop work from File Explorer and from Finder.
+- A grid names its phone column (`grid-cols-1`). Without it the longest name inside (a course, a
+  file) sets the column's width and the page scrolls sideways, so check with a very long one.
 - At 320, 375 and 390px: no sideways scroll, 44px targets, and nothing hidden behind the bottom
   nav or the on-screen keyboard.
 
 ### Theme control and context switchers
 
 **Placement rule for the theme control** (founder decision): the light/dark
-`ThemeToggle` is on auth pages only; inside the app, theme lives ONLY in Settings, Preferences
+`ThemeToggle` is on auth pages only; inside the app, theme lives ONLY in Settings, Display
 (the Light/Dark/System selector), not in the header or user menu. Theme is a set-and-forget
 preference, not a daily control.
 
@@ -498,35 +506,38 @@ never duplicated into component state (duplicating it caused a flicker on switch
   the `max-w-7xl` container: greeting · semester switcher · spacer · primary "Add assessment"
   CTA · user menu (avatar + chevron). No in-app branding: the wordmark lives on auth pages
   only (founder decision; the marketing site owns the brand).
-- **The greeting is item-title tier** (`text-base font-semibold`), one line, sentence case,
-  computed at render (no timers), with a hidden-on-mobile ` · {date}` suffix in body-tier
-  muted. It anchors the bar; it is NOT the page title.
+- **The greeting is body text** (`font-medium`), one line, the student's first name, computed at
+  render (no timers), with a hidden-on-mobile ` · {date}` suffix in muted. It is the bar's, never
+  the screen's title, and it gives way first when the bar is narrow.
 - **Desktop tabs are text-only underline tabs**: inactive `text-muted-foreground font-medium`,
   active `text-foreground font-semibold` + 2px `border-primary` underline (the amber selection
   language, not a decorative border). `role="tablist"`, `min-h-11` targets.
-- **Mobile navigation is a fixed bottom bar**: 4 items, `size-5` icon over caption-tier label,
+- **Mobile navigation is a fixed bottom bar**: 4 items, `size-5` icon over a `text-meta` label,
   active `text-primary`; surface `bg-card shadow-soft` with `pb-safe`, z-40 (below the overlay
   recipe's z-150). Content keeps matching bottom padding (`pb-24`) so nothing hides behind it.
 - **Actions never pose as navigation**: "Add" is the chrome's primary CTA, not a fifth tab.
+- **The statistics are one quiet strip** (Settings turns them on): six counts on one card, the label
+  in `text-meta`, the number in `text-item`, so they never outrank the tab's title.
 - **Chrome spacing**: the content wrapper under the bar uses `pt-2` so the bar and tab row read
   as one chrome unit; content below separates with `mt-6` steps. Safe-area top offset lives on
   the header (`mt-safe`), not the content wrapper.
 
 ### Assessments table
 
+- **The list reads in the order a student asks** (`AssessmentRow`): what it is (the name, its course
+  under it), when it is due, then its weight, status and actions. The due column leads with what the
+  date means ("Due tomorrow", tinted by `urgencyTextClass`) and puts the date under it.
+- **"To do" comes before "Done"** (`groupByProgress`): open work soonest first, then finished work
+  latest first, its names and dates muted.
 - **One grid template, three consumers.** The desktop column tracks live in
-  `tables/assessments/tableGrid.ts` (`assessmentGridClass(showWeight)`); the header, read rows,
-  and edit rows must all consume it. Never re-declare columns, or headers drift off their data.
-  Columns: checkbox · status · course · task · due · (weight) · actions.
-- **Headers are caption tier** (`text-xs font-medium uppercase tracking-wider`); the actions
-  column has **no header label** (its controls name themselves); numeric columns (weight)
-  are right-aligned `tabular-nums` in both header and cells.
-- **The task is the row's emphasized text** (`text-sm font-medium text-foreground`); its
-  grouping label (course) is supporting (`text-sm text-muted-foreground`): the content
-  hierarchy rule from the type ramp, applied to tables.
-- Rows are tonal cards (`rounded-xl bg-secondary/50`), `p-4` on mobile, tightened to `lg:py-3`
-  on desktop; status chips render at the `sm` size and stretch to the status track so the chip
-  column reads as a uniform rail.
+  `tables/assessments/tableGrid.ts` (`assessmentGridClass(showWeight)`); the group headers, read
+  rows and edit rows must all consume it. Never re-declare columns, or labels drift off their data.
+  Columns: checkbox · task · due · (weight) · status · actions. Only the first group's header names
+  them (`GroupHeader`); the actions column has no label, and weight is right-aligned `tabular-nums`.
+- **Where every row is in one course, the rows don't repeat it** (`isOneCourse`).
+- Rows are tonal cards (`rounded-xl bg-secondary/50`), `p-4` on phones, tightened to `lg:py-3` on
+  desktop. On phones everything in a card shares its left edge: the checkbox sits by the menu.
+- **A date in a list comes from `formatDue`** (`utils/dateUtils.ts`): no year when it is this year's.
 - **A note is read and written on its row, never in a pop-up** (founder call; `RowNote` and
   `NoteEditor` in `tables/assessments/`). Closed, it shows its first two lines as plain text
   (`notesText`), so a long note never makes a long row; a click anywhere on it opens the editor in
@@ -548,8 +559,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
   hover:text-foreground`) that navigates back, the current name truncates. No separate back
   row; `PanelHeader.title` accepts a ReactNode for exactly this.
 - **Urgency labels and tints come from `utils/urgency.ts`** (`daysUntilLabel`,
-  `urgencyTextClass`, `urgencyChipClass`), shared with the course cards; never re-derive the
-  thresholds (3 days or less destructive, 7 or less primary, else neutral).
+  `urgencyTextClass`), shared with the course cards; never re-derive the thresholds (3 days or less
+  destructive, 7 or less primary, else neutral).
 - **Due dates are local calendar days**: day counts come from `getDaysUntil`
   (`utils/dateUtils.ts`), which counts calendar days in the viewer's timezone (due tomorrow is
   "Due tomorrow" at any hour) and goes negative once the due moment passes. Stored
@@ -575,21 +586,19 @@ never duplicated into component state (duplicating it caused a flicker on switch
 ### Course cards
 
 - A course card is a tonal card (`rounded-xl bg-secondary/50 p-5`, hover `bg-accent`,
-  keyboard-activatable) with exactly one emphasized element: the course name (item-title tier,
+  keyboard-activatable) with exactly one emphasized element: the course name (`text-heading`,
   `line-clamp-2`), with a rename pencil that appears on card hover/focus.
 - **A card with its editor open is not a navigation surface**: its click/key
   handlers bail while editing. This also swallows the click browsers synthesize ON the card
   (nearest common ancestor of press and release) when a drag starting inside the non-portaled
   color popover is released over the card; `stopPropagation` inside the editor cannot catch
   that click because it never bubbles through the editor.
-- Below the name, a **quiet completion meter**: full-width `h-1.5` rounded track
-  (`bg-foreground/10`) filled `bg-primary` (or `bg-success` at 100%; completion is not a
-  grade, so no destructive/red states), with a caption row "{done} of {total} completed" ·
-  "{n}%" (`tabular-nums`).
-- A `border-t` footer (structural rule) shows what's next: "Next due" caption, the assignment
-  (body-tier `font-medium`, truncated), date + an urgency chip from `utils/urgency.ts`. With
-  nothing upcoming: `text-success` "All assessments completed" when pending is 0, otherwise a
-  muted "No upcoming due dates".
+- Under the name, what's next: the assignment (`font-medium`, truncated), then its urgency and date
+  in `text-meta`. With nothing upcoming: `text-success` "All done" when nothing is pending, else a
+  muted "Nothing due next".
+- Last, a **quiet completion meter**: a full-width `h-1.5` rounded track (`bg-foreground/10`) filled
+  `bg-primary` (or `bg-success` at 100%; completion is not a grade, so no red), over "{done} of
+  {total} completed" and "{n}%" in `text-meta`.
 
 ### Course colors
 
@@ -606,7 +615,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
   written; explicit choices survive renames via the existing rename batch.
 - **The dot recipe** (`ui/CourseColorDot`): `size-2 rounded-full` beside the course name,
   `aria-hidden`: decorative reinforcement next to visible text, never the only identity
-  carrier, never interactive, no tooltip. Course names keep their type-ramp tier and text
+  carrier, never interactive, no tooltip. Course names keep their type role and text
   tokens (no colored course-name text, no tinted badges, no colored borders).
 - **The picker** (`ui/CourseColorPicker`): a form-native trigger opening the `ui/popover`
   primitive with a react-colorful saturation canvas + hue slider (skinned in
@@ -634,15 +643,17 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### Tab panels & empty states
 
-- **Every tab renders inside a uniform `p-6` panel** and opens with `ui/PanelHeader`
-  (`{ title, actions? }`): exactly ONE section-heading-tier title line, no subtitles
-  (subtitles made header heights inconsistent). The title sits on a fixed 40px line
-  (`leading-10` inside a `min-h-10` top-aligned row) so its position is identical on every tab;
-  wrapping action clusters grow downward without moving it. Calendar's month/year lives between
-  the prev/next arrows on a fixed-width slot inside the actions cluster.
+- **Every tab renders inside a uniform panel** (`p-4`, `sm:p-6`) and opens with `ui/PanelHeader`
+  (`{ title, actions? }`): the screen's one `text-title` line, no subtitles (subtitles made header
+  heights inconsistent), on a fixed 40px line so its position is the same on every tab.
+- **The calendar's title is its month**, with the arrows beside it; the tab already says "Calendar".
+  A day's entry is the assessment's name, with a time only when it isn't 11:59 PM. On phones a day
+  shows a dot per assessment, because a name can't fit, and a tap opens the day's list.
+- **The Add tab names its two ways in** ("From a course outline", "One at a time") as headings, and
+  shows "Extract assessments" only once a file is picked.
 - **Empty states are `ui/EmptyState`, never hand-rolled**: a `size-5` lucide icon (passed as the
   component, sized by the recipe) centered in a `size-10` `bg-secondary` circle with
-  `text-muted-foreground`, item-title-tier title, one body-tier supporting sentence (`max-w-md`),
+  `text-muted-foreground`, a `text-item` title, one supporting sentence (`max-w-md`),
   optional single action, `py-12` (callers pass no padding overrides).
 - **Empty-state copy formula**: "No {things} yet" for true-empty (or a state description like
   "No semester selected"); "No {things} found" ONLY when items exist but a filter matched
@@ -668,7 +679,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
   9:30 AM in your time zone". The menu's trigger is `aria-describedby` that line; the custom-days
   row adds only its range ("Choose between 1 and 30 days").
 - Subpages render the slim bar (no semester switcher, no CTA; the greeting stays) plus their
-  own in-page page-title-tier heading ("Settings").
+  own in-page `text-title` ("Settings").
   Subpages never show the mobile bottom nav.
 
 ### Scrollbars
@@ -695,7 +706,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
 ### Overlays (the modal recipe)
 
 - Panel: `fixed inset-0 z-150 bg-black/60` backdrop (click closes; panel stops propagation),
-  `max-w-sm rounded-2xl bg-card shadow-lg`; header row = title + ghost X;
+  `max-w-sm rounded-2xl bg-card shadow-lg`; header row = `text-heading` title + ghost X;
   `role="dialog" aria-modal`. **No entrance animation**: overlays appear instantly (pop/scale
   effects read as tacky; founder decision).
 - **Every overlay locks the page with `useScrollLock`** (`hooks/useScrollLock.ts`; pass `isOpen`
@@ -739,8 +750,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
   in the media query. Light/dark follows the reader's mail app, never the Asetta theme setting
   (the Gmail apps invert on their own; Gmail web is always light).
 - **Type**: Manrope (loaded from Google Fonts, Outlook guarded) first in a system stack; Apple
-  Mail and iOS Mail show it, Gmail and Outlook never load web fonts and fall back. Sizes follow
-  the type ramp: 20px heading, 16px item title, 14px body, 12px footer.
+  Mail and iOS Mail show it, Gmail and Outlook never load web fonts and fall back. Email has its own
+  sizes: 20px heading, 16px assessment name, 14px body, 12px footer.
 - **Logo**: `public/images/email-logo.png`, the mark in `--primary` amber on transparent, 84px
   shown at 28px beside the live-text wordmark (Gmail doesn't render SVG). Regenerate it from
   `Asetta_Logo.svg` if the mark changes.

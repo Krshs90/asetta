@@ -1,16 +1,15 @@
-import React from "react";
-import { useState, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { updateDoc, deleteDoc, deleteField, serverTimestamp } from "firebase/firestore";
 import { ChevronsUpDown, FileText, ListFilter } from "lucide-react";
 import { getAssessmentDocRef } from "../../lib/firebaseUtils";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTab } from "../../contexts/TabContext";
 import { useNow } from "../../hooks/useNow";
-import { getDaysUntil, parseLocalDateTime } from "../../utils/dateUtils";
+import { getDaysUntil } from "../../utils/dateUtils";
 import { Assessment, AssessmentStatus, AssessmentsTableProps } from "../../types/assessment";
 import { validateCourseName } from "../../utils/courseName";
 import { coursesForEdit, matchingCourse } from "../../utils/courseSuggestions";
-import { matchesAssessmentFilter } from "../../utils/semesterAssessments";
+import { groupByProgress, matchesAssessmentFilter } from "../../utils/semesterAssessments";
 import { resolveCourseColor } from "../../constants/courseColors";
 import ConfirmationModal from "../common/ConfirmationModal";
 import { Button } from "../ui/button";
@@ -24,7 +23,7 @@ import {
 } from "../ui/dropdown-menu";
 import { useTableSettings } from "./assessments/useTableSettings";
 import BulkActionsBar from "./assessments/BulkActionsBar";
-import TableHeader from "./assessments/TableHeader";
+import GroupHeader from "./assessments/GroupHeader";
 import AssessmentRow from "./assessments/AssessmentRow";
 import AssessmentEditRow from "./assessments/AssessmentEditRow";
 
@@ -41,6 +40,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   semesterId,
   courses,
   title = "Assessments",
+  isOneCourse = false,
   courseColors,
 }) => {
   const { user, displayPreferences } = useAuth();
@@ -50,7 +50,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   useEffect(() => {
     setLocalAssessments(assessments);
   }, [assessments]);
-  const { sortKey, sortOrder, filter, setFilter } = useTableSettings();
+  const { filter, setFilter } = useTableSettings();
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [courseError, setCourseError] = useState<string | null>(null);
@@ -81,28 +81,19 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     return getDaysUntil(dueDate, dueTime, now);
   };
 
-  const sortedAssessments = useMemo(() => {
-    const filtered = localAssessments.filter((assessment) =>
-      matchesAssessmentFilter(assessment.status, filter),
+  const groups = useMemo(() => {
+    const { open, done } = groupByProgress(
+      localAssessments.filter(({ status }) => matchesAssessmentFilter(status, filter)),
     );
-
-    return filtered.sort((a, b) => {
-      if (sortKey === "dueDate") {
-        const dateA = parseLocalDateTime(a.dueDate, a.dueTime);
-        const dateB = parseLocalDateTime(b.dueDate, b.dueTime);
-        return sortOrder === "asc"
-          ? dateA.getTime() - dateB.getTime()
-          : dateB.getTime() - dateA.getTime();
-      }
-      const valA = a[sortKey];
-      const valB = b[sortKey];
-      if (valA != null && valB != null) {
-        if (valA < valB) return sortOrder === "asc" ? -1 : 1;
-        if (valA > valB) return sortOrder === "asc" ? 1 : -1;
-      }
-      return 0;
-    });
-  }, [localAssessments, filter, sortKey, sortOrder]);
+    return [
+      { title: "To do", assessments: open },
+      { title: "Done", assessments: done },
+    ].filter(({ assessments: rows }) => rows.length > 0);
+  }, [localAssessments, filter]);
+  const visibleIds = groups.flatMap(({ assessments: rows }) =>
+    rows.map(({ id }) => id ?? "").filter(Boolean),
+  );
+  const allSelected = visibleIds.length > 0 && selectedRows.length === visibleIds.length;
 
   const handleStatusChange = async (assessmentId: string, newStatus: AssessmentStatus) => {
     if (!user || !assessmentId) return;
@@ -155,13 +146,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     }
   };
 
-  const toggleSelectAll = () => {
-    setSelectedRows(
-      selectedRows.length === sortedAssessments.length && sortedAssessments.length > 0
-        ? []
-        : sortedAssessments.map((a) => a.id || "").filter(Boolean),
-    );
-  };
+  const toggleSelectAll = () => setSelectedRows(allSelected ? [] : visibleIds);
 
   const toggleRowSelection = (id: string) => {
     setSelectedRows(
@@ -279,7 +264,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   };
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       <PanelHeader
         title={title}
         actions={
@@ -325,7 +310,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
         />
       )}
 
-      {sortedAssessments.length === 0 ? (
+      {groups.length === 0 ? (
         localAssessments.length === 0 ? (
           <EmptyState
             icon={FileText}
@@ -345,72 +330,76 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
           />
         )
       ) : (
-        <div className="space-y-2">
-          <TableHeader
-            allSelected={
-              selectedRows.length === sortedAssessments.length && sortedAssessments.length > 0
-            }
-            onToggleSelectAll={toggleSelectAll}
-            totalCount={sortedAssessments.length}
-            selectedCount={selectedRows.length}
-            showWeight={showWeight}
-          />
-
-          <div className="space-y-2">
-            {sortedAssessments.map((assessment) => {
-              if (!assessment) return null;
-              const daysTillDue = getDaysTillDue(
-                assessment.dueDate,
-                assessment.dueTime,
-                assessment.status,
-              );
-              return editingId === assessment.id ? (
-                <AssessmentEditRow
-                  key={`editing-${assessment.id}`}
-                  isSelected={selectedRows.includes(assessment.id || "")}
-                  onToggleSelect={() => toggleRowSelection(assessment.id || "")}
-                  editFormData={editFormData}
-                  onFieldChange={handleEditFormChange}
-                  onCourseChange={(courseName) =>
-                    setEditFormData((prev) => ({ ...prev, courseName }))
-                  }
-                  courses={editCourses}
-                  courseColors={courseColors}
-                  courseError={courseError}
-                  onStatusChange={(value) =>
-                    setEditFormData((prev) => ({ ...prev, status: value }))
-                  }
-                  onSave={() => assessment.id && handleSaveEdit(assessment.id)}
-                  onCancel={handleCancelEdit}
-                  showWeight={showWeight}
-                />
-              ) : (
-                <AssessmentRow
-                  key={assessment.id}
-                  assessment={assessment}
-                  semesterId={semesterId}
-                  courseColor={resolveCourseColor(
-                    courseColors[assessment.courseName],
-                    assessment.courseName,
-                  )}
-                  daysTillDue={daysTillDue}
-                  isSelected={selectedRows.includes(assessment.id || "")}
-                  onToggleSelect={() => toggleRowSelection(assessment.id || "")}
-                  showWeight={showWeight}
-                  showDaysTillDue={showDaysTillDue}
-                  showNotes={showNotes}
-                  onStatusChange={(value) =>
-                    assessment.id && handleStatusChange(assessment.id, value)
-                  }
-                  isNoteOpen={openNoteId === assessment.id}
-                  onNoteOpen={() => setOpenNoteId(assessment.id ?? null)}
-                  onNoteClose={(notes) => handleNoteClose(assessment.id, notes)}
-                  onEditClick={() => handleEditClick(assessment)}
-                  onDeleteClick={() => handleDeleteClick(assessment)}
-                />
-              );
-            })}
-          </div>
+        <div className="space-y-8">
+          {groups.map(({ title: groupTitle, assessments: rows }, groupIndex) => (
+            <section key={groupTitle} className="space-y-2">
+              <GroupHeader
+                title={groupTitle}
+                count={rows.length}
+                showWeight={showWeight}
+                selectAll={
+                  groupIndex === 0 ? { checked: allSelected, onToggle: toggleSelectAll } : undefined
+                }
+              />
+              {rows.map((assessment) => {
+                const daysTillDue = getDaysTillDue(
+                  assessment.dueDate,
+                  assessment.dueTime,
+                  assessment.status,
+                );
+                return editingId === assessment.id ? (
+                  <AssessmentEditRow
+                    key={`editing-${assessment.id}`}
+                    isSelected={selectedRows.includes(assessment.id || "")}
+                    onToggleSelect={() => toggleRowSelection(assessment.id || "")}
+                    editFormData={editFormData}
+                    onFieldChange={handleEditFormChange}
+                    onCourseChange={(courseName) =>
+                      setEditFormData((prev) => ({ ...prev, courseName }))
+                    }
+                    courses={editCourses}
+                    courseColors={courseColors}
+                    courseError={courseError}
+                    onStatusChange={(value) =>
+                      setEditFormData((prev) => ({ ...prev, status: value }))
+                    }
+                    onSave={() => assessment.id && handleSaveEdit(assessment.id)}
+                    onCancel={handleCancelEdit}
+                    showWeight={showWeight}
+                  />
+                ) : (
+                  <AssessmentRow
+                    key={assessment.id}
+                    assessment={assessment}
+                    semesterId={semesterId}
+                    courseColor={
+                      isOneCourse
+                        ? null
+                        : resolveCourseColor(
+                            courseColors[assessment.courseName],
+                            assessment.courseName,
+                          )
+                    }
+                    now={now}
+                    daysTillDue={daysTillDue}
+                    isSelected={selectedRows.includes(assessment.id || "")}
+                    onToggleSelect={() => toggleRowSelection(assessment.id || "")}
+                    showWeight={showWeight}
+                    showDaysTillDue={showDaysTillDue}
+                    showNotes={showNotes}
+                    onStatusChange={(value) =>
+                      assessment.id && handleStatusChange(assessment.id, value)
+                    }
+                    isNoteOpen={openNoteId === assessment.id}
+                    onNoteOpen={() => setOpenNoteId(assessment.id ?? null)}
+                    onNoteClose={(notes) => handleNoteClose(assessment.id, notes)}
+                    onEditClick={() => handleEditClick(assessment)}
+                    onDeleteClick={() => handleDeleteClick(assessment)}
+                  />
+                );
+              })}
+            </section>
+          ))}
         </div>
       )}
       <ConfirmationModal

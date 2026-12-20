@@ -125,7 +125,7 @@ const CourseColorPicker = ({
               className="size-4 shrink-0 rounded-sm ring-1 ring-inset ring-foreground/10"
               style={{ backgroundColor: displayColor }}
             />
-            <span className="font-mono text-sm text-foreground">{displayColor}</span>
+            <span className="font-mono text-body text-foreground">{displayColor}</span>
           </button>
         ) : (
           <button
@@ -156,7 +156,7 @@ const CourseColorPicker = ({
         <HexColorPicker color={draft} onChange={(hex) => commitDebounced(hex.toUpperCase())} />
 
         <div className="mt-3 flex items-center gap-2">
-          <Label htmlFor={hexInputId} className="text-xs font-medium text-muted-foreground">
+          <Label htmlFor={hexInputId} className="text-meta text-muted-foreground">
             Hex
           </Label>
           <Input
@@ -166,7 +166,7 @@ const CourseColorPicker = ({
             spellCheck={false}
             autoComplete="off"
             maxLength={7}
-            className="h-9 font-mono text-sm uppercase"
+            className="h-9 font-mono text-body uppercase"
             aria-label="Hex color value"
           />
         </div>

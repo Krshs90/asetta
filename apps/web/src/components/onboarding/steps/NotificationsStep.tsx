@@ -106,12 +106,7 @@ export function NotificationsStep() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-xl bg-primary/10">
-          <Bell className="size-8 text-primary" aria-hidden />
-        </div>
-        <h2 className="mb-2 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-          Never miss a deadline
-        </h2>
+        <h2 className="mb-2 text-title text-foreground">Never miss a deadline</h2>
         <p className="text-muted-foreground">
           Set up email notifications to stay on top of your assessments.
         </p>
@@ -119,12 +114,12 @@ export function NotificationsStep() {
 
       <div className="mb-6 flex items-center justify-between gap-4 rounded-xl bg-secondary/50 p-6">
         <div className="flex-1">
-          <h3 className="text-base font-semibold text-foreground">Email notifications</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h3 className="text-item text-foreground">Email notifications</h3>
+          <p className="mt-1 text-body text-muted-foreground">
             Receive automated email reminders about upcoming assessment deadlines to help you stay
             organized and never miss important due dates.
           </p>
-          <p className="mt-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <p className="mt-3 flex items-center gap-2 text-meta text-muted-foreground">
             <Lock className="size-3.5 shrink-0" aria-hidden />
             Your email is secure and will only be used for assessment notifications
           </p>
@@ -153,18 +148,18 @@ export function NotificationsStep() {
             />
 
             {formData.email && !isValidEmail(formData.email) && (
-              <p className="text-sm text-destructive">Please enter a valid email address</p>
+              <p className="text-body text-destructive">Please enter a valid email address</p>
             )}
 
             {formData.email && isValidEmail(formData.email) && (
-              <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <p className="flex items-center gap-2 text-meta text-muted-foreground">
                 <Info className="size-3.5 shrink-0" aria-hidden />
                 Reminder: Notifications might end up in your spam folder
               </p>
             )}
 
             {unconfirmed && (
-              <p className="flex items-start gap-2 text-xs font-medium text-muted-foreground">
+              <p className="flex items-start gap-2 text-meta text-muted-foreground">
                 <Info className="mt-px size-3.5 shrink-0" aria-hidden />
                 We&apos;ll email this address a link to confirm it. Until it&apos;s confirmed,{" "}
                 {accountEmail ? `reminders go to ${accountEmail}` : "no reminders go out"}.
@@ -207,7 +202,7 @@ export function NotificationsStep() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <p id="notification-time-hint" className="text-sm text-muted-foreground">
+            <p id="notification-time-hint" className="text-body text-muted-foreground">
               Reminders go out at about 9:30 AM in your time zone.
             </p>
 
@@ -224,7 +219,9 @@ export function NotificationsStep() {
                   onBlur={handleCustomDaysBlur}
                   placeholder="Enter number of days (1-30)"
                 />
-                <p className="pt-1 text-sm text-muted-foreground">Choose between 1 and 30 days.</p>
+                <p className="pt-1 text-body text-muted-foreground">
+                  Choose between 1 and 30 days.
+                </p>
               </div>
             )}
           </div>

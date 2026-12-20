@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * platform has no decorative borders) and a `success` variant for auth flows.
  */
 const alertVariants = cva(
-  "relative w-full rounded-lg px-4 py-3 text-sm grid grid-cols-[auto_1fr] gap-x-3 items-start [&>svg]:size-5 [&>svg]:mt-0.5",
+  "relative w-full rounded-lg px-4 py-3 text-body grid grid-cols-[auto_1fr] gap-x-3 items-start [&>svg]:size-5 [&>svg]:mt-0.5",
   {
     variants: {
       variant: {
@@ -34,7 +34,7 @@ const AlertTitle = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("col-start-2 text-sm font-medium leading-normal", className)}
+      className={cn("col-start-2 text-body font-medium leading-normal", className)}
       {...props}
     />
   ),
@@ -43,7 +43,7 @@ AlertTitle.displayName = "AlertTitle";
 
 const AlertDescription = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("col-start-2 text-sm leading-normal", className)} {...props} />
+    <div ref={ref} className={cn("col-start-2 text-body leading-normal", className)} {...props} />
   ),
 );
 AlertDescription.displayName = "AlertDescription";

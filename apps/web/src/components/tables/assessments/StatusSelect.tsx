@@ -44,8 +44,8 @@ const chipHoverClasses: Record<AssessmentStatus, string> = {
 };
 
 const sizeClasses = {
-  sm: "h-8 px-2.5 text-sm",
-  md: "min-h-11 w-full px-4 text-sm",
+  sm: "h-8 px-2.5 text-meta",
+  md: "min-h-11 px-3 text-body",
 };
 
 /** Assessment status control: a tinted chip that opens a menu of the statuses. */

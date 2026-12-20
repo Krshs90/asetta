@@ -15,7 +15,7 @@ const SettingsSection = ({ title, error, children }: SettingsSectionProps) => {
 
   return (
     <section aria-labelledby={titleId}>
-      <h2 id={titleId} className="mb-3 text-base font-semibold text-foreground">
+      <h2 id={titleId} className="mb-3 text-heading text-foreground">
         {title}
       </h2>
       <div className="divide-y divide-border rounded-xl bg-card px-5 shadow-soft sm:px-6">

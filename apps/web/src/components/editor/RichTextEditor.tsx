@@ -42,7 +42,7 @@ const LinkModal = ({ hasSelection, onClose, onSubmit }: LinkModalProps) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pb-1 pt-4">
-          <h3 className="text-base font-semibold text-foreground">Add link</h3>
+          <h3 className="text-heading text-foreground">Add link</h3>
           <Button
             type="button"
             variant="ghost"

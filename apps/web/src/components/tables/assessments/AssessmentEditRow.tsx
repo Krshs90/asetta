@@ -43,18 +43,19 @@ const AssessmentEditRow = ({
 }: AssessmentEditRowProps) => (
   <div className="rounded-xl bg-secondary/50 p-4 motion-safe:animate-fade-in lg:py-3">
     <div className="lg:hidden space-y-4">
-      <div className="flex items-center gap-3">
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={onToggleSelect}
-          aria-label={`Select ${editFormData.assignmentName}`}
-        />
-        <div className="flex-1">
-          <StatusSelect value={editFormData.status} onChange={onStatusChange} size="md" />
-        </div>
-      </div>
-
       <div className="space-y-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="edit-assignment">Assessment name</Label>
+          <Input
+            id="edit-assignment"
+            type="text"
+            name="assignmentName"
+            value={editFormData.assignmentName}
+            onChange={onFieldChange}
+            placeholder="Assessment name"
+          />
+        </div>
+
         <div className="space-y-1.5">
           <Label htmlFor="edit-course">Course</Label>
           <CourseCombobox
@@ -69,22 +70,10 @@ const AssessmentEditRow = ({
             aria-describedby={courseError ? "edit-course-error" : undefined}
           />
           {courseError && (
-            <p id="edit-course-error" role="alert" className="text-sm text-destructive">
+            <p id="edit-course-error" role="alert" className="text-body text-destructive">
               {courseError}
             </p>
           )}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="edit-assignment">Assignment</Label>
-          <Input
-            id="edit-assignment"
-            type="text"
-            name="assignmentName"
-            value={editFormData.assignmentName}
-            onChange={onFieldChange}
-            placeholder="Assignment name"
-          />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -128,6 +117,16 @@ const AssessmentEditRow = ({
         )}
       </div>
 
+      <div className="space-y-1.5">
+        <Label>Status</Label>
+        <StatusSelect
+          value={editFormData.status}
+          onChange={onStatusChange}
+          size="md"
+          className="w-full"
+        />
+      </div>
+
       <div className="flex items-center justify-end gap-3 pt-2">
         <Button variant="secondary" onClick={onCancel} className="min-w-20">
           Cancel
@@ -145,13 +144,15 @@ const AssessmentEditRow = ({
         onCheckedChange={onToggleSelect}
         aria-label={`Select ${editFormData.assignmentName}`}
       />
-      <StatusSelect
-        value={editFormData.status}
-        onChange={onStatusChange}
-        size="sm"
-        className="w-full min-w-0"
-      />
-      <div className="min-w-0">
+      <div className="min-w-0 space-y-2">
+        <Input
+          type="text"
+          name="assignmentName"
+          value={editFormData.assignmentName}
+          onChange={onFieldChange}
+          placeholder="Assessment name"
+          aria-label="Assessment name"
+        />
         <CourseCombobox
           name="courseName"
           value={editFormData.courseName}
@@ -164,20 +165,11 @@ const AssessmentEditRow = ({
           aria-describedby={courseError ? "edit-row-course-error" : undefined}
         />
         {courseError && (
-          <p id="edit-row-course-error" role="alert" className="mt-1 text-xs text-destructive">
+          <p id="edit-row-course-error" role="alert" className="text-meta text-destructive">
             {courseError}
           </p>
         )}
       </div>
-      <Input
-        type="text"
-        name="assignmentName"
-        value={editFormData.assignmentName}
-        onChange={onFieldChange}
-        placeholder="Assignment name"
-        aria-label="Assignment name"
-        className="min-w-0"
-      />
       <div className="flex items-center gap-2">
         <Input
           type="date"
@@ -185,7 +177,7 @@ const AssessmentEditRow = ({
           value={editFormData.dueDate}
           onChange={onFieldChange}
           aria-label="Due date"
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 px-3"
         />
         <Input
           type="time"
@@ -193,7 +185,7 @@ const AssessmentEditRow = ({
           value={editFormData.dueTime}
           onChange={onFieldChange}
           aria-label="Due time"
-          className="w-24"
+          className="w-28 px-3"
         />
       </div>
       {showWeight && (
@@ -207,9 +199,15 @@ const AssessmentEditRow = ({
           step="0.1"
           placeholder="Weight"
           aria-label="Weight (%)"
-          className="w-full min-w-0"
+          className="w-full min-w-0 px-2 text-right"
         />
       )}
+      <StatusSelect
+        value={editFormData.status}
+        onChange={onStatusChange}
+        size="sm"
+        className="w-full min-w-0"
+      />
       <div className="flex items-center justify-end gap-0.5">
         <Button variant="ghost" size="icon-sm" onClick={onSave} title="Save" aria-label="Save">
           <Check className="text-success" />

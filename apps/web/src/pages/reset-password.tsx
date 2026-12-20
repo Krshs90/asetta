@@ -56,7 +56,7 @@ const ResetPassword = () => {
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-success/10">
             <MailCheck className="size-6 text-success" aria-hidden />
           </div>
-          <p className="mt-5 text-sm text-muted-foreground">
+          <p className="mt-5 text-body text-muted-foreground">
             We sent a password reset link to{" "}
             <span className="font-medium text-foreground">{sentTo}</span>. It can take a minute to
             arrive, and it&apos;s worth checking spam.
@@ -67,7 +67,7 @@ const ResetPassword = () => {
           <button
             type="button"
             onClick={() => setSentTo(null)}
-            className="mt-4 text-sm font-medium text-primary underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            className="mt-4 text-body font-medium text-primary underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           >
             Use a different email
           </button>
@@ -113,7 +113,7 @@ const ResetPassword = () => {
         </Button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-8 text-center text-body text-muted-foreground">
         <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
           Back to login
         </Link>

@@ -12,23 +12,29 @@ const AddTab = memo(function AddTab({ data, urlSemesterId }: TabComponentProps) 
   return (
     <div>
       {selectedSemesterId ? (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <PanelHeader title="Add assessments" />
 
-          <UploadForm semesterId={selectedSemesterId} />
+          <section aria-labelledby="upload-heading">
+            <h3 id="upload-heading" className="text-heading text-foreground">
+              From a course outline
+            </h3>
+            <p className="mt-1 mb-4 text-muted-foreground">
+              Upload the PDF and every assessment in it is added for you to check.
+            </p>
+            <UploadForm semesterId={selectedSemesterId} />
+          </section>
 
-          {/* Typographic rule between the two paths */}
-          <div className="my-8 flex items-center gap-3">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-xs font-medium text-muted-foreground">or add one manually</span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-
-          <AddAssessmentForm
-            semesterId={selectedSemesterId}
-            courses={availableCourses}
-            courseColors={courseColors}
-          />
+          <section aria-labelledby="manual-heading" className="mt-10 border-t border-border pt-8">
+            <h3 id="manual-heading" className="mb-4 text-heading text-foreground">
+              One at a time
+            </h3>
+            <AddAssessmentForm
+              semesterId={selectedSemesterId}
+              courses={availableCourses}
+              courseColors={courseColors}
+            />
+          </section>
         </div>
       ) : (
         <EmptyState

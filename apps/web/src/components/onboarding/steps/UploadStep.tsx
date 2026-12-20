@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CircleAlert, CircleCheck, CloudUpload } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useOnboarding } from "../../../contexts/OnboardingContext";
 import { useCourseColors } from "../../../hooks/useCourseColors";
@@ -33,12 +33,7 @@ export function UploadStep() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-xl bg-primary/10">
-          <CloudUpload className="size-8 text-primary" aria-hidden />
-        </div>
-        <h2 className="mb-2 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-          Upload your course outlines
-        </h2>
+        <h2 className="mb-2 text-title text-foreground">Upload your course outlines</h2>
         <p className="mx-auto max-w-2xl text-muted-foreground">
           Upload your course files and we&apos;ll automatically extract your assessments.
         </p>
@@ -70,7 +65,7 @@ export function UploadStep() {
           leading swatch button opens the picker */}
       {state.hasCompletedUpload && state.createdSemesterId && courseBreakdown.length > 0 && (
         <div className="mb-8">
-          <p className="mb-2 text-xs font-medium text-muted-foreground">Courses detected</p>
+          <p className="mb-2 text-meta text-muted-foreground">Courses detected</p>
           <div className="rounded-xl bg-secondary/50 p-1.5">
             {courseBreakdown.map((course) => (
               <div
@@ -84,11 +79,11 @@ export function UploadStep() {
                     ariaLabel={`Change color for ${course.courseName}`}
                     variant="swatch"
                   />
-                  <span className="truncate text-sm font-medium text-foreground">
+                  <span className="truncate text-body font-medium text-foreground">
                     {course.courseName}
                   </span>
                 </span>
-                <span className="shrink-0 pr-1 text-xs text-muted-foreground">
+                <span className="shrink-0 pr-1 text-meta text-muted-foreground">
                   {course.assessmentCount} assessment{course.assessmentCount !== 1 ? "s" : ""}
                 </span>
               </div>

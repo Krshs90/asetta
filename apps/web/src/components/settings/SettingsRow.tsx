@@ -40,12 +40,12 @@ const SettingsRow = ({
             {label}
           </Label>
         ) : (
-          <p id={labelId} className="text-sm font-medium text-foreground">
+          <p id={labelId} className="text-body font-semibold text-foreground">
             {label}
           </p>
         )}
         {description && (
-          <p id={descriptionId} className="mt-0.5 text-sm text-pretty text-muted-foreground">
+          <p id={descriptionId} className="mt-0.5 text-body text-pretty text-muted-foreground">
             {description}
           </p>
         )}

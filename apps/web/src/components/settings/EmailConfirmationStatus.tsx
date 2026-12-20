@@ -21,7 +21,7 @@ const LINK_FEEDBACK: Partial<Record<ConfirmLinkRequest, string>> = {
   failed: "Couldn't send the link. Please try again.",
 };
 
-const captionClass = "flex items-start gap-2 text-xs font-medium text-muted-foreground";
+const captionClass = "flex items-start gap-2 text-meta text-muted-foreground";
 
 /**
  * Where reminders go for the address in Settings' reminders: a chosen address gets them
@@ -80,7 +80,7 @@ const EmailConfirmationStatus = ({
           <p
             role="status"
             className={cn(
-              "text-xs font-medium",
+              "text-meta font-medium",
               linkState === "failed" ? "text-destructive" : "text-muted-foreground",
             )}
           >

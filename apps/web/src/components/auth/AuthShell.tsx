@@ -26,14 +26,12 @@ const AuthShell = ({ title, description, heading, subheading, children }: AuthSh
     <aside className="hidden w-[44%] flex-col justify-between bg-secondary p-12 lg:flex xl:p-16">
       <Logo />
       <div>
-        <h2 className="max-w-md font-heading text-5xl font-semibold leading-[1.05] tracking-tight text-foreground xl:text-6xl">
-          Always ahead, never behind.
-        </h2>
-        <p className="mt-6 max-w-sm text-lg text-muted-foreground">
+        <h2 className="max-w-md text-hero text-foreground">Always ahead, never behind.</h2>
+        <p className="mt-6 max-w-sm text-body text-muted-foreground">
           Every course, deadline, and grade in one calm place.
         </p>
       </div>
-      <p className="text-sm text-muted-foreground">Free for students.</p>
+      <p className="text-body text-muted-foreground">Free for students.</p>
     </aside>
 
     <main className="relative flex flex-1 flex-col items-center justify-center px-6 py-16 sm:px-8">
@@ -43,7 +41,7 @@ const AuthShell = ({ title, description, heading, subheading, children }: AuthSh
           <Logo />
         </div>
         <div className="mb-10">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">{heading}</h1>
+          <h1 className="text-title text-foreground">{heading}</h1>
           <p className="mt-3 text-muted-foreground">{subheading}</p>
         </div>
         {children}

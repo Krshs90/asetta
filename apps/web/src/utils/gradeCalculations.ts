@@ -185,6 +185,9 @@ export function breakdownStatus(assessment: Assessment, now: Date): BreakdownSta
   return parseLocalDateTime(assessment.dueDate, assessment.dueTime) < now ? "overdue" : "pending";
 }
 
+/** A weight or a share of one: two decimals at most, and none it doesn't have. */
+export const formatPercent = (value: number): string => `${Number(value.toFixed(2))}%`;
+
 /** A percentage rounded the way the tiles print it, so labels and colors match the number. */
 const shown = (percentage: number): number => Number(percentage.toFixed(1));
 

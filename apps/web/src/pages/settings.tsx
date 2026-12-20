@@ -61,9 +61,7 @@ const SettingsPage = () => {
             <ArrowLeft aria-hidden />
             Back to dashboard
           </Button>
-          <h1 className="mt-2 mb-8 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-            Settings
-          </h1>
+          <h1 className="mt-2 mb-8 text-title text-foreground">Settings</h1>
 
           <UserSettings user={user} onLogout={handleLogout} />
         </div>

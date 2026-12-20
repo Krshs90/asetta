@@ -88,10 +88,10 @@ const DashboardLayout = ({
     return <LoadErrorScreen error={userDocError} />;
   }
 
-  const statCards = [
-    { label: "Total assessments", value: stats.total },
-    { label: "Completion rate", value: `${stats.completionRate}%` },
-    { label: "Upcoming", value: stats.upcomingDeadlines },
+  const counts = [
+    { label: "Total", value: stats.total },
+    { label: "Complete", value: `${stats.completionRate}%` },
+    { label: "Due this week", value: stats.upcomingDeadlines },
     { label: "Submitted", value: stats.submitted },
     { label: "In progress", value: stats.inProgress },
     { label: "Not started", value: stats.notStarted },
@@ -120,14 +120,15 @@ const DashboardLayout = ({
           <TabNavigationBar />
 
           {showStatsBar && (
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-6">
-              {statCards.map(({ label, value }) => (
-                <div key={label} className="rounded-xl bg-card p-4 shadow-soft md:p-5">
-                  <p className="text-xs font-medium text-muted-foreground">{label}</p>
-                  <p className="mt-1 text-xl font-semibold text-foreground md:text-2xl">{value}</p>
+            // One quiet strip: these counts support the tab, so they never outrank its title
+            <dl className="mt-6 grid grid-cols-3 gap-y-4 rounded-xl bg-card px-4 py-4 shadow-soft sm:px-6 lg:grid-cols-6">
+              {counts.map(({ label, value }) => (
+                <div key={label}>
+                  <dt className="text-meta text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 text-item tabular-nums text-foreground">{value}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           )}
 
           <div className="mt-6">

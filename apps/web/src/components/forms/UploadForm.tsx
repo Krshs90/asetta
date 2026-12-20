@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, CloudUpload, FileText, Loader2, Zap } from "l
 import { UploadFormProps } from "../../types/upload";
 import { cn } from "@/lib/utils";
 import { useSyllabusUpload } from "../../hooks/useSyllabusUpload";
-import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import RateLimitNotice from "../ui/RateLimitNotice";
 import ExtractionSuccessModal from "../modals/ExtractionSuccessModal";
@@ -37,21 +37,6 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
 
   return (
     <div>
-      <div className="mb-6 space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Transform your PDF course outlines into organized assessments automatically. Our AI
-          extracts deadlines, requirements, and details in seconds.
-        </p>
-
-        <Alert>
-          <AlertTitle>Automatic extraction</AlertTitle>
-          <AlertDescription>
-            Verify the imported details before saving. Files are processed securely and discarded
-            immediately.
-          </AlertDescription>
-        </Alert>
-      </div>
-
       <div className="space-y-6">
         <div
           {...dropZoneProps}
@@ -74,16 +59,16 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
           <div className="space-y-4">
             <div
               className={cn(
-                "mx-auto flex size-16 items-center justify-center rounded-full transition-colors",
+                "mx-auto flex size-12 items-center justify-center rounded-full transition-colors",
                 isDragActive ? "bg-primary/10" : "bg-secondary",
               )}
             >
               {uploadStatus === "uploading" ? (
-                <Loader2 className="size-8 text-primary motion-safe:animate-spin" aria-hidden />
+                <Loader2 className="size-6 text-primary motion-safe:animate-spin" aria-hidden />
               ) : (
                 <CloudUpload
                   className={cn(
-                    "size-8 transition-colors",
+                    "size-6 transition-colors",
                     isDragActive ? "text-primary" : "text-muted-foreground",
                   )}
                   aria-hidden
@@ -92,18 +77,18 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
             </div>
 
             <div>
-              <h4
+              <p
                 className={cn(
-                  "text-base font-semibold transition-colors",
+                  "text-item transition-colors",
                   isDragActive ? "text-primary" : "text-foreground",
                 )}
               >
                 {isDragActive ? "Drop your PDFs here" : "Drop PDFs or click to browse"}
-              </h4>
-              <p className="mt-1 text-sm text-muted-foreground">
+              </p>
+              <p className="mt-1 text-body text-muted-foreground">
                 {uploadStatus === "uploading"
                   ? "Processing your files..."
-                  : `Supports multiple PDF files · Max ${formatBytes(MAX_FILE_BYTES)} per file`}
+                  : `Up to ${formatBytes(MAX_FILE_BYTES)} each. Files are deleted once they're read.`}
               </p>
             </div>
           </div>
@@ -112,25 +97,25 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
         {files.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-base font-semibold text-foreground">Ready to process</h4>
-              <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+              <h4 className="text-item text-foreground">Ready to process</h4>
+              <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-meta font-medium text-primary">
                 {files.length} file{files.length !== 1 ? "s" : ""}
               </span>
             </div>
-            <div className="grid gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {files.map((file, index) => (
                 <div key={index} className="rounded-xl bg-secondary/50 p-4">
                   <div className="flex items-center gap-4">
                     <FileText className="size-8 shrink-0 text-muted-foreground" aria-hidden />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">{file.name}</p>
-                      <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                      <p className="truncate text-body font-medium text-foreground">{file.name}</p>
+                      <p className="mt-0.5 text-meta text-muted-foreground">
                         {formatBytes(file.size)} · PDF
                       </p>
                     </div>
                     <div className="shrink-0">
                       {uploadStatus === "uploading" ? (
-                        <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <span className="flex items-center gap-2 text-meta text-muted-foreground">
                           <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
                           Processing...
                         </span>
@@ -171,33 +156,36 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
           />
         )}
 
-        <div className="flex gap-3">
-          <Button
-            type="button"
-            onClick={upload}
-            // While rate limited, the notice above retries
-            disabled={!canUpload || uploadStatus === "rate_limited"}
-            className="flex-1"
-          >
-            {uploadStatus === "uploading" ? (
-              <>
-                <Loader2 className="motion-safe:animate-spin" aria-hidden />
-                Processing files...
-              </>
-            ) : (
-              <>
-                <Zap aria-hidden />
-                Extract assessments
-              </>
-            )}
-          </Button>
-
-          {files.length > 0 && uploadStatus !== "uploading" && (
-            <Button type="button" variant="secondary" onClick={reset}>
-              {uploadStatus === "rate_limited" ? "Cancel and clear" : "Clear files"}
+        {/* Nothing to extract until a file is picked, so no button asks for it */}
+        {files.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              onClick={upload}
+              // While rate limited, the notice above retries
+              disabled={!canUpload || uploadStatus === "rate_limited"}
+              className="flex-1"
+            >
+              {uploadStatus === "uploading" ? (
+                <>
+                  <Loader2 className="motion-safe:animate-spin" aria-hidden />
+                  Processing files...
+                </>
+              ) : (
+                <>
+                  <Zap aria-hidden />
+                  Extract assessments
+                </>
+              )}
             </Button>
-          )}
-        </div>
+
+            {uploadStatus !== "uploading" && (
+              <Button type="button" variant="secondary" onClick={reset}>
+                {uploadStatus === "rate_limited" ? "Cancel and clear" : "Clear files"}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {resultOpen && result && (

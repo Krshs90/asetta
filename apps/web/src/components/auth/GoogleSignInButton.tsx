@@ -14,7 +14,7 @@ const GoogleSignInButton = ({ onClick, disabled, label }: GoogleSignInButtonProp
         <div className="w-full border-t border-border"></div>
       </div>
       <div className="relative flex justify-center">
-        <span className="bg-background px-3 text-sm text-muted-foreground">or</span>
+        <span className="bg-background px-3 text-body text-muted-foreground">or</span>
       </div>
     </div>
 

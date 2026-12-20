@@ -49,7 +49,7 @@ const CourseFilteredAssessments = ({
 
   if (error || assessments.length === 0) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <PanelHeader title={breadcrumb} />
         {error ? (
           <Alert variant="destructive">
@@ -70,6 +70,7 @@ const CourseFilteredAssessments = ({
   return (
     <AssessmentsTable
       title={breadcrumb}
+      isOneCourse
       assessments={assessments}
       semesterId={semesterId}
       courses={courses}

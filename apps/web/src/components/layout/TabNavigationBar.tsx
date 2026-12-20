@@ -29,7 +29,7 @@ const TabNavigationBar = () => {
               aria-selected={isActive}
               onClick={() => setActiveTab(id)}
               className={cn(
-                "min-h-11 border-b-2 px-0.5 text-sm outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                "min-h-11 border-b-2 px-0.5 text-body outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                 isActive
                   ? "border-primary font-semibold text-foreground"
                   : "border-transparent font-medium text-muted-foreground hover:text-foreground",
@@ -62,7 +62,7 @@ const TabNavigationBar = () => {
                 )}
               >
                 <Icon className="size-5" aria-hidden />
-                <span className="text-xs font-medium leading-none">{label}</span>
+                <span className="text-meta font-medium leading-none">{label}</span>
               </button>
             );
           })}

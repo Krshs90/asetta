@@ -60,7 +60,7 @@ const RowNote = ({ assessment, semesterId, text, isOpen, onOpen, onClose }: RowN
 
   if (isOpen) {
     return (
-      <div className="mt-3 lg:pl-[11.5rem]">
+      <div className="mt-3 lg:pl-9">
         <NoteEditor
           assessment={assessment}
           semesterId={semesterId}
@@ -84,12 +84,12 @@ const RowNote = ({ assessment, semesterId, text, isOpen, onOpen, onClose }: RowN
   }
 
   return (
-    <div className="mt-2 lg:mt-1 lg:pl-[11.5rem]">
+    <div className="mt-2 lg:mt-1 lg:pl-9">
       <button
         type="button"
         data-note-trigger={assessment.id}
         onClick={onOpen}
-        className="-mx-2 block w-[calc(100%+1rem)] rounded-lg px-2 py-1.5 text-left text-sm text-muted-foreground outline-hidden transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="-mx-2 block w-[calc(100%+1rem)] rounded-lg px-2 py-1.5 text-left text-body text-muted-foreground outline-hidden transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="sr-only">Open note for {assessment.assignmentName}: </span>
         <span className="line-clamp-2 whitespace-pre-line [overflow-wrap:anywhere]">

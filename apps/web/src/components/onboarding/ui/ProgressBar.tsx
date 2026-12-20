@@ -23,7 +23,7 @@ export function ProgressBar({ currentStep, totalSteps, className }: ProgressBarP
               key={stepNumber}
               aria-current={isCurrent ? "step" : undefined}
               className={cn(
-                "flex size-8 items-center justify-center rounded-full text-sm font-medium transition-colors",
+                "flex size-8 items-center justify-center rounded-full text-body font-medium transition-colors",
                 isCompleted
                   ? "bg-primary text-primary-foreground"
                   : isCurrent
@@ -44,7 +44,7 @@ export function ProgressBar({ currentStep, totalSteps, className }: ProgressBarP
         />
       </div>
 
-      <p className="text-center text-xs font-medium text-muted-foreground">
+      <p className="text-center text-meta text-muted-foreground">
         Step {currentStep} of {totalSteps} ({Math.round(progress)}% complete)
       </p>
     </div>

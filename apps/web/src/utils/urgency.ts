@@ -16,11 +16,4 @@ export const daysUntilLabel = (days: number): string =>
 export const NEEDS_REVIEW_LABEL = "Check the due date";
 
 export const urgencyTextClass = (days: number): string =>
-  days <= 3 ? "text-destructive" : days <= 7 ? "text-primary" : "text-muted-foreground";
-
-export const urgencyChipClass = (days: number): string =>
-  days <= 3
-    ? "bg-destructive/10 text-destructive"
-    : days <= 7
-      ? "bg-primary/10 text-primary"
-      : "bg-foreground/5 text-muted-foreground";
+  days <= 3 ? "text-destructive" : days <= 7 ? "text-primary" : "text-foreground";

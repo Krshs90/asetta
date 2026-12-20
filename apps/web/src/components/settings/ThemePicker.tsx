@@ -29,7 +29,7 @@ const ThemePicker = ({ labelledBy }: { labelledBy: string }) => {
           <label
             key={value}
             className={cn(
-              "relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors sm:min-h-9",
+              "relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md text-body font-medium transition-colors sm:min-h-9",
               "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
               // dark: override justified: in dark the card is darker than this track, so a
               // bg-card segment would read as a hole instead of the raised choice

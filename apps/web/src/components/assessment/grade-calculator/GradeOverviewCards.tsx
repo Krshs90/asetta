@@ -1,5 +1,6 @@
 import {
   currentGradeView,
+  formatPercent,
   parsePercentInput,
   requiredGradeView,
 } from "../../../utils/gradeCalculations";
@@ -47,12 +48,12 @@ const GradeOverviewCards = ({
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
       <div className="flex flex-col rounded-xl bg-secondary/50 p-4">
-        <div className="flex min-h-5 items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Current grade</h3>
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          <h3 className="text-meta text-muted-foreground">Current grade</h3>
           {current && (
             <span
               className={cn(
-                "inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium",
+                "inline-flex items-center rounded-lg px-2 py-0.5 text-meta font-medium",
                 current.info.tintClass,
               )}
             >
@@ -62,11 +63,9 @@ const GradeOverviewCards = ({
         </div>
         <div className="mt-1 flex h-9 items-center">
           {current ? (
-            <p className="text-xl font-semibold tabular-nums text-foreground md:text-2xl">
-              {current.text}%
-            </p>
+            <p className="text-figure tabular-nums text-foreground">{current.text}%</p>
           ) : (
-            <p className="text-sm text-muted-foreground">No weighted marks yet</p>
+            <p className="text-body text-muted-foreground">No weighted marks yet</p>
           )}
         </div>
         {current && (
@@ -78,20 +77,16 @@ const GradeOverviewCards = ({
           </div>
         )}
         {current && (
-          <p className="mt-auto pt-2 text-xs font-medium text-muted-foreground">
-            GPA: {current.info.gpa}
-          </p>
+          <p className="mt-auto pt-2 text-meta text-muted-foreground">GPA: {current.info.gpa}</p>
         )}
       </div>
 
       <div className="flex flex-col rounded-xl bg-secondary/50 p-4">
-        <div className="flex min-h-5 items-center">
-          <h3 className="text-xs font-medium text-muted-foreground">Course weight</h3>
+        <div className="flex min-h-6 items-center">
+          <h3 className="text-meta text-muted-foreground">Course weight</h3>
         </div>
         <div className="mt-1 flex h-9 items-center">
-          <p className="text-xl font-semibold tabular-nums text-foreground md:text-2xl">
-            {totalWeight.toFixed(2)}%
-          </p>
+          <p className="text-figure tabular-nums text-foreground">{formatPercent(totalWeight)}</p>
         </div>
         <div className="mt-2 h-1.5 w-full rounded-full bg-foreground/10">
           <div
@@ -102,18 +97,18 @@ const GradeOverviewCards = ({
             style={{ width: `${Math.min(totalWeight, 100)}%` }}
           />
         </div>
-        <p className="mt-auto pt-2 text-xs font-medium text-muted-foreground">
+        <p className="mt-auto pt-2 text-meta text-muted-foreground">
           {totalWeight === 100
             ? "Complete"
             : totalWeight > 100
               ? "Over 100%"
-              : `${(100 - totalWeight).toFixed(2)}% remaining`}
+              : `${formatPercent(100 - totalWeight)} still to add`}
         </p>
       </div>
 
       <div className="flex flex-col rounded-xl bg-secondary/50 p-4">
-        <div className="flex min-h-5 items-center">
-          <h3 className="text-xs font-medium text-muted-foreground">Target grade</h3>
+        <div className="flex min-h-6 items-center">
+          <h3 className="text-meta text-muted-foreground">Target grade</h3>
         </div>
         <div className="mt-1 flex h-9 items-center gap-2">
           <NumberField
@@ -122,15 +117,15 @@ const GradeOverviewCards = ({
             onCommit={onTargetCommit}
             disabled={preferencesLoading}
             aria-label="Target grade"
-            className="h-9 w-20 px-3 text-right tabular-nums"
+            className="h-10 w-24 px-3 text-figure tabular-nums"
           />
-          <span className="text-sm text-muted-foreground">%</span>
+          <span className="text-figure text-muted-foreground">%</span>
         </div>
         {required?.kind === "secured" && (
-          <p className="mt-auto pt-2 text-xs font-medium text-success">Target already secured</p>
+          <p className="mt-auto pt-2 text-meta font-medium text-success">Target already secured</p>
         )}
         {required?.kind === "needed" && (
-          <p className="mt-auto pt-2 text-xs font-medium text-muted-foreground">
+          <p className="mt-auto pt-2 text-meta text-muted-foreground">
             Need{" "}
             <span
               className={cn(

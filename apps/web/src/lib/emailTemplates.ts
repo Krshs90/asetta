@@ -56,7 +56,7 @@ const FONT_LINK = "https://fonts.googleapis.com/css2?family=Manrope:wght@500;600
 const FONT =
   "Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-// The platform's type ramp: section heading, item title, body, caption.
+// Email's own sizes: heading, assessment name, body, footer (standards.md, "Email").
 const HEADING = `margin:0;font-family:${FONT};font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.5px;color:${LIGHT.text};`;
 const TITLE = `margin:0;font-family:${FONT};font-size:16px;line-height:24px;font-weight:600;color:${LIGHT.text};`;
 const BODY = `font-family:${FONT};font-size:14px;line-height:22px;color:${LIGHT.text};`;

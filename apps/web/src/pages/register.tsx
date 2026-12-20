@@ -19,7 +19,7 @@ import { Label } from "../components/ui/label";
 
 /** One password requirement; the check animates in as the rule is met. */
 const CriteriaRow = ({ met, label }: { met: boolean; label: string }) => (
-  <div className="flex items-center gap-1.5 text-xs">
+  <div className="flex items-center gap-1.5 text-meta">
     {met ? (
       <CircleCheck
         className="size-3.5 shrink-0 text-success motion-safe:animate-scale-in"
@@ -139,7 +139,7 @@ const Register = () => {
         label={isSubmitting ? "Signing up..." : "Continue with Google"}
       />
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-8 text-center text-body text-muted-foreground">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
           Sign in

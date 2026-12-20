@@ -75,7 +75,7 @@ const Login = () => {
             <Label htmlFor="password">Password</Label>
             <Link
               href="/reset-password"
-              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="text-body font-medium text-primary underline-offset-4 hover:underline"
             >
               Forgot password?
             </Link>
@@ -109,7 +109,7 @@ const Login = () => {
         label={isSubmitting ? "Signing in..." : "Continue with Google"}
       />
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-8 text-center text-body text-muted-foreground">
         Don&apos;t have an account?{" "}
         <Link
           href="/register"
