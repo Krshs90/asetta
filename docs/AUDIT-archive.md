@@ -537,7 +537,7 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Problem:** with a file listed, at 320px the row is wider than the panel: "Clear files" ends past the card's right edge (the page itself doesn't scroll sideways). At 375 and 390px it fits. The markup is older than B25.
   - **Fix:** let the row wrap or stack on narrow screens (`flex-wrap`, or the Extract button full width with Clear below it), or fold it into A120's Add tab redesign. Check at 320px with a file listed, in both themes.
 
-- [x] **A145 · Four tabs, one design** · L · risk M · UI · the founder's request (2026-12-20) (done 2026-12-20)
+- [x] **A145 · Four tabs, one design** · L · risk M · UI · the founder's request (2026-12-20) (done 2026-12-20, PR #41)
   - **Anatomy:** every tab opens with its name, one line that answers its question, the control that says what is on screen, and "Add" in the same corner, over cards of one kind. The calendar's bordered table became a grid of day cards, the grades' icon circles became the list's status chips, and the course card got the list's "..." menu.
   - **Grades:** three tiles became one line (grade, a meter with the target on it, the target). The weights and points add up in the list's last row.
   - **Search** moved from the calendar to the Assessments tab. Bulk actions now leave out rows it hides.
@@ -545,7 +545,7 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **The month arrows:** reproduced by asking the browser what was under each arrow at every width. From 640 to 848px and 1024 to 1192px the toolbar lay over them, because the title beside it could shrink to nothing. The month is now a control in the toolbar, and controls that don't fit move to the next line.
   - **Adding and editing** share their fields, checks and writes (`AssessmentFields`, `checkEdit`, `useAssessmentWrites`).
 
-- [x] **A117 · The Courses tab** · M · risk L · screen P14 · found in B23 (the sideways scroll on phones done 2026-12-19, A140) (done 2026-12-20)
+- [x] **A117 · The Courses tab** · M · risk L · screen P14 · found in B23 (the sideways scroll on phones done 2026-12-19, A140) (done 2026-12-20, PR #41)
   - **Shipped (A145):** the card says how many are overdue and the grade so far, and its name and color are edited from a menu that always shows.
   - **Where:** `components/tables/CoursesOverviewTable.tsx`, `hooks/useCourseRename.ts`.
   - **Left:**
@@ -553,7 +553,7 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
     - [P2] The meter is a completion count; the per-course question is "where do I stand", which is a tab away (A119).
     - [P2] The rename pencil shows on hover only (A112).
 
-- [x] **A142 · A grade's letter and its bar disagree from 80 to 84.9%** · S · risk L · screen P16 · found 2026-12-19 (A141) (done 2026-12-20)
+- [x] **A142 · A grade's letter and its bar disagree from 80 to 84.9%** · S · risk L · screen P16 · found 2026-12-19 (A141) (done 2026-12-20, PR #41)
   - **Shipped (A145):** the bar takes the letter's bands; a test walks every half point from 0 to 100.
   - **Where:** `getGradeInfo` and `getProgressBarColor` in `utils/gradeCalculations.ts`, drawn together in `grade-calculator/GradeOverviewCards.tsx`.
   - **Problem:** 84.8% shows a green "A-" over an amber bar: the letter turns green at 80, the bar at 85.
@@ -1688,7 +1688,7 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - Not checked: a real Mac, phone or tablet.
 - **Gotcha:** a second dev server in `apps/web` broke the founder's running one, because both write to `.next`. The checks then ran from a copy (`docs/ops.md`, "The Windows dev machine").
 
-### 2026-12-20 · the founder's request: cohesive tabs, grades, search, adding from the calendar (A145, A117, A142) (`feat/cohesive-tabs`)
+### 2026-12-20 · the founder's request: cohesive tabs, grades, search, adding from the calendar (A145, A117, A142) (`feat/cohesive-tabs`, PR #41)
 
 - **A145, A117 and A142 done.** Parts of A111, A112, A116, A118, A119, A120, A122 and A22 went with them.
 - **Calls made:** the calendar's title is "Calendar" again, with the month as a control, so it matches the other tabs; its filter is the list's own (all, to do, overdue, due this week, done) in place of one per status; "Today" goes to today without opening it; the GPA and letter stay (A119); the course dot shows in a day's list, beside the course's name, and not on the grid.
