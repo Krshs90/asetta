@@ -17,8 +17,8 @@ const ProfileSection = ({ name, accountEmail, form, onChange }: ProfileSectionPr
     <div className="flex items-center gap-4 py-5">
       <Avatar size="lg" name={name || accountEmail || undefined} />
       <div className="min-w-0">
-        <p className="truncate text-base font-semibold text-foreground">{name || accountEmail}</p>
-        {name && <p className="truncate text-sm text-muted-foreground">{accountEmail}</p>}
+        <p className="truncate text-item text-foreground">{name || accountEmail}</p>
+        {name && <p className="truncate text-body text-muted-foreground">{accountEmail}</p>}
       </div>
     </div>
     <SettingsRow label="Display name" htmlFor="displayName" wide>

@@ -40,6 +40,20 @@ export const formatLocalDateTime = (dateStr: string, timeStr: string = "23:59"):
 };
 
 /**
+ * A due date as it reads in a list: no year when it is this year's, which nearly all are, and no
+ * time when `timeStr` is null.
+ */
+export const formatDue = (dateStr: string, timeStr: string | null, now: Date): string => {
+  const date = parseLocalDateTime(dateStr, timeStr ?? undefined);
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+    ...(timeStr === null ? {} : { hour: "numeric", minute: "numeric" }),
+  });
+};
+
+/**
  * Today's date as YYYY-MM-DD in the viewer's timezone (not UTC, unlike toISOString)
  */
 export const getTodayDateString = (): string => {

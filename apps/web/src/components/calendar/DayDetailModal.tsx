@@ -37,8 +37,8 @@ const DayDetailModal = ({ day, onClose, formatDateTime }: DayDetailModalProps) =
       >
         <div className="flex items-start justify-between px-5 pb-1 pt-4">
           <div>
-            <h3 className="text-base font-semibold text-foreground">{dateLabel}</h3>
-            <p className="text-xs font-medium text-muted-foreground">
+            <h3 className="text-heading text-foreground">{dateLabel}</h3>
+            <p className="text-meta text-muted-foreground">
               {day.assessments.length} assessment{day.assessments.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -59,23 +59,23 @@ const DayDetailModal = ({ day, onClose, formatDateTime }: DayDetailModalProps) =
               <div key={assessment.id} className="rounded-lg bg-card p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-body font-medium text-foreground">
                       {assessment.assignmentName}
                     </p>
-                    <p className="truncate text-sm text-muted-foreground">
+                    <p className="truncate text-body text-muted-foreground">
                       {assessment.courseName}
                     </p>
                   </div>
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center rounded-lg px-2 py-0.5 text-xs font-medium",
+                      "inline-flex shrink-0 items-center rounded-lg px-2 py-0.5 text-meta font-medium",
                       statusTintClasses[assessment.status],
                     )}
                   >
                     {assessment.status}
                   </span>
                 </div>
-                <div className="mt-2 text-sm text-muted-foreground">
+                <div className="mt-2 text-body text-muted-foreground">
                   <p>Due: {formatDateTime(day.date, assessment.dueTime)}</p>
                   {assessment.needsReview && (
                     <p className="font-medium text-primary">{NEEDS_REVIEW_LABEL}</p>

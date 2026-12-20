@@ -10,7 +10,7 @@ import {
 import { Assessment } from "../../../types/assessment";
 import { cn } from "@/lib/utils";
 import { useNow } from "../../../hooks/useNow";
-import { formatLocalDate } from "../../../utils/dateUtils";
+import { formatDue } from "../../../utils/dateUtils";
 import { breakdownStatus, type BreakdownStatus } from "../../../utils/gradeCalculations";
 import { NEEDS_REVIEW_LABEL } from "../../../utils/urgency";
 import EmptyState from "../../ui/EmptyState";
@@ -57,7 +57,7 @@ const AssessmentBreakdown = ({
     <div>
       {/* Item-title tier, no subtitle, the same "no header subtitles" call as
         PanelHeader (editability is evident from the inputs themselves) */}
-      <h3 className="mb-3 text-base font-semibold text-foreground">Assessment breakdown</h3>
+      <h3 className="mb-3 text-heading text-foreground">Assessment breakdown</h3>
 
       {assessments.length === 0 ? (
         <EmptyState
@@ -68,21 +68,11 @@ const AssessmentBreakdown = ({
       ) : (
         <div className="space-y-2">
           <div className={cn(gradeGridClass, "px-4 pb-1")}>
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Assessment
-            </span>
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Status
-            </span>
-            <span className="text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Weight
-            </span>
-            <span className="text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Mark
-            </span>
-            <span className="text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Points
-            </span>
+            <span className="text-meta text-muted-foreground">Assessment</span>
+            <span className="text-meta text-muted-foreground">Status</span>
+            <span className="text-right text-meta text-muted-foreground">Weight</span>
+            <span className="text-right text-meta text-muted-foreground">Mark</span>
+            <span className="text-right text-meta text-muted-foreground">Points</span>
           </div>
 
           <div className="space-y-2">
@@ -102,11 +92,9 @@ const AssessmentBreakdown = ({
                   <div className="space-y-4 lg:hidden">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-base font-semibold leading-tight text-foreground">
-                          {assessment.assignmentName}
-                        </h4>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Due {formatLocalDate(assessment.dueDate)}
+                        <h4 className="text-item text-foreground">{assessment.assignmentName}</h4>
+                        <p className="mt-1 text-body text-muted-foreground">
+                          Due {formatDue(assessment.dueDate, null, now)}
                         </p>
                       </div>
                       <span
@@ -125,7 +113,7 @@ const AssessmentBreakdown = ({
                       <div className="space-y-1.5">
                         <label
                           htmlFor={`weight-${assessment.id}`}
-                          className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                          className="text-body font-semibold text-foreground"
                         >
                           Weight
                         </label>
@@ -138,13 +126,13 @@ const AssessmentBreakdown = ({
                             }
                             className="text-right tabular-nums"
                           />
-                          <span className="shrink-0 text-sm text-muted-foreground">%</span>
+                          <span className="shrink-0 text-body text-muted-foreground">%</span>
                         </div>
                       </div>
                       <div className="space-y-1.5">
                         <label
                           htmlFor={`mark-${assessment.id}`}
-                          className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                          className="text-body font-semibold text-foreground"
                         >
                           Mark
                         </label>
@@ -156,27 +144,27 @@ const AssessmentBreakdown = ({
                             placeholder="--"
                             className="text-right tabular-nums"
                           />
-                          <span className="shrink-0 text-sm text-muted-foreground">%</span>
+                          <span className="shrink-0 text-body text-muted-foreground">%</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between border-t border-border pt-3">
-                      <span className="text-sm text-muted-foreground">Points contribution</span>
-                      <span className="text-base font-semibold tabular-nums text-foreground">
-                        {contribution}
+                      <span className="text-body text-muted-foreground">
+                        Points toward the grade
                       </span>
+                      <span className="text-item tabular-nums text-foreground">{contribution}</span>
                     </div>
                   </div>
 
                   {/* Desktop layout: same grid template as the header, one cell per column */}
                   <div className={gradeGridClass}>
                     <div className="min-w-0">
-                      <h4 className="truncate text-sm font-medium text-foreground">
+                      <h4 className="truncate text-item text-foreground">
                         {assessment.assignmentName}
                       </h4>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        Due {formatLocalDate(assessment.dueDate)}
+                      <p className="text-meta text-muted-foreground">
+                        Due {formatDue(assessment.dueDate, null, now)}
                       </p>
                     </div>
                     <div>
@@ -196,9 +184,9 @@ const AssessmentBreakdown = ({
                         value={assessment.weight}
                         onRawChange={(raw) => assessment.id && onWeightChange(assessment.id, raw)}
                         aria-label="Weight"
-                        className="h-9 w-20 px-2 text-right tabular-nums"
+                        className="h-9 w-20 px-2 text-right font-medium tabular-nums"
                       />
-                      <span className="text-xs text-muted-foreground">%</span>
+                      <span className="text-muted-foreground">%</span>
                     </div>
                     <div className="flex items-center justify-end gap-2">
                       <NumberField
@@ -206,11 +194,11 @@ const AssessmentBreakdown = ({
                         onRawChange={(raw) => assessment.id && onMarkChange(assessment.id, raw)}
                         placeholder="--"
                         aria-label="Mark"
-                        className="h-9 w-20 px-2 text-right tabular-nums"
+                        className="h-9 w-20 px-2 text-right font-medium tabular-nums"
                       />
-                      <span className="text-xs text-muted-foreground">%</span>
+                      <span className="text-muted-foreground">%</span>
                     </div>
-                    <p className="text-right text-sm font-medium tabular-nums text-foreground">
+                    <p className="text-right font-semibold tabular-nums text-foreground">
                       {contribution}
                     </p>
                   </div>

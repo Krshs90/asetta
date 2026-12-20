@@ -7,10 +7,10 @@ interface AvatarProps {
 }
 
 const sizeClasses = {
-  xs: "size-6 text-xs",
-  sm: "size-8 text-sm",
-  md: "size-10 text-base",
-  lg: "size-12 text-lg",
+  xs: "size-6 text-meta",
+  sm: "size-8 text-body",
+  md: "size-10 text-body",
+  lg: "size-12 text-body",
 };
 
 const Avatar = ({ name, size = "md", className }: AvatarProps) => {

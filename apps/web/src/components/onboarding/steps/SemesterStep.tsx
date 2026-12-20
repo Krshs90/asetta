@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { CalendarDays } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useOnboarding } from "../../../contexts/OnboardingContext";
 import { StepNavigation } from "../ui/StepNavigation";
@@ -79,12 +78,7 @@ export function SemesterStep() {
   return (
     <div className="mx-auto max-w-lg">
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-xl bg-primary/10">
-          <CalendarDays className="size-8 text-primary" aria-hidden />
-        </div>
-        <h2 className="mb-2 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-          Create your first semester
-        </h2>
+        <h2 className="mb-2 text-title text-foreground">Create your first semester</h2>
         <p className="text-muted-foreground">Give your semester a name to get started.</p>
       </div>
 

@@ -55,49 +55,47 @@ export function CompletionStep() {
           <CircleCheck className="size-12 text-success" aria-hidden />
         </div>
 
-        <h1 className="mb-4 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-          You&apos;re all set
-        </h1>
+        <h1 className="mb-4 text-title text-foreground">You&apos;re all set</h1>
 
-        <p className="text-lg text-muted-foreground">
+        <p className="text-body text-muted-foreground">
           Your academic planning assistant is ready to help you stay organized.
         </p>
       </div>
 
       {state.hasCompletedUpload && (
         <div className="mb-8 rounded-xl bg-secondary/50 p-6">
-          <h3 className="mb-4 text-base font-semibold text-foreground">Setup summary</h3>
+          <h3 className="mb-4 text-heading text-foreground">Setup summary</h3>
 
-          <div className="grid gap-4 text-center md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 text-center md:grid-cols-3">
             <div>
-              <p className="text-xl font-semibold text-foreground md:text-2xl">
+              <p className="text-figure tabular-nums text-foreground">
                 {state.extractionResults?.processedFiles || 0}
               </p>
-              <p className="text-xs font-medium text-muted-foreground">Files processed</p>
+              <p className="text-meta text-muted-foreground">Files processed</p>
             </div>
 
             <div>
-              <p className="text-xl font-semibold text-foreground md:text-2xl">
+              <p className="text-figure tabular-nums text-foreground">
                 {state.extractionResults?.totalAssessments || 0}
               </p>
-              <p className="text-xs font-medium text-muted-foreground">Assessments found</p>
+              <p className="text-meta text-muted-foreground">Assessments found</p>
             </div>
 
             <div>
-              <p className="text-xl font-semibold text-foreground md:text-2xl">
+              <p className="text-figure tabular-nums text-foreground">
                 {state.extractionResults?.courseBreakdown?.length || 0}
               </p>
-              <p className="text-xs font-medium text-muted-foreground">Courses identified</p>
+              <p className="text-meta text-muted-foreground">Courses identified</p>
             </div>
           </div>
 
           {state.extractionResults?.courseBreakdown &&
             state.extractionResults.courseBreakdown.length > 0 && (
               <div className="mt-6 border-t border-border pt-6">
-                <h4 className="mb-3 text-left text-sm font-medium text-foreground">
+                <h4 className="mb-3 text-left text-body font-medium text-foreground">
                   Courses in {state.semesterData.name}:
                 </h4>
-                <div className="grid gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   {state.extractionResults.courseBreakdown.map(
                     (course: { courseName: string; assessmentCount: number }, index: number) => (
                       <div
@@ -111,11 +109,11 @@ export function CompletionStep() {
                               course.courseName,
                             )}
                           />
-                          <span className="truncate text-sm font-medium text-foreground">
+                          <span className="truncate text-body font-medium text-foreground">
                             {course.courseName}
                           </span>
                         </span>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-body text-muted-foreground">
                           {course.assessmentCount} assessment
                           {course.assessmentCount !== 1 ? "s" : ""}
                         </span>
@@ -129,17 +127,17 @@ export function CompletionStep() {
       )}
 
       <div className="mb-8 rounded-xl bg-secondary/50 p-6">
-        <h3 className="mb-4 text-base font-semibold text-foreground">What&apos;s next?</h3>
+        <h3 className="mb-4 text-heading text-foreground">What&apos;s next?</h3>
 
-        <div className="grid gap-4 text-left md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 text-left md:grid-cols-2">
           {nextSteps.map(({ icon: Icon, title, description }) => (
             <div key={title} className="flex items-start gap-3">
               <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                 <Icon className="size-4 text-primary" aria-hidden />
               </div>
               <div>
-                <h4 className="mb-1 text-sm font-medium text-foreground">{title}</h4>
-                <p className="text-xs text-muted-foreground">{description}</p>
+                <h4 className="mb-1 text-body font-medium text-foreground">{title}</h4>
+                <p className="text-meta text-muted-foreground">{description}</p>
               </div>
             </div>
           ))}

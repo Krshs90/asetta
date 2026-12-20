@@ -33,7 +33,7 @@ export function OnboardingLayout({ children, onSkip, showSkip = true }: Onboardi
 
       <footer className="shrink-0">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
-          <div className="text-center text-xs font-medium text-muted-foreground">
+          <div className="text-center text-meta text-muted-foreground">
             Need help? Contact us at{" "}
             <a href="mailto:videna.psalmeleazar@gmail.com" className="text-primary hover:underline">
               videna.psalmeleazar@gmail.com

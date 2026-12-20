@@ -42,7 +42,7 @@ const ConfirmationModal = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pb-1 pt-4">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          <h3 className="text-heading text-foreground">{title}</h3>
           <Button
             type="button"
             variant="ghost"
@@ -55,7 +55,7 @@ const ConfirmationModal = ({
           </Button>
         </div>
         <div className="px-5 pb-5">
-          <div className="text-sm text-muted-foreground">{message}</div>
+          <div className="text-body text-muted-foreground">{message}</div>
           <div className="mt-5 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onClose}>
               {cancelText}

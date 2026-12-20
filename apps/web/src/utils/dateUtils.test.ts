@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   calendarDaysUntil,
+  formatDue,
   formatLocalDate,
   formatLocalDateTime,
   getDaysUntil,
@@ -217,5 +218,25 @@ describe("calendarDaysUntil", () => {
       expect(getDaysUntil("2026-03-12", "09:00", new Date(2026, 2, 5, 9))).toBe(7);
       expect(getDaysUntil("2026-11-05", "09:00", new Date(2026, 9, 29, 9))).toBe(7);
     });
+  });
+});
+
+describe("formatDue", () => {
+  const now = new Date(2026, 11, 19, 12);
+
+  it("leaves the year out of a date in this year", () => {
+    const text = formatDue("2026-12-23", "23:59", now);
+    expect(text).toContain("23");
+    expect(text).toContain("11:59");
+    expect(text).not.toContain("2026");
+  });
+
+  it("keeps the year of any other", () => {
+    expect(formatDue("2027-01-04", "09:00", now)).toContain("2027");
+    expect(formatDue("2025-12-19", "09:00", now)).toContain("2025");
+  });
+
+  it("shows no time when it gets none", () => {
+    expect(formatDue("2026-12-23", null, now)).not.toContain(":");
   });
 });

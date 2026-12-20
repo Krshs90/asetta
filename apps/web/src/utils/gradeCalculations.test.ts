@@ -8,6 +8,7 @@ import {
   computeCurrentGrade,
   computeTotalWeight,
   currentGradeView,
+  formatPercent,
   getGradeInfo,
   getProgressBarColor,
   parsePercentInput,
@@ -490,5 +491,18 @@ describe("getProgressBarColor", () => {
     [59.99, "bg-destructive"],
   ])("colors %f with %s", (percentage, colorClass) => {
     expect(getProgressBarColor(percentage)).toBe(colorClass);
+  });
+});
+
+describe("formatPercent", () => {
+  it("shows a whole number without decimals", () => {
+    expect(formatPercent(40)).toBe("40%");
+    expect(formatPercent(0)).toBe("0%");
+  });
+
+  it("keeps the decimals a weight has, two at most", () => {
+    expect(formatPercent(12.5)).toBe("12.5%");
+    expect(formatPercent(33.333)).toBe("33.33%");
+    expect(formatPercent(0.1 + 0.2)).toBe("0.3%");
   });
 });

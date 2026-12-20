@@ -52,7 +52,7 @@ const SortableSemesterList = ({
 
   return (
     <>
-      <p className="mb-2 text-xs text-muted-foreground">
+      <p className="mb-2 text-meta text-muted-foreground">
         Drag to reorder. Rename or delete with the icons.
       </p>
       <div className="max-h-72 overflow-y-auto rounded-xl bg-secondary/50 p-1.5">

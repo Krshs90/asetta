@@ -33,7 +33,7 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pb-1 pt-4">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          <h3 className="text-heading text-foreground">{title}</h3>
           <Button
             type="button"
             variant="ghost"
@@ -47,7 +47,7 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
         </div>
         <div className="px-5 pb-5">
           {quota ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-body text-muted-foreground">
               Each account can upload {MAX_FILES_PER_DAY} files a day, which keeps AI extraction
               available for everyone.{" "}
               {quota.remaining > 0
@@ -55,7 +55,7 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
                 : `You've used all ${MAX_FILES_PER_DAY} for today.`}
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-body text-muted-foreground">
               Our AI document processing has reached its daily capacity. This helps us keep the
               service reliable for everyone.
             </p>
@@ -64,13 +64,13 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
           <div className="mt-4 rounded-xl bg-secondary/50 p-4">
             <div className="flex items-center gap-2">
               <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="text-sm font-medium text-foreground">
+              <span className="text-body font-medium text-foreground">
                 {quota
                   ? uploadLimitResetText(quota.resetsAt, new Date())
                   : "Limits refresh at midnight UTC"}
               </span>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-body text-muted-foreground">
               {quota
                 ? `Then you can upload ${MAX_FILES_PER_DAY} more files.`
                 : "Check back tomorrow to keep using AI extraction."}
@@ -78,8 +78,8 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
           </div>
 
           <div className="mt-4">
-            <p className="text-sm font-medium text-foreground">What you can do now</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <p className="text-body font-medium text-foreground">What you can do now</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
               <li>Add assessments manually with the quick add form</li>
               <li>Review and manage your existing assessments</li>
               <li>

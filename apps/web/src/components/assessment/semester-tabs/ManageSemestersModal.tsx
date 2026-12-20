@@ -14,7 +14,7 @@ const ListLoading = ({ error, pastDelay, retry }: DynamicOptionsLoadingProps) =>
   if (error) {
     return (
       <div className="rounded-xl bg-secondary/50 px-3 py-6 text-center">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-body text-muted-foreground">
           Couldn&apos;t load your semesters. Check your internet connection, then try again.
         </p>
         <Button type="button" variant="secondary" size="sm" className="mt-3" onClick={retry}>
@@ -78,7 +78,7 @@ const ManageSemestersModal = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pb-1 pt-4">
-          <h3 className="text-base font-semibold text-foreground">Semesters</h3>
+          <h3 className="text-heading text-foreground">Semesters</h3>
           <Button
             type="button"
             variant="ghost"
@@ -110,7 +110,7 @@ const ManageSemestersModal = ({
 
           {semesters.length === 0 ? (
             <div className="rounded-xl bg-secondary/50 py-8 text-center">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-body text-muted-foreground">
                 No semesters yet. Add your first one above.
               </p>
             </div>

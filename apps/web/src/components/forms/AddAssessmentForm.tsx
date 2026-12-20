@@ -168,6 +168,7 @@ const AddAssessmentForm = ({ semesterId, courses, courseColors }: AddAssessmentF
           <StatusSelect
             value={formData.status}
             onChange={(value) => setFormData((prev) => ({ ...prev, status: value }))}
+            className="w-full"
           />
         </div>
       </div>

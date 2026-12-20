@@ -1,13 +1,10 @@
 import { Assessment, AssessmentStatus } from "@/types/assessment";
 import { cn } from "@/lib/utils";
-import { formatLocalDateTime } from "../../../utils/dateUtils";
+import { isCompletedStatus } from "../../../constants/assessment";
+import { formatDue } from "../../../utils/dateUtils";
+import { formatPercent } from "../../../utils/gradeCalculations";
 import { notesText } from "../../../utils/notes";
-import {
-  NEEDS_REVIEW_LABEL,
-  daysUntilLabel,
-  urgencyChipClass,
-  urgencyTextClass,
-} from "../../../utils/urgency";
+import { NEEDS_REVIEW_LABEL, daysUntilLabel, urgencyTextClass } from "../../../utils/urgency";
 import { Checkbox } from "../../ui/checkbox";
 import CourseColorDot from "../../ui/CourseColorDot";
 import RowMenu from "./RowMenu";
@@ -18,8 +15,9 @@ import { assessmentGridClass } from "./tableGrid";
 interface AssessmentRowProps {
   assessment: Assessment;
   semesterId: string;
-  /** Resolved "#RRGGBB" for the row's course. */
-  courseColor: string;
+  /** Resolved "#RRGGBB" for the row's course, or null where every row is in one course. */
+  courseColor: string | null;
+  now: Date;
   daysTillDue: number | null;
   isSelected: boolean;
   onToggleSelect: () => void;
@@ -35,11 +33,15 @@ interface AssessmentRowProps {
   onDeleteClick: () => void;
 }
 
-/** Read-only assessment row (mobile card + desktop grid variants). */
+/**
+ * Read-only assessment row (mobile card + desktop grid variants). It reads in the order a student
+ * asks: what it is, when it is due, then its weight and status.
+ */
 const AssessmentRow = ({
   assessment,
   semesterId,
   courseColor,
+  now,
   daysTillDue,
   isSelected,
   onToggleSelect,
@@ -54,66 +56,73 @@ const AssessmentRow = ({
   onDeleteClick,
 }: AssessmentRowProps) => {
   const noteText = showNotes ? notesText(assessment.notes ?? "") : "";
+  const isDone = isCompletedStatus(assessment.status);
+  const weight = showWeight && assessment.weight > 0 ? formatPercent(assessment.weight) : null;
+  const date = formatDue(assessment.dueDate, assessment.dueTime, now);
+
+  // What the date means comes first; the date itself supports it
+  const urgency = assessment.needsReview
+    ? { label: NEEDS_REVIEW_LABEL, className: "text-primary" }
+    : showDaysTillDue && daysTillDue !== null
+      ? { label: daysUntilLabel(daysTillDue), className: urgencyTextClass(daysTillDue) }
+      : null;
+
+  const name = (
+    <h4 className={cn("text-item", isDone ? "text-muted-foreground" : "text-foreground")}>
+      {assessment.assignmentName}
+    </h4>
+  );
+  const due = urgency ? (
+    <div>
+      <p className={cn("font-medium", urgency.className)}>{urgency.label}</p>
+      <p className="text-meta text-muted-foreground">{date}</p>
+    </div>
+  ) : (
+    <p className={isDone ? "text-muted-foreground" : "text-foreground"}>{date}</p>
+  );
 
   return (
     <div className="rounded-xl bg-secondary/50 p-4 transition-colors hover:bg-accent/50 lg:py-3">
-      <div className="lg:hidden space-y-4">
-        <div className="flex items-center gap-3">
+      <div className="lg:hidden">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            {name}
+            {(courseColor || weight) && (
+              <p className="mt-0.5 flex items-center gap-1.5 text-meta text-muted-foreground">
+                {courseColor && (
+                  <>
+                    <CourseColorDot color={courseColor} />
+                    <span className="truncate">{assessment.courseName}</span>
+                  </>
+                )}
+                {weight && (
+                  <span className="shrink-0">
+                    {courseColor && "· "}
+                    {weight}
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
+          {/* Beside the menu, so the name and everything under it share the card's left edge */}
           <Checkbox
             checked={isSelected}
             onCheckedChange={onToggleSelect}
             aria-label={`Select ${assessment.assignmentName}`}
+            className="mt-0.5"
           />
-          <div className="flex-1">
-            <StatusSelect value={assessment.status} onChange={onStatusChange} size="md" />
+          <div className="-my-2.5 -mr-3 -ml-2 shrink-0">
+            <RowMenu
+              assessment={assessment}
+              size="icon-lg"
+              onEdit={onEditClick}
+              onDelete={onDeleteClick}
+            />
           </div>
-          <RowMenu
-            assessment={assessment}
-            size="icon-lg"
-            onEdit={onEditClick}
-            onDelete={onDeleteClick}
-          />
         </div>
-
-        {/* Course and assignment info: the assignment is the card title, the course its label */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <CourseColorDot color={courseColor} />
-              <p className="truncate text-sm font-medium text-muted-foreground">
-                {assessment.courseName}
-              </p>
-            </div>
-            {showWeight && assessment.weight > 0 && (
-              <span className="text-sm font-medium text-muted-foreground">
-                {assessment.weight}%
-              </span>
-            )}
-          </div>
-          <h3 className="text-base font-semibold text-foreground">{assessment.assignmentName}</h3>
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-sm text-muted-foreground">
-            Due {formatLocalDateTime(assessment.dueDate, assessment.dueTime)}
-          </p>
-          {assessment.needsReview ? (
-            <span className="inline-block rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-              {NEEDS_REVIEW_LABEL}
-            </span>
-          ) : (
-            showDaysTillDue &&
-            daysTillDue !== null && (
-              <span
-                className={cn(
-                  "inline-block rounded-full px-2 py-1 text-xs font-medium",
-                  urgencyChipClass(daysTillDue),
-                )}
-              >
-                {daysUntilLabel(daysTillDue)}
-              </span>
-            )
-          )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          {due}
+          <StatusSelect value={assessment.status} onChange={onStatusChange} size="md" />
         </div>
       </div>
 
@@ -124,43 +133,29 @@ const AssessmentRow = ({
           onCheckedChange={onToggleSelect}
           aria-label={`Select ${assessment.assignmentName}`}
         />
+        <div className="min-w-0 [&>h4]:truncate">
+          {name}
+          {courseColor && (
+            <p className="flex items-center gap-1.5 text-meta text-muted-foreground">
+              <CourseColorDot color={courseColor} />
+              <span className="truncate">{assessment.courseName}</span>
+            </p>
+          )}
+        </div>
+        {due}
+        {showWeight && <p className="text-right tabular-nums text-muted-foreground">{weight}</p>}
         <StatusSelect
           value={assessment.status}
           onChange={onStatusChange}
           size="sm"
           className="w-full min-w-0"
         />
-        <div className="flex min-w-0 items-center gap-1.5">
-          <CourseColorDot color={courseColor} />
-          <p className="truncate text-sm text-muted-foreground">{assessment.courseName}</p>
-        </div>
-        <p className="truncate text-sm font-medium text-foreground">{assessment.assignmentName}</p>
-        <div className="flex flex-col gap-0.5">
-          <span className="whitespace-nowrap text-sm text-foreground">
-            {formatLocalDateTime(assessment.dueDate, assessment.dueTime)}
-          </span>
-          {assessment.needsReview ? (
-            <span className="text-xs font-medium text-primary">{NEEDS_REVIEW_LABEL}</span>
-          ) : (
-            showDaysTillDue &&
-            daysTillDue !== null && (
-              <span className={cn("text-xs font-medium", urgencyTextClass(daysTillDue))}>
-                {daysUntilLabel(daysTillDue)}
-              </span>
-            )
-          )}
-        </div>
-        {showWeight && (
-          <p className="text-right text-sm tabular-nums text-muted-foreground">
-            {assessment.weight > 0 && `${assessment.weight}%`}
-          </p>
-        )}
         <div className="flex items-center justify-end gap-0.5">
           {showNotes && !noteText && !isNoteOpen && (
             <AddNoteButton
               assessment={assessment}
               onClick={onNoteOpen}
-              className="h-8 px-2 text-muted-foreground"
+              className="h-8 px-2 text-meta text-muted-foreground"
             />
           )}
           <RowMenu

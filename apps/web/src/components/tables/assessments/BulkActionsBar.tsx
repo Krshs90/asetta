@@ -25,7 +25,7 @@ const BulkActionsBar = ({
 }: BulkActionsBarProps) => (
   <div className="mb-4 rounded-xl bg-primary/10 p-4 motion-safe:animate-fade-in">
     <div className="lg:hidden space-y-4">
-      <p className="text-center text-sm font-medium text-primary">
+      <p className="text-center text-body font-medium text-primary">
         {selectedCount} {selectedCount === 1 ? "item" : "items"} selected
       </p>
 
@@ -33,7 +33,7 @@ const BulkActionsBar = ({
         <StatusSelect value={null} onChange={onStatusSelect} placeholder="Update status" />
       ) : (
         <div className="space-y-3">
-          <p className="text-center text-sm text-foreground">
+          <p className="text-center text-body text-foreground">
             Update to <span className="font-medium">{selectedStatus}</span>
           </p>
           <div className="flex gap-2">
@@ -59,7 +59,7 @@ const BulkActionsBar = ({
 
     <div className="hidden lg:flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
-        <span className="text-sm font-medium text-primary">
+        <span className="text-body font-medium text-primary">
           {selectedCount} {selectedCount === 1 ? "item" : "items"} selected
         </span>
         {!showBulkStatusUpdate ? (
@@ -71,7 +71,7 @@ const BulkActionsBar = ({
           />
         ) : (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-foreground">
+            <span className="text-body text-foreground">
               Update to <span className="font-medium">{selectedStatus}</span>
             </span>
             <Button size="sm" onClick={onConfirmStatusUpdate}>

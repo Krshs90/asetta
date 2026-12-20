@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useOnboarding } from "../../../contexts/OnboardingContext";
 import { Button } from "../../ui/button";
 
@@ -54,7 +55,7 @@ export function StepNavigation({
   };
 
   return (
-    <div className="mt-8 flex items-center justify-between border-t border-border pt-6">
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
       <div>
         {state.currentStep > 1 && canGoBack && (
           <Button type="button" variant="secondary" onClick={handleBack} disabled={isLoading}>
@@ -64,7 +65,8 @@ export function StepNavigation({
         )}
       </div>
 
-      <div>
+      {/* Its own line on phones, where three buttons don't fit on one */}
+      <div className={cn("order-last text-center sm:order-none", showSkip && "w-full sm:w-auto")}>
         {showSkip && (
           <Button
             type="button"

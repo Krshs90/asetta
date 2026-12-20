@@ -130,7 +130,7 @@ const CourseCombobox = ({
               onMouseMove={() => setActiveIndex(index)}
               onClick={() => choose(name)}
               className={cn(
-                "flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors",
+                "flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-md px-3 py-2 text-body font-medium text-foreground transition-colors",
                 index === activeIndex && "bg-accent text-accent-foreground",
                 !isNew && name === value && "bg-primary/10 text-primary",
                 !isNew && name === value && index === activeIndex && "bg-primary/20",

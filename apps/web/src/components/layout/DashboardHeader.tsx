@@ -58,11 +58,11 @@ const DashboardHeader = ({ onLogout, semesterProps, onAddAssessment }: Dashboard
     // mt-safe clears a device notch in standalone mode; it is 0 in browsers
     <header className="mt-safe bg-background">
       <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4 py-3 md:gap-3 md:px-6">
-        {/* Item-title tier per the chrome spec: the greeting anchors the bar, it is not a page heading */}
-        <p className="min-w-0 shrink truncate text-base font-semibold text-foreground">
+        {/* Body text: the greeting is the bar's, and the tab's title is the screen's one title */}
+        <p className="min-w-0 shrink-99 truncate font-medium text-foreground">
           {getTimeGreeting()}
-          {displayName && `, ${displayName}`}
-          <span className="hidden text-sm font-normal text-muted-foreground md:inline">
+          {displayName && `, ${displayName.split(" ")[0]}`}
+          <span className="hidden font-normal text-muted-foreground md:inline">
             {" "}
             · {getTodayLabel()}
           </span>
@@ -106,7 +106,7 @@ const DashboardHeader = ({ onLogout, semesterProps, onAddAssessment }: Dashboard
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="max-w-64">
             <DropdownMenuLabel>
-              <span className="block truncate text-sm font-semibold text-foreground">
+              <span className="block truncate text-body font-semibold text-foreground">
                 {displayName}
               </span>
               <span className="mt-0.5 block truncate">{user.email}</span>

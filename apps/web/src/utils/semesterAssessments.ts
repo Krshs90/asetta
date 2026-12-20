@@ -42,6 +42,24 @@ export function courseNames(assessments: Assessment[]): string[] {
   return Array.from(new Set(assessments.map((a) => a.courseName))).sort();
 }
 
+/**
+ * The order a student reads the list in: what is left to do, soonest due first, then what is
+ * finished, latest first.
+ */
+export function groupByProgress(assessments: Assessment[]): {
+  open: Assessment[];
+  done: Assessment[];
+} {
+  return {
+    open: assessments
+      .filter((a) => !isCompletedStatus(a.status))
+      .sort((a, b) => dueAt(a) - dueAt(b)),
+    done: assessments
+      .filter((a) => isCompletedStatus(a.status))
+      .sort((a, b) => dueAt(b) - dueAt(a)),
+  };
+}
+
 /** Per-course progress and next deadline, sorted by course name. */
 export function processCourseStats(assessmentsList: Assessment[], now: Date): CourseStats[] {
   const courseMap = new Map<string, Assessment[]>();

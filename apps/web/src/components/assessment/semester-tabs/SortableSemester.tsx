@@ -84,7 +84,7 @@ function SortableSemester({ semester, isSelected, onEdit, onDelete }: SortableSe
               onChange={(e) => setEditValue(e.target.value)}
               onKeyDown={handleKeyDown}
               onClick={(e) => e.stopPropagation()}
-              className="h-8 min-w-0 flex-1 bg-card px-2 text-sm"
+              className="h-8 min-w-0 flex-1 bg-card px-2 text-body"
             />
             <Button
               type="button"
@@ -109,9 +109,9 @@ function SortableSemester({ semester, isSelected, onEdit, onDelete }: SortableSe
           </div>
         ) : (
           <>
-            <span className="truncate text-sm font-medium text-foreground">{semester.name}</span>
+            <span className="truncate text-body font-medium text-foreground">{semester.name}</span>
             {isSelected && (
-              <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+              <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-meta font-medium text-primary">
                 Current
               </span>
             )}

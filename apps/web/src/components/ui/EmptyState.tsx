@@ -16,8 +16,8 @@ const EmptyState = ({ icon: Icon, title, description, action, className }: Empty
     <div className="mx-auto mb-4 flex size-10 items-center justify-center rounded-full bg-secondary">
       <Icon className="size-5 text-muted-foreground" aria-hidden />
     </div>
-    <h3 className="mb-2 text-base font-semibold text-foreground">{title}</h3>
-    <p className="mx-auto max-w-md text-sm text-muted-foreground">{description}</p>
+    <h3 className="mb-2 text-item text-foreground">{title}</h3>
+    <p className="mx-auto max-w-md text-body text-muted-foreground">{description}</p>
     {action && <div className="mt-6">{action}</div>}
   </div>
 );

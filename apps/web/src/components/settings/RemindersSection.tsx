@@ -68,7 +68,7 @@ const RemindersSection = ({
             wide
             below={
               showEmailError ? (
-                <p id="email-error" className="text-sm text-destructive">
+                <p id="email-error" className="text-body text-destructive">
                   Enter a valid email address.
                 </p>
               ) : (

@@ -59,12 +59,15 @@ const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentP
   }
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       <PanelHeader
         title="Grade calculator"
         actions={
           <>
-            <SaveStatus status={autoSaveStatus} />
+            {/* After the menu on phones, where an empty status would push the menu in */}
+            <div className="order-last sm:order-none">
+              <SaveStatus status={autoSaveStatus} />
+            </div>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

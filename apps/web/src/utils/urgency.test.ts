@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysUntilLabel, urgencyChipClass, urgencyTextClass } from "./urgency";
+import { daysUntilLabel, urgencyTextClass } from "./urgency";
 
 describe("daysUntilLabel", () => {
   it.each([
@@ -16,14 +16,13 @@ describe("daysUntilLabel", () => {
 
 describe("urgency thresholds", () => {
   it.each([
-    [-1, "text-destructive", "bg-destructive/10 text-destructive"],
-    [0, "text-destructive", "bg-destructive/10 text-destructive"],
-    [3, "text-destructive", "bg-destructive/10 text-destructive"],
-    [4, "text-primary", "bg-primary/10 text-primary"],
-    [7, "text-primary", "bg-primary/10 text-primary"],
-    [8, "text-muted-foreground", "bg-foreground/5 text-muted-foreground"],
-  ])("tints %i days with %s", (days, textClass, chipClass) => {
+    [-1, "text-destructive"],
+    [0, "text-destructive"],
+    [3, "text-destructive"],
+    [4, "text-primary"],
+    [7, "text-primary"],
+    [8, "text-foreground"],
+  ])("tints %i days with %s", (days, textClass) => {
     expect(urgencyTextClass(days)).toBe(textClass);
-    expect(urgencyChipClass(days)).toBe(chipClass);
   });
 });

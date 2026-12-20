@@ -5,8 +5,7 @@
    these rules cover the ProseMirror-generated content markup. */
 
 .rich-text-editor .ProseMirror {
-  /* text-base: editor content is input text (16px also prevents iOS zoom) */
-  @apply min-h-24 text-base text-foreground outline-hidden;
+  @apply min-h-24 text-body text-foreground outline-hidden;
   overflow-wrap: anywhere;
 }
 

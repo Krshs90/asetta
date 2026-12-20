@@ -16,7 +16,7 @@ const Logo = () => (
         priority
       />
     </div>
-    <span className="text-xl font-extrabold tracking-tight text-foreground">Asetta</span>
+    <span className="text-heading font-extrabold tracking-tight text-foreground">Asetta</span>
   </div>
 );
 

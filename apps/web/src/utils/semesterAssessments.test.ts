@@ -5,6 +5,7 @@ import {
   assessmentFromDoc,
   computeStats,
   courseNames,
+  groupByProgress,
   matchesAssessmentFilter,
   processCourseStats,
 } from "./semesterAssessments";
@@ -284,5 +285,37 @@ describe("matchesAssessmentFilter", () => {
   it("lists Missed under Done, never on the to-do list", () => {
     expect(matchesAssessmentFilter("Missed", "submitted")).toBe(true);
     expect(matchesAssessmentFilter("Missed", "not_submitted")).toBe(false);
+  });
+});
+
+describe("groupByProgress", () => {
+  const ids = (list: { id?: string }[]) => list.map((a) => a.id);
+
+  it("puts open work first, soonest due first, then finished work, latest first", () => {
+    const { open, done } = groupByProgress([
+      makeAssessment({ id: "old", dueDate: "2026-09-20", status: "Submitted" }),
+      makeAssessment({ id: "later", dueDate: "2026-12-01", status: "Not started" }),
+      makeAssessment({ id: "missed", dueDate: "2026-10-02", status: "Missed" }),
+      makeAssessment({ id: "sooner", dueDate: "2026-11-01", status: "In progress" }),
+    ]);
+    expect(ids(open)).toEqual(["sooner", "later"]);
+    expect(ids(done)).toEqual(["missed", "old"]);
+  });
+
+  it("orders one day by the time due", () => {
+    const { open } = groupByProgress([
+      makeAssessment({ id: "night", dueTime: "23:59" }),
+      makeAssessment({ id: "morning", dueTime: "09:00" }),
+    ]);
+    expect(ids(open)).toEqual(["morning", "night"]);
+  });
+
+  it("leaves the list it was given as it was", () => {
+    const list = [
+      makeAssessment({ id: "b", dueDate: "2026-12-01" }),
+      makeAssessment({ id: "a", dueDate: "2026-11-01" }),
+    ];
+    groupByProgress(list);
+    expect(ids(list)).toEqual(["b", "a"]);
   });
 });

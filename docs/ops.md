@@ -117,7 +117,7 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
   save the run summary`, and `run failed`.
 - **Never call the route locally with the real secret.** It reads production Firestore and sends
   real emails. QA production through the run summary (and the logs, within the hour); test
-  locally against the emulators with a placeholder secret ("Testing API routes locally").
+  locally against the emulators with a placeholder secret ("Testing on the emulators").
 
 ## Limits
 
@@ -177,8 +177,8 @@ project. Never commit real values.
 - **The founder deploys rules**, from the repo root: `firebase deploy --only firestore:rules`.
   Agents can't: `.claude/settings.json` denies every deploy command and the destructive Firebase
   MCP tools.
-- The live rules matched `firestore.rules` on 2026-10-10. B12 (A16) rewrote the file; the
-  founder deploys it after B12's merge. After any deploy, check the console matches the file.
+- The live rules do what `firestore.rules` does (read on 2026-12-19: the same but for comments
+  reworded since). After any deploy, check the console matches the file.
 - **Deploy order when rules and app change together:** the app first, then the rules. Rules that
   refuse a write the old app still makes break it until the deploy lands (B12's rules refuse the
   old edit row, which wrote the doc's `id`); a tab still open on the old bundle keeps failing
@@ -203,98 +203,72 @@ project. Never commit real values.
   fails with "port taken": kill it by PID ("The Windows dev machine").
 - Storage is unused and has no rules.
 
-## Testing API routes locally
+## Testing on the emulators
 
-- Use the Firebase Auth and Firestore emulators, never production data. Set
-  `FIREBASE_AUTH_EMULATOR_HOST` and `FIRESTORE_EMULATOR_HOST` together on the dev server:
-  emulator ID tokens are unsigned and only pass with the Auth one set, and the Firestore one
-  keeps every write off production.
-- firebase-tools isn't a dependency; run it with `npx -y firebase-tools@<version>`. Version 14
-  and later need Java 21 for the emulators, and this machine has Java 20 (2026-10-16), so use
-  `firebase-tools@13.35.1`, the last 13.x. Point `FIREBASE_EMULATORS_PATH` at a folder under
-  `node_modules/.cache/` to keep the downloaded jar there; `npm ci` deletes it. B11's scripts
-  (`emu.sh`, `dev.sh`, `seed.cjs`, `dump.cjs`, and `repro-docref.cjs`, which shows the A13 failure
-  with the SDK alone) are in `node_modules/.cache/b11/`. B12's (`emu.sh`, `dev.sh`, `seed.cjs`
-  with a reminder user per address case, `api-check.cjs` for the confirm-link routes, and
-  `make-link.cjs`, which stores a known token and prints its link in place of the email) are in
-  `node_modules/.cache/b12/`.
-- The emulator refuses a rules file outside the folder it starts in, so a scratch emulator copies
-  the repo's `firestore.rules` in at start (B12's `emu.sh` does).
-- `.env.local`'s `FIREBASE_SERVICE_ACCOUNT` didn't parse on this machine (2026-10-16), which makes
-  every admin route answer 500. Against the emulators set it to empty on the dev server: they need
-  no credentials, and no real ones get loaded.
-- firebase-admin 14 has no namespaced API (`admin.auth()` is not a function): seed scripts import
-  `initializeApp`, `getAuth` and `getFirestore` from `firebase-admin/app`, `/auth` and
-  `/firestore`.
+Use the Firebase Auth and Firestore emulators for anything signed in, never production data.
+
+**Start them.** firebase-tools isn't a dependency; run `npx -y firebase-tools@13.35.1`. Version 14
+and later need the emulators' newer Java, and 13.x is what the rules suite uses too.
+
+- Work in a scratch folder under `node_modules/.cache/` (`npm ci` deletes it, so keep nothing there
+  you need). Give it its own `firebase.json` (auth on 9099, firestore on 8080, UI off, hosts
+  `127.0.0.1`) and a copy of the repo's `firestore.rules`: the emulator refuses a rules file outside
+  the folder it starts in.
+- `firebase emulators:start --only auth,firestore --project demo-asetta-<name>`. A `demo-` project
+  can't reach a real one. Point `FIREBASE_EMULATORS_PATH` at the scratch folder to keep the
+  downloaded jar there.
+- An emulator started before its rules file exists allows everything, with only a warning in its log.
+
+**Start the app against them.** Next never replaces a variable that is already set, even to an empty
+string, so the dev server's own environment overrides `.env.local`:
+
+- `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` and `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`,
+  together: emulator ID tokens are unsigned and pass only with the first, and the second keeps every
+  server write off production.
+- The six `NEXT_PUBLIC_FIREBASE_*` values as placeholders, with the project ID set to the `demo-`
+  one, so the browser can't reach production either.
+- Empty: `FIREBASE_SERVICE_ACCOUNT` (the emulators need none), `EMAIL_APP_PASSWORD` (every send then
+  fails before it contacts Gmail) and `GEMINI_API_KEY` (uploads use the regex fallback).
+- `CRON_SECRET=<a placeholder>` to call the cron route. In development it also takes
+  `?now=<ISO instant>` and runs as of that moment, so a script can walk through each zone's 9:30.
+
+**Sign in.** The browser SDK connects to the emulators when a `__FIREBASE_DEFAULTS__` cookie is set on
+the dev server's origin before the app loads: web-safe base64 (no padding) of
+`{"emulatorHosts":{"auth":"127.0.0.1:9099","firestore":"127.0.0.1:8080"}}`. The page then shows a
+"Running in emulator mode" bar; type no credentials until it does. Delete the cookie afterwards.
+
+**Seed** with firebase-admin, which has no namespaced API since 14 (`admin.auth()` is not a
+function): import `getAuth` and `getFirestore` from `firebase-admin/auth` and `/firestore`.
+
+- Create the Auth user and its user doc together. A user without a doc makes `AuthContext` request
+  the welcome email, and one without `hasCompletedOnboarding: true` lands on `/onboarding`.
+- Seed each semester's doc, not just its assessments: a collection read skips a missing parent.
 - The Auth emulator's `projects/{id}/accounts:update` with `Authorization: Bearer owner` sets
-  `emailVerified` on a test user.
-- Override `.env.local` values in the dev server's own environment: Next never replaces a
-  variable that is already set, even to an empty string.
-  - `CRON_SECRET=<a placeholder>` lets you call the cron route without the real secret. In
-    development the route also takes `?now=<ISO instant>` and runs as of that moment (ignored
-    everywhere else), so a script can walk through each zone's 9:30. B9's are in
-    `node_modules/.cache/b9/` (`e2e.mjs`, `overlap.mjs`). Seed each test user's semester doc, not
-    just its assessments: a collection read skips a parent doc that doesn't exist.
-  - `EMAIL_APP_PASSWORD=` (empty) makes every send fail before it contacts Gmail: the safe way to
-    force a send failure.
-  - `GEMINI_API_KEY=` (empty) makes uploads skip Gemini and use the regex fallback.
-- Point `TEMP` and `TMP` at an empty folder to watch formidable's upload files; none should be
-  left after a request, and an unauthenticated upload should never create one.
-- The emulators can run from a scratch folder with its own `firebase.json` (auth on 9099,
-  firestore on 8080, UI off) and `--project asetta-me`, which keeps their logs out of the repo.
-- To drive the signed-in UI against the emulators without a code change, set a
-  `__FIREBASE_DEFAULTS__` cookie on the dev server's origin before the app loads: web-safe
-  base64 (no padding) of `{"emulatorHosts":{"auth":"127.0.0.1:9099","firestore":"127.0.0.1:8080"}}`.
-  `getAuth()` in `lib/firebase.ts` and `getFirestore()` in `lib/firestore.ts` then connect to the emulators. Check the
-  console shows "You are using the Auth Emulator" before typing any credentials, create the test
-  user through the Auth emulator's REST API, and seed its user doc first: a user without one makes
-  `AuthContext` request the welcome email. Give it `hasCompletedOnboarding: true` too, or the
-  sign-in lands on `/onboarding`. Delete the cookie afterwards.
-- **Counting Firestore reads:** use a production build (`npm run build -w apps/web`, then
-  `npm run start -w apps/web -- -p 3005` with the same env), because development's StrictMode
-  runs effects twice. The Firestore emulator's rule-coverage report
-  (`GET http://127.0.0.1:8080/emulator/v1/projects/asetta-me:ruleCoverage`) counts how often
-  each rule line ran; with a scratch copy of the rules where the doc's `get` has its own line,
-  the change across one page load is that load's reads of the doc. A change pushed to an open
-  listener makes the emulator re-check rules several times, so measure loads where nothing
-  changes. B10's `count-reads.mjs` and split rules are in `node_modules/.cache/b10/`.
-- **Counting the server's reads** (the cron, any admin SDK code): rules never run for the admin
-  SDK, so rule coverage shows nothing. B15's `counter.cjs` is preloaded into the server
-  (`NODE_OPTIONS=--require`) and counts billed reads (a document fetched, at least one per
-  query, one per 1,000 entries for a `count()`), writes and RPCs by collection, saved to a JSON
-  file; `B15_RTT_MS` adds a delay before every Firestore call to stand in for the network. A
-  production build ignores `?now=`, so B15's seed (`seed-scale.cjs <users> <scenario>`) builds
-  its data relative to the real clock. Scripts in `node_modules/.cache/b15/`: `emu.sh`
-  (`demo-asetta-b15`, Auth 9199, Firestore 8180), `e2e-env.sh`, `start.sh` (:3015),
-  `start-main.sh` (a scratch build of main on :3016), `measure.cjs` (clears, seeds, calls each
-  server in turn, prints `durationMs`, reads and the outcome). The emulator's queries slow down
-  as its data grows, and it slowed further after a few thousand-user runs (its java process
-  reached 4 GB): compare builds interleaved on a freshly started emulator, and trust the read
-  counts over its times.
-- **Loading rules without a restart:** `PUT http://127.0.0.1:<port>/emulator/v1/projects/<project>:securityRules`
-  with `{"rules":{"files":[{"name":"firestore.rules","content":"..."}]}}` swaps a running emulator's
-  rules at once, which also forces a refused read or write. An emulator started before its rules
-  file exists allows everything, with only a warning in its log.
-- **Forcing a read error:** edit the scratch rules file (for example `allow get: if false;`);
-  the emulator reloads it. A copy can land mid-read and leave the old rules loaded, so check the
-  report's `rules.files[0].content` and `touch` the file if needed. Stopping the Firestore
-  emulator's java process stops the whole `emulators:start`, Auth included: export first
-  (`firebase emulators:export <dir> --project asetta-me`) and restart with `--import <dir>`.
-- Uploads need a `localDate` form field (YYYY-MM-DD within a day of the UTC date) or the route
-  answers 400; the app's `postUploadForm` adds it. Since A44, a test PDF of any size parses
-  (before it, a file under 4 KB on Node 20, or under 32 KB on Node 24, failed or parsed as another
-  file). B14's generator (`node_modules/.cache/b14/make-pdf.cjs <count> <dir> [padding]`) writes
-  40 KB outlines by default and about 800 bytes with padding 0.
-- B14's scripts (`node_modules/.cache/b14/`): `emu.sh` (demo project `demo-asetta-b14`, Auth
-  9199, Firestore 8180), `e2e-env.sh` and `start.sh` (production build on :3006),
-  `start-landing.sh` (:3008, no `EMAIL_PASS`), `seed.cjs`, `set-usage.cjs` (sets today's upload
-  count), `api-check.cjs` (the A18 cases, overlapping requests included), `landing-check.cjs`
-  (the A20 cases; locally the route trusts a test `x-forwarded-for`), `a44-check.cjs` (six small
-  outlines, each read as itself), `dump.cjs`, `sizes.cjs`.
-  The browser pane can't pick local files: build the PDF in the page and set the file input
-  through a `DataTransfer`, then dispatch `change`.
-- Preview emails at `/api/dev/email-preview` on `npm run dev:web` (404 outside development).
-  Real test sends go to the founder's own address only, with the founder's approval.
+  `emailVerified`. Recreating the user signs the browser out.
+
+**Force a refusal or a read error** by swapping the running emulator's rules:
+`PUT http://127.0.0.1:8080/emulator/v1/projects/<project>:securityRules` with
+`{"rules":{"files":[{"name":"firestore.rules","content":"..."}]}}`, then put the real ones back.
+
+**Uploads** need a `localDate` form field (YYYY-MM-DD within a day of the UTC date) or the route
+answers 400; the app's `postUploadForm` adds it. The browser pane can't pick local files: build the
+PDF in the page, set the file input through a `DataTransfer`, and dispatch `change`. Point `TEMP` and
+`TMP` at an empty folder to watch formidable's files; none should be left after a request.
+
+**Counting reads.**
+
+- The browser's: use a production build (development's StrictMode runs effects twice) and the
+  emulator's rule-coverage report,
+  `GET http://127.0.0.1:8080/emulator/v1/projects/<project>:ruleCoverage`, which counts how often
+  each rule line ran. Put the doc's `get` on a line of its own in a scratch copy of the rules; the
+  change across one page load is that load's reads. A change pushed to an open listener re-checks the
+  rules several times, so measure loads where nothing changes.
+- The server's (the cron, any admin SDK code): rules never run for the admin SDK. Preload a counter
+  into the server with `NODE_OPTIONS=--require`. The emulator slows down as its data grows, so compare
+  builds interleaved on a freshly started one, and trust the read counts over its times.
+
+**Emails:** `/api/dev/email-preview` on `npm run dev:web` (404 outside development). Real test sends
+go to the founder's own address only, with the founder's approval.
 
 ## Impeccable (design skill)
 
@@ -312,7 +286,7 @@ project. Never commit real values.
 - **Detector:** `sh .claude/skills/impeccable/scripts/impeccable detect --json <dir|url>` from the
   app's folder. Source scans find little in Tailwind markup; scan rendered pages: a URL with
   `--viewport 375x812` for public pages, and `--cdp <port>` against a signed-in Chromium started
-  with `--remote-debugging-port` for the platform (B23's `detect-cdp.cjs` is in the B23 log).
+  with `--remote-debugging-port` for the platform.
 - **`check:copy`** skips the folder (`VENDORED` in `scripts/check-copy.mjs`): its text has em
   dashes, and edits would be lost on the next update.
 - **Update:** copy `.claude/skills/impeccable/` from a newer commit of the repo (the folder of the
@@ -391,8 +365,8 @@ project. Never commit real values.
 - If C: fills up again, npm and the emulators fail with ENOSPC. The fallback: point
   `npm_config_cache`, `TEMP` and `TMP` (and `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=<dir>` for the
   emulators) at folders under `node_modules/.cache/` in the repo. When C: is completely full,
-  every `npm run` and `npx` command needs this, not only installs. C: had 33 GB free on
-  2026-10-11, so npm runs normally today.
+  every `npm run` and `npx` command needs this, not only installs. C: had 13 GB free on 2026-12-19
+  (33 GB on 2026-10-11).
 - `taskkill /PID <pid> /T /F` from Git Bash fails with "not found" (the shell rewrites the `/`
   flags); run it through `powershell -NoProfile -Command "taskkill /PID <pid> /T /F"`.
 - Line endings: the root `.gitattributes` (`* text=auto eol=lf`) checks every text file out with
@@ -400,14 +374,13 @@ project. Never commit real values.
   as it does on CI. It also lists the binary types (images, fonts, video, PDF); give any new
   binary type a `binary` line there.
 - Next 16 keeps a versioned Turbopack dev cache in `apps/landing/.next/dev`; deleting it is safe.
-- Node and npm (2026-10-16): the machine runs Node 24.22 and npm 11.19 through nvm4w (20.14 is
-  the only other install), while `engines` says 22.x. Install with `npm ci`, which takes the
-  lockfile as is; npm 11 skips the install scripts it hasn't been told to allow (esbuild,
-  `@firebase/util`, `protobufjs`), and the whole verification loop still passes without them.
-  The npm 10.9 notes under "Dependencies" describe the version CI and earlier sessions used.
-- The built-in browser's pane, while hidden, doesn't render the page until something asks for
-  pixels: a page can sit on "Loading..." for a minute after a navigation. Taking a screenshot
-  makes it render; read the page with `read_page` or JavaScript afterwards.
+- Node and npm (2026-12-19): the machine runs Node 22.23 and npm 10.9 through nvm4w, the version
+  `engines` and CI use, and Java 22 for the emulators.
+- **Turbopack can keep serving an old stylesheet** after a large change to `globals.css`: classes
+  exist in the markup with no rule behind them. Restart `npm run dev:web`.
+- A hidden browser pane barely renders: a page can sit on "Loading..." until something asks for
+  pixels (a screenshot does), and animation frames stretch to as much as a second, so a fade is caught
+  halfway and anything timed by a frame reads as slow.
 - Git Bash doesn't pass `TZ` through to Node (`TZ=UTC node ...` still runs in the host zone). Set
   it from PowerShell (`$env:TZ = "UTC"`) to run something under another zone. The Vitest config
   doesn't depend on this: Node applies `process.env.TZ` when it is assigned at runtime.

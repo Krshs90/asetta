@@ -73,7 +73,7 @@ export function OnboardingUploadForm({
           <Sparkles aria-hidden />
           <AlertTitle>What types of files work best?</AlertTitle>
           <AlertDescription>
-            <ul className="mt-1 list-disc space-y-1 pl-4 text-xs">
+            <ul className="mt-1 list-disc space-y-1 pl-4 text-meta">
               <li>Course syllabi with assignment schedules</li>
               <li>Course outlines with assessment information</li>
               <li>Assignment calendars or timetables</li>
@@ -117,17 +117,15 @@ export function OnboardingUploadForm({
                 aria-hidden
               />
             </div>
-            <p className="text-base font-semibold text-foreground">Drop your course files here</p>
-            <p className="mt-1 text-sm text-muted-foreground">or click to browse your computer</p>
-            <p className="mt-3 text-xs font-medium text-muted-foreground">
+            <p className="text-item text-foreground">Drop your course files here</p>
+            <p className="mt-1 text-body text-muted-foreground">or click to browse your computer</p>
+            <p className="mt-3 text-meta text-muted-foreground">
               Supports PDF files up to {formatBytes(MAX_FILE_BYTES)} each
             </p>
           </div>
         ) : (
           <div>
-            <h4 className="mb-3 text-base font-semibold text-foreground">
-              Selected files ({files.length})
-            </h4>
+            <h4 className="mb-3 text-item text-foreground">Selected files ({files.length})</h4>
             <div className="space-y-2">
               {files.map((file, index) => (
                 <div
@@ -137,15 +135,13 @@ export function OnboardingUploadForm({
                   <div className="flex min-w-0 items-center gap-3">
                     <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <div className="min-w-0 text-left">
-                      <p className="truncate text-sm font-medium text-foreground">{file.name}</p>
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {formatBytes(file.size)}
-                      </p>
+                      <p className="truncate text-body font-medium text-foreground">{file.name}</p>
+                      <p className="text-meta text-muted-foreground">{formatBytes(file.size)}</p>
                     </div>
                   </div>
                   <div className="shrink-0">
                     {uploadStatus === "uploading" ? (
-                      <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <span className="flex items-center gap-2 text-meta text-muted-foreground">
                         <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
                         Processing...
                       </span>
@@ -216,7 +212,7 @@ export function OnboardingUploadForm({
 
       {uploadStatus === "success" && (
         <div className="mt-4 flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-sm font-medium text-success">
+          <p className="flex items-center gap-2 text-body font-medium text-success">
             <CircleCheck className="size-4" aria-hidden />
             Files processed successfully
           </p>

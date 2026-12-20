@@ -195,25 +195,54 @@ const CalendarView = ({ selectedSemester, assessments }: CalendarViewProps) => {
     statusFilterOptions.find((option) => option.value === statusFilter) ?? statusFilterOptions[0];
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       <PanelHeader
-        title="Calendar"
+        title={
+          <span className="flex flex-1 items-center gap-1 sm:flex-none">
+            <span className="flex-1 text-heading sm:min-w-52 sm:text-title">
+              {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={previousMonth}
+              aria-label="Previous month"
+              className="text-muted-foreground"
+            >
+              <ChevronLeft aria-hidden />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={nextMonth}
+              aria-label="Next month"
+              className="text-muted-foreground"
+            >
+              <ChevronRight aria-hidden />
+            </Button>
+          </span>
+        }
         actions={
           <>
+            <Button type="button" variant="secondary" onClick={goToToday}>
+              Today
+            </Button>
             <Input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search assessments"
               aria-label="Search assessments"
-              className="h-10 w-full sm:w-48"
+              className="order-first h-10 w-full sm:order-none sm:w-48"
             />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
                   variant="secondary"
-                  className="min-w-40 justify-between"
+                  className="min-w-28 flex-1 basis-0 justify-between sm:min-w-40 sm:flex-none sm:basis-auto"
                   aria-label="Filter by status"
                 >
                   <span className="min-w-0 truncate">{activeFilter.label}</span>
@@ -233,34 +262,6 @@ const CalendarView = ({ selectedSemester, assessments }: CalendarViewProps) => {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <div className="flex items-center gap-1">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={previousMonth}
-                aria-label="Previous month"
-              >
-                <ChevronLeft aria-hidden />
-              </Button>
-              <span className="min-w-32 text-center text-sm font-medium text-foreground">
-                {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={nextMonth}
-                aria-label="Next month"
-              >
-                <ChevronRight aria-hidden />
-              </Button>
-            </div>
-
-            <Button type="button" variant="secondary" onClick={goToToday}>
-              Today
-            </Button>
-
             <Button
               type="button"
               variant="secondary"
@@ -268,7 +269,7 @@ const CalendarView = ({ selectedSemester, assessments }: CalendarViewProps) => {
               disabled={assessments.length === 0}
             >
               <Download aria-hidden />
-              Export
+              <span className="sr-only sm:not-sr-only">Export</span>
             </Button>
           </>
         }
