@@ -3,7 +3,11 @@ import { CoursesTabProps } from "../../../types/dashboard";
 import CoursesOverviewTable from "../../tables/CoursesOverviewTable";
 import TabError from "./TabError";
 
-const CoursesTab = memo(function CoursesTab({ data, onSelectCourse }: CoursesTabProps) {
+const CoursesTab = memo(function CoursesTab({
+  data,
+  onSelectCourse,
+  onViewGrades,
+}: CoursesTabProps) {
   const { error, courses, selectedSemesterId, courseColors, setCourseColor } = data;
 
   return (
@@ -14,6 +18,7 @@ const CoursesTab = memo(function CoursesTab({ data, onSelectCourse }: CoursesTab
         <CoursesOverviewTable
           courses={courses}
           onSelectCourse={onSelectCourse}
+          onViewGrades={onViewGrades}
           semesterId={selectedSemesterId}
           courseColors={courseColors}
           setCourseColor={setCourseColor}

@@ -19,21 +19,14 @@ export interface Assessment {
   updatedAt?: Date | Timestamp;
 }
 
-export interface AddAssessmentFormProps {
-  semesterId: string;
-  /** The semester's course names, offered in the course field. */
-  courses: string[];
-  courseColors: Record<string, string>;
-}
-
 export interface AssessmentsTableProps {
   assessments: Assessment[];
   semesterId: string;
   /** The semester's course names (every course, in the course-filtered view too). */
   courses: string[];
-  /** Every row is in one course, which the title names, so the rows don't repeat it. */
   /** One line under the title. */
-  summary?: React.ReactNode;
+  summary?: ReactNode;
+  /** Every row is in one course, which the title names, so the rows don't repeat it. */
   isOneCourse?: boolean;
   /** Panel title; the course-filtered view passes its breadcrumb here. */
   title?: ReactNode;

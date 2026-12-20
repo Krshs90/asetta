@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A145, D15**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A146, D15**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -46,7 +46,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | Order | Batch | Items | Theme | Why here |
 | --- | --- | --- | --- | --- |
 | any | | A129 | Self-serve account deletion | The privacy policy already promises it. Server code and a Settings section, so it can go before or with A121. |
-| 1 | B26 | A106 first; then A108, A109, A112; then what is left of each screen, in this order: A116, A117, A118, A114, A119, A120, A121, A122, A123, A113; A110 and A111 alongside; A69 with A120 | UI/UX implementation | One screen or theme per PR, from B23's findings, each checked in both themes, at 320 to 390px and with the detector re-run. A106 rewrites the rules once (the founder's call: the old rules don't bind), so each screen is restyled once against them. Screens go by how often a student uses them. |
+| 1 | B26 | A106 first; then A108, A109, A112; then what is left of each screen, in this order: A116, A118, A114, A119, A120, A121, A122, A123, A113; A110 and A111 alongside; A69 with A120 | UI/UX implementation | One screen or theme per PR, from B23's findings, each checked in both themes, at 320 to 390px and with the detector re-run. A106 rewrites the rules once (the founder's call: the old rules don't bind), so each screen is restyled once against them. Screens go by how often a student uses them. |
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
@@ -131,18 +131,16 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 - [ ] **A111 · Dates ignore the viewer's locale, and a Mac is still unchecked** · S · risk L · theme · A99's Windows run (B23)
   - **Found:**
     - Fixed 2026-12-19 (A141): the edit row's date and time show whole in Firefox (stacked in their column). Dark native pickers were never broken: next-themes sets `color-scheme`.
-    - [P2] Dates and times are formatted in a hard-coded `en-US` (`CalendarView.tsx`, `CalendarGrid.tsx`), while date and time inputs follow the OS locale: on a day-first or 24-hour system, the edit fields and the text beside them disagree. Format with the viewer's locale.
+    - [P2] Dates and times are formatted in a hard-coded `en-US` (the .ics export's names aside, fixed on the calendar 2026-12-20, A145; check what is left), while date and time inputs follow the OS locale: on a day-first or 24-hour system, the edit fields and the text beside them disagree. Format with the viewer's locale.
     - [P2] The drop zones say "Drop your course files here, or click to browse your computer" on phones.
     - Fine: Manrope loads in Chrome, Edge, Firefox and WebKit on Windows; no shortcut hints exist; scrollbars follow the recipe.
   - **Not checked:** a real Mac (Safari) and a real phone (WebKit on Windows stood in); 125% and 150% display scaling; the file picker and drag and drop from Explorer (the browser pane can't pick local files).
   - **Done when:** every screen passes the checklist in `standards.md` ("Quality bar for every screen") in each listed browser, a Mac included.
 
-- [ ] **A112 · Keyboard and screen reader gaps** · S-M · risk L · theme · found in B23 (audit, code)
-  - **Found:**
-    - [P1] Calendar day cells are `div`s with `onClick` (`calendar/CalendarGrid.tsx`): a keyboard user can't open a day.
-    - [P1] The course card's rename pencil is `opacity-0` until hover (`CoursesOverviewTable.tsx`): on a phone or touch laptop renaming can't be found, and a tap on the card navigates away.
+- [ ] **A112 · Keyboard and screen reader gaps** · S-M · risk L · theme · found in B23 (audit, code) (calendar days, the course card's actions and status beyond color done 2026-12-20, A145)
+  - **Left:**
+    - [P2] Only `DayDialog` keeps the keyboard inside (`useDialogFocus`); the other dialogs have no Escape and let Tab leave.
     - [P2] Headings skip levels: Settings goes h1 to h3 ("Profile information"); the Add tab h2 to h4 ("Drop PDFs or click to browse").
-    - [P2] Calendar chips show status by color alone (WCAG 1.4.1).
     - [P3] Row actions and close buttons are 32px (`icon-sm`): AA's 24px passes, the 44px touch rule doesn't.
   - **Done when:** every action works from the keyboard with a visible focus ring, and the detector reports no `skipped-heading`.
 
@@ -169,50 +167,29 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Fix (suggested):** three steps (name the semester; upload outlines, with Upload as the primary and Skip beside it; reminders on or off), then the assessments list showing what was extracted. The institution moves to Settings or goes. `/impeccable onboard`.
   - **Touches (B25):** `OnboardingContext.tsx` (309 lines, A22), `OnboardingUploadForm.tsx` (A21), every step.
 
-- [ ] **A116 · The assessments list** · S-M · risk M · screens P12, P13, P20 · found in B23 (open work first, the name leading each row, no repeated year or course, shorter phone cards: done 2026-12-19, A140; the course in its own column, even spacing, the Overdue and Due this week filters: A141; one menu for filter and sort: A143; a labeled edit form: A144)
+- [ ] **A116 · The assessments list** · S-M · risk M · screens P12, P13, P20 · found in B23 (open work first, the name leading each row, no repeated year or course, shorter phone cards: done 2026-12-19, A140; the course in its own column, even spacing, the Overdue and Due this week filters: A141; one menu for filter and sort: A143; a labeled edit form: A144; search, and a dash for no weight: A145)
   - **Where:** `components/tables/AssessmentsTable.tsx`, `tables/assessments/*`.
   - **Left:**
     - [P2] Phones: a checkbox sits on every card and "Select all" above the list all the time; selection belongs behind a "Select" action.
     - [P2] Finished work stays open in the list; chronological order (the founder's call) puts it on top as the term goes on; consider folding what is done and past.
-    - [P2] No search here (the calendar has one).
-    - [P2] A 0% weight shows an empty cell.
 
-- [ ] **A117 · The Courses tab** · M · risk L · screen P14 · found in B23 (the sideways scroll on phones done 2026-12-19, A140)
-  - **Where:** `components/tables/CoursesOverviewTable.tsx`, `hooks/useCourseRename.ts`.
+- [ ] **A118 · The calendar on a phone** · M · risk M · screen P15 · found in B23 (the month as the title, names in place of times, dots on phones and a two-row toolbar done 2026-12-19, A140; the month as a list on phones, days by keyboard, and adding and changing a status from a day: A145)
+  - **Where:** `components/calendar/CalendarView.tsx`, `CalendarGrid.tsx`, `DayDialog.tsx`.
   - **Left:**
-    - [P2] The card shows what's next but never an overdue assessment: PSYC 1000 shows Essay draft in 9 days while Online quiz 2 is overdue and not started.
-    - [P2] The meter is a completion count; the per-course question is "where do I stand", which is a tab away (A119).
-    - [P2] The rename pencil shows on hover only (A112).
+    - [P2] A day's assessment can't be edited there; only its status changes.
 
-- [ ] **A118 · The calendar on a phone** · M · risk M · screen P15 · found in B23 (the month as the title, names in place of times, dots on phones and a two-row toolbar done 2026-12-19, A140)
-  - **Where:** `components/calendar/CalendarView.tsx`, `CalendarGrid.tsx`, `DayDetailModal.tsx`.
-  - **Left:**
-    - [P1] A phone's day shows dots, so every name is a tap away. Phones need an agenda (days from today, each with its assessments), not the month grid.
-    - [P1] Day cells can't be reached by keyboard (A112).
-    - [P2] The day detail is read-only: no status change, no edit, no way to the assessment.
-    - [P2] Chips by color alone (A112).
-  - **Touches (B25):** `CalendarView.tsx` (302 lines, A22) and its own date formatter (A94).
-
-- [ ] **A119 · Grades: one course at a time, and labels that need decoding** · M · risk M · screen P16 · found in B23
+- [ ] **A119 · Grades: one course at a time, and labels that need decoding** · M · risk M · screen P16 · found in B23 (one line in place of three tiles, the weights added up in the list, a dash for no points, each course's grade on its card: done 2026-12-20, A145)
   - **Where:** `components/assessment/GradeCalculator.tsx`, `grade-calculator/*`, `utils/gradeCalculations.ts`.
-  - **Found:**
-    - [P2] No view of the term's grades together; each course is behind the dropdown.
-    - [P2] "Course weight 72%" and "28% still to add" mean "your weights add up to 72%"; they read as part of the grade. Say so, and only when the weights don't reach 100.
+  - **Left:**
     - [P2] A letter and "GPA: 3" from one fixed scale (A+ from 90); scales differ by school and country. Drop them or let the student choose a scale.
-    - [P2] "Points 0.0" for an unmarked assessment reads as zero earned; show "-".
-    - [P3] "Need 89.6% average" is always green, however hard the number. Weights are editable here and in the table.
-  - **Touches (B25):** `GradeCalculator.tsx`, `GradeOverviewCards.tsx`, `AssessmentBreakdown.tsx`.
-
-- [ ] **A142 · A grade's letter and its bar disagree from 80 to 84.9%** · S · risk L · screen P16 · found 2026-12-19 (A141)
-  - **Where:** `getGradeInfo` and `getProgressBarColor` in `utils/gradeCalculations.ts`, drawn together in `grade-calculator/GradeOverviewCards.tsx`.
-  - **Problem:** 84.8% shows a green "A-" over an amber bar: the letter turns green at 80, the bar at 85.
-  - **Fix:** take the bar's color from the letter's band.
+    - [P3] Weights are editable here and in the list's edit form.
+  - **Touches (B25):** `GradeCalculator.tsx`, `GradeSummary.tsx`, `AssessmentBreakdown.tsx`.
 
 - [ ] **A120 · Add tab: uploading takes two steps** · S-M · risk M · screen P17 · found in B23 (the copy above the drop zone and the disabled button done 2026-12-19, A140)
   - **Where:** `forms/UploadForm.tsx`, `forms/AddAssessmentForm.tsx`.
   - **Left:**
     - [P2] Drop the files, then press "Extract assessments". Start on drop or pick.
-    - [P3] Weight starts at 0 and the date at today; both save if unnoticed.
+    - [P3] The date starts at today and saves if unnoticed (the weight starts empty since A145).
 
 - [ ] **A121 · Settings** · S · risk L · screen P18 · found in B23 (layout, copy, saving, password link and log out done 2026-12-19, A139)
   - **Where:** `components/settings/*`.
@@ -221,10 +198,9 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
     - [P2] Four switches (statistics, days until due, weight, notes) hide core information; decide which still earn a switch after A109 and A116.
 
 - [ ] **A122 · Overlays** · S · risk L · screen P19 · found in B23
-  - **Where:** `common/ConfirmationModal.tsx`, `calendar/DayDetailModal.tsx`, `assessment/semester-tabs/ManageSemestersModal.tsx`.
+  - **Where:** `common/ConfirmationModal.tsx`, `calendar/DayDialog.tsx`, `assessment/semester-tabs/ManageSemestersModal.tsx`.
   - **Found:**
     - [P2] Deleting one row asks "Are you sure ... cannot be undone"; an undo after the delete is quicker and safer.
-    - [P2] The day detail is a dead end (A118).
 
 - [ ] **A123 · Empty states point to typing, not uploading** · S · risk L · screen P21 · found in B23
   - **Where:** `ui/EmptyState`, the dashboard tabs.
@@ -322,11 +298,11 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Tests:** `utils/icsGenerator.test.ts` covers the 23:59 end, DTSTAMP, SUMMARY escaping and 75-octet folding, and keeps the UID on `asetta.app` (D9); all plain passing tests since PR #12, none left as `it.fails` or `it.todo`.
   - **Done when:** tests cover 23:59 and names with commas and semicolons; the file imports cleanly into Google Calendar.
 
-- [ ] **A22 · Split files over the 300-line limit** · M · risk M (B25: the upload forms and `pages/api/upload.ts` done; `UnifiedDashboardPage.tsx` (146) and `OnboardingContext.tsx` (234) are already under; left: `AssessmentsTable.tsx` 356, `CalendarView.tsx` 302, `lib/notifications.ts` 573)
+- [ ] **A22 · Split files over the 300-line limit** · M · risk M (B25: the upload forms and `pages/api/upload.ts` done; `UnifiedDashboardPage.tsx` (146) and `OnboardingContext.tsx` (234) are already under; left: `AssessmentsTable.tsx` 376, `lib/notifications.ts` 573)
   - Use the folder pattern from `standards.md`.
 
 - [ ] **A23 · Standards drift in components** · S-M each · risk L (B25: `UserSettings.tsx` and `OnboardingContext.tsx` done; left: everything below, PR 3 in `docs/superpowers/b25-plan.md`)
-  - Firestore calls outside hooks: `SemesterTabs.tsx`, `AddAssessmentForm.tsx`, `AssessmentsTable.tsx`, `onboarding/steps/SemesterStep.tsx`, `pages/dashboard.tsx`.
+  - Firestore calls outside hooks: `SemesterTabs.tsx`, `AssessmentsTable.tsx` (its deletes and bulk status; the rest is `useAssessmentWrites`), `onboarding/steps/SemesterStep.tsx`, `pages/dashboard.tsx`.
   - Five `alert()` calls in `SemesterTabs.tsx` (:60, :80, :123, :136, :146); use inline alerts.
   - Bulk delete is a sequential, non-atomic loop that fails silently (`AssessmentsTable.tsx:146-162`); use `writeBatch` and show an error.
   - Deleting a semester leaves its `coursePreferences` subcollection behind (`SemesterTabs.tsx:94-112`).
@@ -491,8 +467,8 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
-- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A144, 2026-12-19, but the shared JS at 156, `/dashboard/*` at 273 and `/settings` at 277): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
-- Tests (after A144, 2026-12-19): 36 suites, 1,104 tests per zone, all passing (2,208 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
+- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A145, 2026-12-20, but the shared JS at 156, `/dashboard/*` at 274 and `/settings` at 277): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
+- Tests (after A145, 2026-12-20): 38 suites, 1,152 tests per zone, all passing (2,304 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.

@@ -7,6 +7,7 @@ import {
   computeStats,
   courseNames,
   matchesAssessmentFilter,
+  matchesSearch,
   processCourseStats,
 } from "./semesterAssessments";
 
@@ -175,6 +176,22 @@ describe("processCourseStats", () => {
     expect(stats.nextAssignment).toBeNull();
   });
 
+  it("counts what is overdue and averages what is marked", () => {
+    const [stats] = processCourseStats(
+      [
+        makeAssessment({ id: "late", dueDate: "2026-10-01" }),
+        makeAssessment({ id: "a", status: "Submitted", mark: 90, weight: 10 }),
+        makeAssessment({ id: "b", status: "Submitted", mark: 60, weight: 20 }),
+      ],
+      now,
+    );
+    expect(stats).toMatchObject({ overdueAssessments: 1, currentGrade: 70 });
+  });
+
+  it("has no grade before anything is marked", () => {
+    expect(processCourseStats([makeAssessment()], now)[0].currentGrade).toBeNull();
+  });
+
   it("is empty for no assessments", () => {
     expect(processCourseStats([], now)).toEqual([]);
   });
@@ -312,6 +329,21 @@ describe("matchesAssessmentFilter", () => {
     expect(matches({ dueDate: "2026-10-12", status: "Missed" }, "due_week")).toBe(false);
     expect(matches({ dueDate: "2026-10-09", needsReview: true }, "overdue")).toBe(false);
     expect(matches({ dueDate: "2026-10-12", needsReview: true }, "due_week")).toBe(false);
+  });
+});
+
+describe("matchesSearch", () => {
+  const midterm = makeAssessment({ assignmentName: "Midterm exam", courseName: "CIS 3760" });
+
+  it.each(["", "  ", "midterm", "MIDTERM", "cis", "3760 mid", " exam  cis "])(
+    "finds it by %j",
+    (search) => {
+      expect(matchesSearch(midterm, search)).toBe(true);
+    },
+  );
+
+  it.each(["final", "midterm psyc", "3761"])("doesn't find it by %j", (search) => {
+    expect(matchesSearch(midterm, search)).toBe(false);
   });
 });
 

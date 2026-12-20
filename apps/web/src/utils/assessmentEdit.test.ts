@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { makeAssessment } from "@/test/assessments";
-import { checkEdit, editValues, type EditValues } from "./assessmentEdit";
+import {
+  checkEdit,
+  editValues,
+  emptyValues,
+  withoutErrors,
+  type EditValues,
+} from "./assessmentEdit";
 
 const assessment = makeAssessment({ assignmentName: "Midterm", courseName: "CIS 3760" });
 const check = (edits: Partial<EditValues>, original = assessment, courses = ["PSYC 1000"]) =>
@@ -63,4 +69,32 @@ describe("checkEdit", () => {
       },
     });
   });
+});
+
+describe("a new assessment", () => {
+  const typed = { assignmentName: "Quiz 1", courseName: "psyc1000" };
+
+  it("is due at the end of its day, not started, with no weight until one is typed", () => {
+    expect(checkEdit({ ...emptyValues("2026-12-20"), ...typed }, null, ["PSYC 1000"])).toEqual({
+      fields: {
+        assignmentName: "Quiz 1",
+        courseName: "PSYC 1000",
+        dueDate: "2026-12-20",
+        dueTime: "23:59",
+        weight: 0,
+        status: "Not started",
+      },
+    });
+  });
+
+  it("needs a name and a course", () => {
+    expect(checkEdit(emptyValues("2026-12-20"), null, [])).toEqual({
+      errors: { assignmentName: "Enter a name", courseName: "Course name cannot be empty" },
+    });
+  });
+});
+
+it("withoutErrors drops only the errors of the fields being fixed", () => {
+  const errors = { assignmentName: "Enter a name", weight: "Enter a weight from 0 to 100" };
+  expect(withoutErrors(errors, { weight: "12" })).toEqual({ assignmentName: "Enter a name" });
 });

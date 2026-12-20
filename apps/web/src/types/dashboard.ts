@@ -23,4 +23,5 @@ export interface TabComponentProps {
 export interface CoursesTabProps {
   data: DashboardData;
   onSelectCourse: (courseName: string) => void;
+  onViewGrades: (courseName: string) => void;
 }

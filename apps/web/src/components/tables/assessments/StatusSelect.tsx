@@ -1,4 +1,11 @@
-import { ChevronDown, CircleCheck, CircleDashed, CircleX, Clock } from "lucide-react";
+import {
+  ChevronDown,
+  CircleCheck,
+  CircleDashed,
+  CircleX,
+  Clock,
+  type LucideIcon,
+} from "lucide-react";
 import { AssessmentStatus } from "@/types/assessment";
 import { cn } from "@/lib/utils";
 import {
@@ -18,12 +25,14 @@ interface StatusSelectProps {
   placeholder?: string;
 }
 
-const statusOptions: { value: AssessmentStatus; icon: typeof Clock }[] = [
-  { value: "Not started", icon: CircleDashed },
-  { value: "In progress", icon: Clock },
-  { value: "Submitted", icon: CircleCheck },
-  { value: "Missed", icon: CircleX },
-];
+export const statusIcons: Record<AssessmentStatus, LucideIcon> = {
+  "Not started": CircleDashed,
+  "In progress": Clock,
+  Submitted: CircleCheck,
+  Missed: CircleX,
+};
+
+const statusOptions = Object.keys(statusIcons) as AssessmentStatus[];
 
 /* Tinted chip per status. The colors are fixed, whatever color the student gave the app;
    the neutral tint uses foreground/5 so it reads on any surface in both themes.
@@ -57,7 +66,7 @@ const StatusSelect = ({
   className,
   placeholder = "Set status",
 }: StatusSelectProps) => {
-  const SelectedIcon = statusOptions.find((option) => option.value === value)?.icon;
+  const SelectedIcon = value && statusIcons[value];
 
   return (
     <DropdownMenu>
@@ -81,16 +90,19 @@ const StatusSelect = ({
         <ChevronDown className="size-4 shrink-0 opacity-60" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        {statusOptions.map(({ value: option, icon: OptionIcon }) => (
-          <DropdownMenuItem
-            key={option}
-            data-selected={value === option}
-            onSelect={() => onChange(option)}
-          >
-            <OptionIcon aria-hidden />
-            {option}
-          </DropdownMenuItem>
-        ))}
+        {statusOptions.map((option) => {
+          const OptionIcon = statusIcons[option];
+          return (
+            <DropdownMenuItem
+              key={option}
+              data-selected={value === option}
+              onSelect={() => onChange(option)}
+            >
+              <OptionIcon aria-hidden />
+              {option}
+            </DropdownMenuItem>
+          );
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
   );

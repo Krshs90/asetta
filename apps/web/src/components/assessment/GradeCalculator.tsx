@@ -20,7 +20,7 @@ import { ChartColumn, CircleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "../ui/alert";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import EmptyState from "../ui/EmptyState";
-import GradeOverviewCards from "./grade-calculator/GradeOverviewCards";
+import GradeSummary from "./grade-calculator/GradeSummary";
 import AssessmentBreakdown from "./grade-calculator/AssessmentBreakdown";
 
 interface GradeCalculatorProps {
@@ -188,9 +188,8 @@ const GradeCalculator: React.FC<GradeCalculatorProps> = ({
         </Alert>
       )}
 
-      <GradeOverviewCards
+      <GradeSummary
         currentGrade={currentGrade}
-        totalWeight={totalWeight}
         targetGrade={targetGrade}
         onTargetInput={setTyped}
         onTargetCommit={commitTarget}

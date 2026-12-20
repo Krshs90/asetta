@@ -144,7 +144,9 @@ const AssessmentRow = ({
           )}
         </div>
         {due}
-        {columns.showWeight && <p className="tabular-nums text-muted-foreground">{weight}</p>}
+        {columns.showWeight && (
+          <p className="tabular-nums text-muted-foreground">{weight ?? "-"}</p>
+        )}
         <StatusSelect
           value={assessment.status}
           onChange={onStatusChange}

@@ -2,7 +2,7 @@ import type { Assessment, AssessmentStatus } from "../types/assessment";
 import { validateCourseName } from "./courseName";
 import { matchingCourse } from "./courseSuggestions";
 
-/** The edit form as typed. The weight stays text, so "12." doesn't turn into "12" mid-word. */
+/** The add or edit form as typed. The weight stays text, so "12." doesn't turn into "12" mid-word. */
 export interface EditValues {
   assignmentName: string;
   courseName: string;
@@ -12,7 +12,7 @@ export interface EditValues {
   status: AssessmentStatus;
 }
 
-/** What an edit writes: never the rest of the row's data (its `id`), which the rules refuse. */
+/** What the form writes: never the rest of the row's data (its `id`), which the rules refuse. */
 export type EditFields = Omit<EditValues, "weight"> & { weight: number };
 
 export type EditErrors = Partial<Record<keyof EditValues, string>>;
@@ -26,10 +26,27 @@ export const editValues = (assessment: Assessment): EditValues => ({
   status: assessment.status,
 });
 
-/** The fields to save, or why each wrong one can't be. `courses` come from `coursesForEdit`. */
+/** A new assessment's form. The weight is empty, so nobody saves a 0 they never saw. */
+export const emptyValues = (dueDate: string): EditValues => ({
+  assignmentName: "",
+  courseName: "",
+  dueDate,
+  dueTime: "23:59",
+  weight: "",
+  status: "Not started",
+});
+
+/** The errors left once the fields in `edit` are being fixed. */
+export const withoutErrors = (errors: EditErrors, edit: Partial<EditValues>): EditErrors =>
+  Object.fromEntries(Object.entries(errors).filter(([name]) => !(name in edit)));
+
+/**
+ * The fields to save, or why each wrong one can't be. `original` is null for a new assessment;
+ * for an edit, `courses` come from `coursesForEdit`.
+ */
 export function checkEdit(
   values: EditValues,
-  original: Assessment,
+  original: Assessment | null,
   courses: string[],
 ): { fields: EditFields } | { errors: EditErrors } {
   const errors: EditErrors = {};
@@ -43,7 +60,7 @@ export function checkEdit(
   if (!values.dueTime) errors.dueTime = "Pick a time";
 
   const weight = Number(values.weight);
-  const isUntouched = values.weight === String(original.weight);
+  const isUntouched = original !== null && values.weight === String(original.weight);
   if (!isUntouched && !(weight >= 0 && weight <= 100)) {
     errors.weight = "Enter a weight from 0 to 100";
   }
@@ -55,8 +72,8 @@ export function checkEdit(
       assignmentName,
       // An untouched name is saved as it is, even when another course is spelled almost the same
       courseName:
-        values.courseName === original.courseName
-          ? original.courseName
+        values.courseName === original?.courseName
+          ? values.courseName
           : (matchingCourse(courses, values.courseName) ?? values.courseName.trim()),
       weight,
     },

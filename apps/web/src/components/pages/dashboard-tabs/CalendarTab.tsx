@@ -4,12 +4,19 @@ import CalendarView from "../../calendar/CalendarView";
 import TabError from "./TabError";
 
 const CalendarTab = memo(function CalendarTab({ data }: { data: DashboardData }) {
-  const { selectedSemester, assessments, error } = data;
+  const { selectedSemester, selectedSemesterId, assessments, availableCourses, courseColors } =
+    data;
 
-  return error ? (
-    <TabError message={error} />
+  return data.error ? (
+    <TabError message={data.error} />
   ) : (
-    <CalendarView selectedSemester={selectedSemester} assessments={assessments} />
+    <CalendarView
+      selectedSemester={selectedSemester}
+      semesterId={selectedSemesterId}
+      assessments={assessments}
+      courses={availableCourses}
+      courseColors={courseColors}
+    />
   );
 });
 
