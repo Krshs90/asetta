@@ -606,10 +606,10 @@ Full text and what shipped: archive, "Done items".
 - [x] A97 · Clean this file · 2026-10-30, PR #27
 - [x] A102 · Writing rules for agents (no AI slop) · 2026-10-30, PR #27
 - [x] A132 · A selection with no PDF leaves the upload form's input out of step with its list · 2026-11-01, PR #33
-- [x] A134 · The Profile card blanks the doc's display name on an account with no name in Auth · 2026-12-19
+- [x] A134 · The Profile card blanks the doc's display name on an account with no name in Auth · 2026-12-19, PR #38
 - [x] A137 · Squircle corners on the platform · 2026-12-19, PR #35
 - [x] A138 · Notes on the row, row actions in a menu · 2026-12-19, PR #37
-- [x] A139 · Page shift on every menu, neutral focus rings, Settings redesign · 2026-12-19
+- [x] A139 · Page shift on every menu, neutral focus rings, Settings redesign · 2026-12-19, PR #38
 
 ## Baseline
 
