@@ -104,12 +104,12 @@ const DashboardHeader = ({ onLogout, semesterProps, onAddAssessment }: Dashboard
               aria-hidden
             />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="max-w-64">
             <DropdownMenuLabel>
-              Signed in as
-              <span className="mt-0.5 block truncate text-sm font-medium text-foreground">
-                {user.email}
+              <span className="block truncate text-sm font-semibold text-foreground">
+                {displayName}
               </span>
+              <span className="mt-0.5 block truncate">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => router.push("/settings")}>
@@ -118,7 +118,7 @@ const DashboardHeader = ({ onLogout, semesterProps, onAddAssessment }: Dashboard
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => onLogout?.()}>
               <LogOut aria-hidden />
-              Logout
+              Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

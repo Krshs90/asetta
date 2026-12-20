@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Input } from "../../ui/input";
+import { Input } from "./input";
 
 interface NumberFieldProps {
   /** Canonical numeric state (parsed/clamped by the parent); null renders empty. */

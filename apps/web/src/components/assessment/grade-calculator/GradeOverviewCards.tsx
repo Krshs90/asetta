@@ -4,7 +4,7 @@ import {
   requiredGradeView,
 } from "../../../utils/gradeCalculations";
 import { cn } from "@/lib/utils";
-import NumberField from "./NumberField";
+import NumberField from "../../ui/NumberField";
 
 interface GradeOverviewCardsProps {
   /** Null until graded assessments carry some weight. */

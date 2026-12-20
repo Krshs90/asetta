@@ -24,6 +24,12 @@ const SettingsPage = () => {
     router.push("/login");
   };
 
+  const handleBack = () => {
+    // Opened from a reminder email, the tab has no dashboard to go back to
+    if (window.history.length > 1) router.back();
+    else router.push("/dashboard");
+  };
+
   if (loading) {
     return <LoadingScreen />;
   }
@@ -43,22 +49,23 @@ const SettingsPage = () => {
         <meta name="description" content="Manage your account settings and preferences" />
       </Head>
       <DashboardHeader onLogout={handleLogout} />
-      <div className="p-4 pt-2 md:p-6 md:pt-2 pl-safe pr-safe pb-safe">
-        <div className="mx-auto max-w-3xl">
-          <h1 className="mb-4 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-            Settings
-          </h1>
+      {/* The bottom padding leaves room for the save bar under the last row */}
+      <div className="px-4 pt-4 pb-36 md:px-6 md:pt-6">
+        <div className="mx-auto max-w-2xl">
           <Button
             type="button"
             variant="ghost"
-            onClick={() => router.back()}
-            className="mb-6 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+            onClick={handleBack}
+            className="-ml-3 px-3 text-muted-foreground"
           >
             <ArrowLeft aria-hidden />
             Back to dashboard
           </Button>
+          <h1 className="mt-2 mb-8 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+            Settings
+          </h1>
 
-          <UserSettings />
+          <UserSettings user={user} onLogout={handleLogout} />
         </div>
       </div>
     </div>

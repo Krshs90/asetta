@@ -28,7 +28,7 @@
   --success: #059669;
   --border: #e5e5e5;
   --input: #f0efed;
-  --ring: #d97706;
+  --ring: #737373;
 }
 
 .dark {
@@ -55,7 +55,7 @@
   --success: #10b981;
   --border: #333333;
   --input: #292929;
-  --ring: #f59e0b;
+  --ring: #8f8f8f;
 }
 
 @theme inline {
@@ -205,6 +205,8 @@
 @layer base {
   * {
     @apply border-border;
+    /* For elements with no focus ring of their own, whose outline is the browser's color */
+    outline-color: var(--ring);
     /* No double-tap zoom, so a tap responds without waiting for a second one */
     touch-action: manipulation;
   }

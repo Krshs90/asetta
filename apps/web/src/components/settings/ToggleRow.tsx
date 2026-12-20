@@ -1,21 +1,33 @@
+import { useId } from "react";
 import { Switch } from "../ui/switch";
+import SettingsRow from "./SettingsRow";
 
 interface ToggleRowProps {
-  title: string;
+  label: string;
   description: string;
   checked: boolean;
   onCheckedChange: (value: boolean) => void;
 }
 
-/** A tonal row with a heading, description, and a switch on the right. */
-const ToggleRow = ({ title, description, checked, onCheckedChange }: ToggleRowProps) => (
-  <div className="flex items-center justify-between gap-4 rounded-xl bg-secondary/50 p-4">
-    <div className="flex-1">
-      <h4 className="text-base font-semibold text-foreground">{title}</h4>
-      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-    </div>
-    <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={title} />
-  </div>
-);
+/** A setting that is on or off, and applies the moment it is switched. */
+const ToggleRow = ({ label, description, checked, onCheckedChange }: ToggleRowProps) => {
+  const id = useId();
+
+  return (
+    <SettingsRow
+      label={label}
+      htmlFor={id}
+      description={description}
+      descriptionId={`${id}-description`}
+    >
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        aria-describedby={`${id}-description`}
+      />
+    </SettingsRow>
+  );
+};
 
 export default ToggleRow;

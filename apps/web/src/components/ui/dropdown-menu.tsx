@@ -5,8 +5,14 @@ import { cn } from "@/lib/utils";
 /**
  * Asetta dropdown menu (Radix). Customized from shadcn/ui: borderless popover
  * surface with shadow-lg (surface language), 44px-friendly items.
+ *
+ * Never modal: Radix's modal mode hides the page's scrollbar and pads the body by its width, but
+ * the page already keeps that strip (`scrollbar-gutter` in globals.css), so every open menu
+ * squeezed the whole page by 10px.
  */
-const DropdownMenu = DropdownMenuPrimitive.Root;
+const DropdownMenu = (
+  props: Omit<React.ComponentProps<typeof DropdownMenuPrimitive.Root>, "modal">,
+) => <DropdownMenuPrimitive.Root modal={false} {...props} />;
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 
 const DropdownMenuContent = React.forwardRef<

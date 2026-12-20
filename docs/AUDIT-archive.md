@@ -507,6 +507,17 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Shipped:** the note shows under its assessment and is written there (`RowNote`, `NoteEditor`); "Add note" shows where there is none. Edit, "Copy details" (the pop-up's Copy button, now with the note as plain text instead of its HTML) and Delete are in a "..." menu named after the assessment (`RowMenu`). Notes save as the student types (`useAssessmentAutoSave`, now with `flush`). `NotesModal` and `ui/icons.tsx` are gone. Closes A122's notes finding and A112's repeated button names.
   - **Long notes (the founder's question: hide them?):** a closed note is always two lines, however long it is, so no row needs a hide button. Settings' "Assessment notes" switch still hides them all.
 
+- [x] **A134 · The Profile card blanks the doc's display name on an account with no name in Auth** · S · risk L · found during B25 (A83's check) (done 2026-12-19)
+  - **Shipped (A139):** the field starts from the name the header shows (the doc's, else Auth's), so an institution-only save writes the same name back and gives Auth one.
+  - **Where:** `savedProfile` in `apps/web/src/components/settings/UserSettings.tsx`; `saveProfile` in `hooks/userDocWrites.ts`.
+  - **Problem:** a password sign-up has no `displayName` in Auth, while `bootstrapUserDoc` gives its doc the email's first part. The card edits Auth's name, so its field is empty while the header greets the student by the doc's name, and any save of the card writes `displayName: ""` over the doc's value. Reproduced on the emulators: an institution-only save turned "reg" into "". Nothing visible changes today, because the header and avatar fall back to the email. The same whole-card write puts an unedited Auth name over a doc name changed on another device. Older than B25: the old save wrote the same.
+  - **Fix (decide):** start the field from `profile.displayName`, or write `displayName` only when the student changed it. Either one changes what the card shows or writes, so B25 left it. The second also lets `profileDirty` in `UserSettings.tsx` drop its failed-save case.
+
+- [x] **A139 · Page shift on every menu, neutral focus rings, Settings redesign** · M · risk M · UI · the founder's request (2026-12-19) (done 2026-12-19)
+  - **Page shift:** every dropdown menu squeezed the page by 10px (measured on 96 elements, all five menus of the Assessments tab). Radix's modal mode hid the scrollbar and gave the body a 10px margin for it, while `scrollbar-gutter: stable` already keeps that strip. `ui/dropdown-menu.tsx` is never modal now. Our own overlays (`useScrollLock`) never shifted anything.
+  - **Focus:** `--ring` is neutral in both themes (3.8:1 or better on every surface), text fields get a 1px ring, and an open status menu no longer rings its chip.
+  - **Settings:** four groups of rows in place of cards inside cards; picked settings apply at once; typed ones save from one floating bar, which replaced two Save buttons; the password link and Log out (the founder's 2026-10-30 call in A121). The page went from 2,018px to 1,646px with reminders on. "Back to dashboard" works in a tab opened from a reminder email. Closes A134 and Settings' half of A135.
+
 ## Baselines as recorded
 
 The first baseline (2026-10-10) and every update after it, as each session wrote them. The latest numbers are in `docs/AUDIT.md`.
@@ -1521,3 +1532,15 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - A hidden browser tab stretches animation frames to as much as a second, and Tiptap focuses on the next frame: wait for focus before typing, and don't read that delay as the app's (the editor itself is in the page within 50 ms).
   - Keys sent together can arrive before a menu has focus and pick its first item; wait for the focused item.
   - Stopping the preview left its Next process on port 3000; it was stopped by PID after checking its command line and start time.
+
+### 2026-12-19 · the founder's UI requests: page shift, focus outline, Settings (A139, A134) (`fix/no-page-shift`)
+
+- **A139 and A134 done**; A135 is left in onboarding only, A121 has the account deletion (A129) and the four display switches left.
+- **Calls made:** menus are never modal, so a click outside an open one also lands on what it hits; picked settings apply at once and typed ones wait for the save bar; "Display" holds the theme and the four switches; the password reset link and Log out went in with the redesign, from the 2026-10-30 call in A121. `NumberField` moved to `components/ui/`, since Settings uses it too.
+- **Checks:**
+  - The shift was reproduced and measured before the fix (10px on 96 elements for each of five menus), then every menu, the calendar's day pop-up, the color picker and the timing menu measured still.
+  - Tests first: `reminderTiming` failed before the code existed, then passed in both zones.
+  - Browser, on scratch emulators (`demo-asetta-ui`, the real rules, no real keys), dev and production builds: saving by Enter and by button, Discard, a bad address, a new address asking for its link, preset and custom timing (45 settles at 30), a refused save and a refused switch, the password link, an account with no name in Auth. Light and dark; 1280, 375 and 320px, no sideways scroll.
+  - The verification loop, and the rules suite against the running emulator (44 passing).
+  - Not checked: Firefox, Edge, Safari, a real phone, a Google-only account (its Password row is hidden by `providerData`).
+- **Gotcha:** clicking an element by reference scrolls it into view first, so measure movement in page coordinates (`y + scrollY`), not window ones.

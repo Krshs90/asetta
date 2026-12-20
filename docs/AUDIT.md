@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A139, D14**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A140, D14**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -63,15 +63,10 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
   - **Problem:** with a file listed, at 320px the row is wider than the panel: "Clear files" ends past the card's right edge (the page itself doesn't scroll sideways). At 375 and 390px it fits. The markup is older than B25.
   - **Fix:** let the row wrap or stack on narrow screens (`flex-wrap`, or the Extract button full width with Clear below it), or fold it into A120's Add tab redesign. Check at 320px with a file listed, in both themes.
 
-- [ ] **A134 · The Profile card blanks the doc's display name on an account with no name in Auth** · S · risk L · found during B25 (A83's check)
-  - **Where:** `savedProfile` in `apps/web/src/components/settings/UserSettings.tsx`; `saveProfile` in `hooks/userDocWrites.ts`.
-  - **Problem:** a password sign-up has no `displayName` in Auth, while `bootstrapUserDoc` gives its doc the email's first part. The card edits Auth's name, so its field is empty while the header greets the student by the doc's name, and any save of the card writes `displayName: ""` over the doc's value. Reproduced on the emulators: an institution-only save turned "reg" into "". Nothing visible changes today, because the header and avatar fall back to the email. The same whole-card write puts an unedited Auth name over a doc name changed on another device. Older than B25: the old save wrote the same.
-  - **Fix (decide):** start the field from `profile.displayName`, or write `displayName` only when the student changed it. Either one changes what the card shows or writes, so B25 left it. The second also lets `profileDirty` in `UserSettings.tsx` drop its failed-save case.
-
-- [ ] **A135 · Custom timing can close itself and change the reminder days** · S · risk L · found during B25 (`/code-review`)
-  - **Where:** `handleDaysChange` and the effect on `notificationDaysBefore` in `apps/web/src/components/settings/NotificationsSection.tsx`; `NotificationsStep.tsx` has the same state and effect (not checked there).
-  - **Problem:** choosing Custom timing writes `customDays` as the new value; if that is a preset other than the current value, the effect sees a preset and turns custom mode off. Reproduced on the emulators: from 3 days, pick 2 days, then Custom timing: no panel, and the timing is 3 days again. Older than B25, where the same steps jumped to 1 (`customDays` started at 1), as did picking Custom straight from a preset above 1. That direct path now works, because the card starts from the live value.
-  - **Fix:** derive custom mode from one piece of state instead of an effect that re-decides it, so choosing Custom opens the panel whatever the value is.
+- [ ] **A135 · Custom timing can close itself and change the reminder days** · S · risk L · found during B25 (`/code-review`) (Settings done 2026-12-19, A139; left: onboarding)
+  - **Where:** `handleDaysChange` and the effect on `notificationDaysBefore` in `apps/web/src/components/onboarding/steps/NotificationsStep.tsx`, the same code Settings had.
+  - **Problem:** choosing Custom timing writes `customDays` as the new value; if that is a preset other than the current value, the effect sees a preset and turns custom mode off. Reproduced in Settings, not checked in onboarding.
+  - **Fix:** as Settings does now (`RemindersSection.tsx`): custom mode is one piece of state, and `utils/reminderTiming.ts` holds the choices and the 1 to 30 rule. A114 rewrites this step.
 
 - [ ] **A136 · A case-only edit to an unconfirmed address sends another confirm link** · S · risk L · found during B25 (`/simplify`)
   - **Where:** `emailIsSaved` in `apps/web/src/components/settings/UserSettings.tsx`; `sameAddress` in `utils/notificationEmail.ts`.
@@ -260,14 +255,11 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
     - [P3] Weight starts at 0 and the date at today; both save if unnoticed.
   - **Touches (B25):** `UploadForm.tsx` with `OnboardingUploadForm.tsx` (A21), `AddAssessmentForm.tsx` (A23).
 
-- [ ] **A121 · Settings** · S-M · risk L · screen P18 · found in B23
-  - **Where:** `components/settings/*`, `pages/settings.tsx`.
-  - **Found:**
-    - [P2] "Email notifications" titles both the card and its first row, and the card explains reminders three times.
+- [ ] **A121 · Settings** · S · risk L · screen P18 · found in B23 (layout, copy, saving, password link and log out done 2026-12-19, A139)
+  - **Where:** `components/settings/*`.
+  - **Left:**
+    - [P2] No way to delete the account (A129); it goes in the Account group.
     - [P2] Four switches (statistics, days until due, weight, notes) hide core information; decide which still earn a switch after A109 and A116.
-    - [P2] No change of password, and no way to delete the account (A129); sign-out is only in the user menu. The founder's call (2026-10-30): add both. Password accounts get "Send a password reset email" (the reset page's flow); Google accounts get none.
-    - [P3] The back link sits under the page title; two "Save changes" buttons on one page.
-  - **Touches (B25):** `UserSettings.tsx` (A83), `NotificationsSection.tsx`.
 
 - [ ] **A122 · Overlays** · S · risk L · screen P19 · found in B23
   - **Where:** `common/ConfirmationModal.tsx`, `calendar/DayDetailModal.tsx`, `assessment/semester-tabs/ManageSemestersModal.tsx`.
@@ -614,16 +606,18 @@ Full text and what shipped: archive, "Done items".
 - [x] A97 · Clean this file · 2026-10-30, PR #27
 - [x] A102 · Writing rules for agents (no AI slop) · 2026-10-30, PR #27
 - [x] A132 · A selection with no PDF leaves the upload form's input out of step with its list · 2026-11-01, PR #33
+- [x] A134 · The Profile card blanks the doc's display name on an account with no name in Auth · 2026-12-19
 - [x] A137 · Squircle corners on the platform · 2026-12-19, PR #35
 - [x] A138 · Notes on the row, row actions in a menu · 2026-12-19, PR #37
+- [x] A139 · Page shift on every menu, neutral focus rings, Settings redesign · 2026-12-19
 
 ## Baseline
 
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
-- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A138, 2026-12-19): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
-- Tests (after A138, 2026-12-19): 31 suites, 871 tests per zone, all passing (1,742 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
+- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A139, 2026-12-19, but `/settings` at 274): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
+- Tests (after A139, 2026-12-19): 32 suites, 876 tests per zone, all passing (1,752 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits and the live rules' deploy state: `docs/ops.md`.
