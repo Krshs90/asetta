@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
-import { BookOpen, CircleAlert, Pencil } from "lucide-react";
+import { BookOpen, CircleAlert } from "lucide-react";
 import { formatDue, getDaysUntil } from "../../utils/dateUtils";
+import { currentGradeView } from "../../utils/gradeCalculations";
+import { countOf } from "../../utils/text";
 import { daysUntilLabel, urgencyTextClass } from "../../utils/urgency";
 import { CoursesOverviewTableProps } from "../../types/course";
 import { resolveCourseColor } from "../../constants/courseColors";
@@ -16,10 +18,12 @@ import CourseColorDot from "../ui/CourseColorDot";
 import CourseColorPicker from "../ui/CourseColorPicker";
 import EmptyState from "../ui/EmptyState";
 import PanelHeader from "../ui/PanelHeader";
+import CourseMenu from "./CourseMenu";
 
 const CoursesOverviewTable = ({
   courses,
   onSelectCourse,
+  onViewGrades,
   semesterId,
   courseColors,
   setCourseColor,
@@ -49,8 +53,7 @@ const CoursesOverviewTable = ({
     },
   });
 
-  const handleEditStart = (courseName: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent triggering course selection
+  const handleEditStart = (courseName: string) => {
     setEditingCourse(courseName);
     setEditValue(courseName);
   };
@@ -86,6 +89,9 @@ const CoursesOverviewTable = ({
     }
   };
 
+  const sumOf = (count: "completedAssessments" | "totalAssessments") =>
+    courses.reduce((sum, course) => sum + course[count], 0);
+
   if (courses.length === 0) {
     return (
       <div className="panel-body">
@@ -106,7 +112,10 @@ const CoursesOverviewTable = ({
 
   return (
     <div className="panel-body">
-      <PanelHeader title="Courses" />
+      <PanelHeader
+        title="Courses"
+        summary={`${countOf(courses.length, "course")}, ${sumOf("completedAssessments")} of ${countOf(sumOf("totalAssessments"), "assessment")} done`}
+      />
 
       {colorError && (
         <Alert variant="destructive" className="mb-4">
@@ -144,7 +153,7 @@ const CoursesOverviewTable = ({
                 }
               }}
               aria-label={`View ${course.courseName} assessments`}
-              className="group max-w-2xl rounded-card card-p-5 bg-secondary/50 outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              className="flex max-w-2xl flex-col rounded-card card-p-5 bg-secondary/50 outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               {/* Course name is the card's single emphasized element */}
               {editingCourse === course.courseName ? (
@@ -188,7 +197,7 @@ const CoursesOverviewTable = ({
                   </div>
                 </div>
               ) : (
-                <div className="flex min-h-9 items-center gap-1">
+                <div className="flex min-h-9 items-center gap-2">
                   <h3 className="line-clamp-2 min-w-0 flex-1 text-heading text-foreground">
                     <CourseColorDot
                       color={color}
@@ -196,25 +205,27 @@ const CoursesOverviewTable = ({
                     />
                     {course.courseName}
                   </h3>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={(e) => handleEditStart(course.courseName, e)}
-                    aria-label={`Rename ${course.courseName}`}
-                    disabled={isRenaming}
-                    className="shrink-0 text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+                  {/* A click in the menu is not a click on the card, though React sends it there */}
+                  <div
+                    className="-mr-2 shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                   >
-                    <Pencil aria-hidden />
-                  </Button>
+                    <CourseMenu
+                      courseName={course.courseName}
+                      disabled={isRenaming}
+                      onEdit={() => handleEditStart(course.courseName)}
+                      onViewGrades={() => onViewGrades(course.courseName)}
+                    />
+                  </div>
                 </div>
               )}
 
-              <div className="mt-3">
+              <div className="mt-2">
                 {course.nextDueDate && course.nextAssignment ? (
                   <>
                     <p className="truncate font-medium text-foreground">{course.nextAssignment}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-meta text-muted-foreground">
+                    <p className="flex items-center gap-1.5 text-meta text-muted-foreground">
                       {daysUntilDue !== null && (
                         <span className={cn("font-medium", urgencyTextClass(daysUntilDue))}>
                           {daysUntilLabel(daysUntilDue)}
@@ -229,9 +240,14 @@ const CoursesOverviewTable = ({
                 ) : (
                   <p className="text-muted-foreground">Nothing due next</p>
                 )}
+                {course.overdueAssessments > 0 && (
+                  <p className="text-meta font-medium text-destructive">
+                    {course.overdueAssessments} overdue
+                  </p>
+                )}
               </div>
 
-              <div className="mt-5">
+              <div className="mt-auto pt-4">
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10">
                   <div
                     className={cn(
@@ -243,11 +259,16 @@ const CoursesOverviewTable = ({
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-meta text-muted-foreground">
-                    {course.completedAssessments} of {course.totalAssessments} completed
+                    {course.completedAssessments} of {course.totalAssessments} done
                   </span>
-                  <span className="text-meta font-medium tabular-nums text-muted-foreground">
-                    {course.progress}%
-                  </span>
+                  {course.currentGrade !== null && (
+                    <span className="text-meta text-muted-foreground">
+                      Grade{" "}
+                      <span className="font-medium tabular-nums text-foreground">
+                        {currentGradeView(course.currentGrade).text}%
+                      </span>
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
  * surface with shadow-lg (surface language), 44px-friendly items. An item is the same text as the
  * control that opens it (`text-body font-medium`), so the value never changes size between the two.
  *
+ * It sits above the overlays' z-150, because a dialog can hold one: the menu is portaled to the body,
+ * so it doesn't take the dialog's place in the stack.
+ *
  * Never modal: Radix's modal mode hides the page's scrollbar and pads the body by its width, but
  * the page already keeps that strip (`scrollbar-gutter` in globals.css), so every open menu
  * squeezed the whole page by 10px.
@@ -25,7 +28,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[max(11rem,var(--radix-dropdown-menu-trigger-width))] max-h-(--radix-dropdown-menu-content-available-height) space-y-1 overflow-y-auto surface-14 surface-p-1.5 bg-popover text-popover-foreground shadow-lg",
+        "z-200 min-w-[max(11rem,var(--radix-dropdown-menu-trigger-width))] max-h-(--radix-dropdown-menu-content-available-height) space-y-1 overflow-y-auto surface-14 surface-p-1.5 bg-popover text-popover-foreground shadow-lg",
         "data-[state=open]:motion-safe:animate-scale-in origin-[var(--radix-dropdown-menu-content-transform-origin)]",
         className,
       )}

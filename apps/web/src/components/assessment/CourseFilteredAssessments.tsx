@@ -2,7 +2,9 @@ import { useMemo } from "react";
 import { CircleAlert, FileText } from "lucide-react";
 import AssessmentsTable from "../tables/AssessmentsTable";
 import { CourseFilteredAssessmentsProps } from "../../types/course";
+import { isCompletedStatus } from "../../constants/assessment";
 import { resolveCourseColor } from "../../constants/courseColors";
+import { countOf } from "../../utils/text";
 import { Alert, AlertDescription } from "../ui/alert";
 import CourseColorDot from "../ui/CourseColorDot";
 import EmptyState from "../ui/EmptyState";
@@ -23,6 +25,7 @@ const CourseFilteredAssessments = ({
     [semesterAssessments, selectedCourse],
   );
 
+  const done = assessments.filter(({ status }) => isCompletedStatus(status));
   const courseColor = resolveCourseColor(courseColors[selectedCourse], selectedCourse);
 
   /* Breadcrumb title: "Courses" navigates back, the course name is the current
@@ -70,6 +73,7 @@ const CourseFilteredAssessments = ({
   return (
     <AssessmentsTable
       title={breadcrumb}
+      summary={`${done.length} of ${countOf(assessments.length, "assessment")} done`}
       isOneCourse
       assessments={assessments}
       semesterId={semesterId}

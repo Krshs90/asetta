@@ -39,18 +39,21 @@ const DashboardContent = ({ urlSemesterId }: { urlSemesterId?: string }) => {
     TAB_LOADERS[activeTab]().catch(() => {});
   }, [activeTab]);
 
-  const handleSelectCourse = useCallback(
-    (courseName: string) => {
-      const newQuery = {
-        ...router.query,
-        tab: "assessments",
-        course: encodeURIComponent(courseName),
-      };
-      router.replace({ pathname: router.pathname, query: newQuery }, undefined, {
-        shallow: true,
-      });
+  const openCourse = useCallback(
+    (tab: TabType, courseName: string) => {
+      const query = { ...router.query, tab, course: encodeURIComponent(courseName) };
+      router.replace({ pathname: router.pathname, query }, undefined, { shallow: true });
     },
     [router],
+  );
+  // Stable, so the memoized Courses tab skips the other tabs' renders
+  const handleSelectCourse = useCallback(
+    (courseName: string) => openCourse("assessments", courseName),
+    [openCourse],
+  );
+  const handleViewGrades = useCallback(
+    (courseName: string) => openCourse("grades", courseName),
+    [openCourse],
   );
 
   return (
@@ -66,7 +69,11 @@ const DashboardContent = ({ urlSemesterId }: { urlSemesterId?: string }) => {
            chunks, once the data is in. */
         <div>
           <div style={{ display: activeTab === "courses" ? "block" : "none" }}>
-            <CoursesTab data={data} onSelectCourse={handleSelectCourse} />
+            <CoursesTab
+              data={data}
+              onSelectCourse={handleSelectCourse}
+              onViewGrades={handleViewGrades}
+            />
           </div>
 
           <div style={{ display: activeTab === "assessments" ? "block" : "none" }}>

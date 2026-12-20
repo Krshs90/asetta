@@ -34,11 +34,15 @@ export interface CourseStats {
   nextDueDate: string | null;
   nextAssignment: string | null;
   progress: number;
+  overdueAssessments: number;
+  /** Null until marked work carries some weight. */
+  currentGrade: number | null;
 }
 
 export interface CoursesOverviewTableProps {
   courses: CourseStats[];
   onSelectCourse: (courseName: string) => void;
+  onViewGrades: (courseName: string) => void;
   semesterId: string;
   courseColors: Record<string, string>;
   setCourseColor: (courseName: string, color: string) => Promise<void>;

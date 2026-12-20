@@ -1,21 +1,26 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { updateDoc, deleteDoc, deleteField, serverTimestamp } from "firebase/firestore";
+import { updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
 import { FileText, ListFilter } from "lucide-react";
 import { getAssessmentDocRef } from "../../lib/firebaseUtils";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTab } from "../../contexts/TabContext";
+import { useAssessmentWrites } from "../../hooks/useAssessmentWrites";
 import { useNow } from "../../hooks/useNow";
 import { getDaysUntil } from "../../utils/dateUtils";
 import { Assessment, AssessmentStatus, AssessmentsTableProps } from "../../types/assessment";
-import type { EditFields } from "../../utils/assessmentEdit";
 import { coursesForEdit } from "../../utils/courseSuggestions";
-import { arrangeAssessments, matchesAssessmentFilter } from "../../utils/semesterAssessments";
+import {
+  arrangeAssessments,
+  matchesAssessmentFilter,
+  matchesSearch,
+} from "../../utils/semesterAssessments";
 import { resolveCourseColor } from "../../constants/courseColors";
 import ConfirmationModal from "../common/ConfirmationModal";
 import { Button } from "../ui/button";
 import EmptyState from "../ui/EmptyState";
 import PanelHeader from "../ui/PanelHeader";
+import SearchField from "../ui/SearchField";
 import { useTableSettings } from "./assessments/useTableSettings";
 import BulkActionsBar from "./assessments/BulkActionsBar";
 import GroupHeader from "./assessments/GroupHeader";
@@ -39,7 +44,9 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   useEffect(() => {
     setLocalAssessments(assessments);
   }, [assessments]);
+  const { saveEdit, saveStatus } = useAssessmentWrites(semesterId);
   const { filter, setFilter, sort, setSort } = useTableSettings();
+  const [search, setSearch] = useState("");
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const { showDaysTillDue, showWeight, showNotes } = displayPreferences;
@@ -70,15 +77,20 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   const groups = useMemo(
     () =>
       arrangeAssessments(
-        localAssessments.filter((assessment) => matchesAssessmentFilter(assessment, filter, now)),
+        localAssessments.filter(
+          (assessment) =>
+            matchesAssessmentFilter(assessment, filter, now) && matchesSearch(assessment, search),
+        ),
         activeSort,
       ),
-    [localAssessments, filter, now, activeSort],
+    [localAssessments, filter, search, now, activeSort],
   );
   const visibleIds = groups.flatMap(({ assessments: rows }) =>
     rows.map(({ id }) => id ?? "").filter(Boolean),
   );
-  const allSelected = visibleIds.length > 0 && selectedRows.length === visibleIds.length;
+  // Only what is on screen: a row a search or filter hides must not be deleted along
+  const selected = selectedRows.filter((id) => visibleIds.includes(id));
+  const allSelected = visibleIds.length > 0 && selected.length === visibleIds.length;
 
   const handleStatusChange = async (assessmentId: string, newStatus: AssessmentStatus) => {
     if (!user || !assessmentId) return;
@@ -90,11 +102,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     );
 
     try {
-      const assessmentRef = getAssessmentDocRef(user.uid, semesterId, assessmentId);
-      await updateDoc(assessmentRef, {
-        status: newStatus,
-        updatedAt: serverTimestamp(),
-      });
+      await saveStatus(assessmentId, newStatus);
     } catch (error) {
       console.error("Error updating assessment status:", error);
       setLocalAssessments(assessments);
@@ -116,14 +124,14 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   };
 
   const handleConfirmBulkDelete = async () => {
-    if (!user || selectedRows.length === 0) return;
+    if (!user || selected.length === 0) return;
 
     try {
-      for (const id of selectedRows) {
+      for (const id of selected) {
         const assessmentRef = getAssessmentDocRef(user.uid, semesterId, id);
         await deleteDoc(assessmentRef);
       }
-      setLocalAssessments((prev) => prev.filter((a) => !selectedRows.includes(a.id || "")));
+      setLocalAssessments((prev) => prev.filter((a) => !selected.includes(a.id || "")));
       setSelectedRows([]);
       setShowBulkDeleteModal(false);
     } catch (error) {
@@ -145,16 +153,6 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     if (!assessment.id) return;
     setEditingId(assessment.id);
     setOpenNoteId(null);
-  };
-
-  const handleSaveEdit = async (assessmentId: string, fields: EditFields) => {
-    if (!user) return;
-    // Saving the form is the student's check of the date, so it clears the review flag
-    await updateDoc(getAssessmentDocRef(user.uid, semesterId, assessmentId), {
-      ...fields,
-      needsReview: deleteField(),
-      updatedAt: new Date(),
-    });
   };
 
   // Back to the row's menu, where the edit began. A new date can move the row, so focus also
@@ -180,10 +178,10 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   };
 
   const handleBulkStatusUpdate = async (newStatus: AssessmentStatus) => {
-    if (!user || selectedRows.length === 0) return;
+    if (!user || selected.length === 0) return;
 
     try {
-      for (const id of selectedRows) {
+      for (const id of selected) {
         const assessmentRef = getAssessmentDocRef(user.uid, semesterId, id);
         await updateDoc(assessmentRef, {
           status: newStatus,
@@ -192,7 +190,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
       }
       setLocalAssessments((prev) =>
         prev.map((assessment) =>
-          selectedRows.includes(assessment.id || "")
+          selected.includes(assessment.id || "")
             ? { ...assessment, status: newStatus }
             : assessment,
         ),
@@ -221,22 +219,28 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
         title={title}
         summary={summary}
         actions={
-          <ViewMenu
-            filter={filter}
-            onFilterChange={setFilter}
-            sort={sort}
-            onSortChange={setSort}
-            hiddenSorts={hiddenSorts}
-          />
+          <>
+            <SearchField
+              value={search}
+              onValueChange={setSearch}
+              label="Search assessments"
+              className="w-full sm:w-56"
+            />
+            <ViewMenu
+              filter={filter}
+              onFilterChange={setFilter}
+              sorting={{ sort, onSortChange: setSort, hidden: hiddenSorts }}
+            />
+          </>
         }
       />
 
       {/* Its own width, not the window's, decides between cards and columns (globals.css). The
           dialogs stay outside: a container would trap them. */}
       <div className="@container/list">
-        {selectedRows.length > 0 && (
+        {selected.length > 0 && (
           <BulkActionsBar
-            selectedCount={selectedRows.length}
+            selectedCount={selected.length}
             showBulkStatusUpdate={showBulkStatusUpdate}
             selectedStatus={selectedStatus}
             onStatusSelect={handleStatusSelect}
@@ -263,7 +267,23 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
             <EmptyState
               icon={ListFilter}
               title="No assessments found"
-              description="Nothing matches the current filter."
+              description={
+                search.trim()
+                  ? `Nothing here matches "${search.trim()}".`
+                  : "Nothing matches the current filter."
+              }
+              action={
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setSearch("");
+                    setFilter("all");
+                  }}
+                >
+                  Show all
+                </Button>
+              }
             />
           )
         ) : (
@@ -294,7 +314,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                       courses={coursesForEdit(courses, assessments, assessment)}
                       courseColors={courseColors}
                       showWeight={showWeight}
-                      onSave={(fields) => handleSaveEdit(assessment.id ?? "", fields)}
+                      onSave={(fields) => saveEdit(assessment.id ?? "", fields)}
                       onClose={handleEditClose}
                     />
                   ) : (
@@ -305,7 +325,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                       courseColor={columns.showCourse ? colorOf(assessment.courseName) : null}
                       now={now}
                       daysTillDue={daysTillDue}
-                      isSelected={selectedRows.includes(assessment.id || "")}
+                      isSelected={selected.includes(assessment.id || "")}
                       onToggleSelect={() => toggleRowSelection(assessment.id || "")}
                       columns={columns}
                       showDaysTillDue={showDaysTillDue}
@@ -343,8 +363,8 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
         onClose={() => setShowBulkDeleteModal(false)}
         onConfirm={handleConfirmBulkDelete}
         title="Delete assessments"
-        message={`Are you sure you want to delete ${selectedRows.length} selected assessment${
-          selectedRows.length === 1 ? "" : "s"
+        message={`Are you sure you want to delete ${selected.length} selected assessment${
+          selected.length === 1 ? "" : "s"
         }? This action cannot be undone.`}
         confirmText="Delete"
         variant="danger"

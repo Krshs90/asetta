@@ -589,6 +589,10 @@ never duplicated into component state (duplicating it caused a flicker on switch
   course, weight). Its button names the filter, and the sort when it isn't the due date ("To do, by
   course"). Chronological is the default and the order inside every other sort
   (`arrangeAssessments`). A sort by something the rows don't show isn't offered.
+- **The list has the app's search** (`ui/SearchField`, founder call): every word typed must be in the
+  name or the course (`matchesSearch`). It isn't kept, so nobody comes back to a half-empty list.
+- **Bulk actions touch only the rows on screen.** A selected row that a search or the filter hides is
+  left alone, and is selected again once it shows.
 - **The line under the title says what needs the student now**: "1 overdue, 3 due this week"
   (`PanelHeader`'s `summary`), from the same rules as the filters of those names.
 - **One grid template, two consumers.** The desktop column tracks live in
@@ -659,18 +663,19 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 - A course card is a tonal card (`rounded-card card-p-5 bg-secondary/50`, hover `bg-accent`,
   keyboard-activatable) with exactly one emphasized element: the course name (`text-heading`,
-  `line-clamp-2`), with a rename pencil that appears on card hover/focus.
+  `line-clamp-2`), with its actions in a "..." menu beside it (`CourseMenu`: its grades, its name and
+  color), always visible.
 - **A card with its editor open is not a navigation surface**: its click/key
   handlers bail while editing. This also swallows the click browsers synthesize ON the card
   (nearest common ancestor of press and release) when a drag starting inside the non-portaled
   color popover is released over the card; `stopPropagation` inside the editor cannot catch
   that click because it never bubbles through the editor.
 - Under the name, what's next: the assignment (`font-medium`, truncated), then its urgency and date
-  in `text-meta`. With nothing upcoming: `text-success` "All done" when nothing is pending, else a
-  muted "Nothing due next".
+  in `text-meta`, and "{n} overdue" in `text-destructive` when there is any. With nothing upcoming:
+  `text-success` "All done" when nothing is pending, else a muted "Nothing due next".
 - Last, a **quiet completion meter**: a full-width `h-1.5` rounded track (`bg-foreground/10`) filled
   `bg-primary` (or `bg-success` at 100%; completion is not a grade, so no red), over "{done} of
-  {total} completed" and "{n}%" in `text-meta`.
+  {total} done" and the course's grade so far in `text-meta`.
 
 ### Course colors
 
@@ -702,8 +707,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
   live draft (the preview must never lag a drag; only the Firestore commit is debounced).
   Duplicate colors across courses are allowed by design (founder call).
 - **Scope (founder call)**: colors appear only as the dot beside course names.
-  Deliberately not in the Calendar tab, notification emails, or the ICS export; no
-  per-assessment colors; no color field on the Add assessment form (new courses get the hash
+  Deliberately not on the calendar's grid (its entries are colored by status), in notification emails
+  or in the ICS export; no per-assessment colors; no color field on the Add assessment form (new courses get the hash
   default).
 - **Popovers inside blur-scoped editors render without a portal**, so the editor's `relatedTarget`
   containment check keeps working, and the popover stops Escape propagation, so Escape closes the
@@ -715,13 +720,36 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### Tab panels & empty states
 
-- **Every tab renders inside a uniform panel** (`panel`, `panel-body`) and opens with `ui/PanelHeader`
-  (`{ title, summary?, actions? }`): the screen's one `text-title` line, on a fixed 40px line so its
-  position is the same on every tab. A `summary` under it carries a fact ("1 overdue, 3 due this
-  week"), never a description of the tab.
-- **The calendar's title is its month**, with the arrows beside it; the tab already says "Calendar".
-  A day's entry is the assessment's name, with a time only when it isn't 11:59 PM. On phones a day
-  shows a dot per assessment, because a name can't fit, and a tap opens the day's list.
+- **The four tabs are four views of one thing, so they share one anatomy** (founder call). Top to
+  bottom, in a `panel` with `panel-body`:
+  1. `ui/PanelHeader`: the tab's name as the sidebar has it, on a fixed 40px line; under it the
+     `summary`, one fact that answers the tab's question ("1 overdue, 3 due this week", "4 courses, 6
+     of 12 assessments done"), never a description of the tab; on the right the tab's controls, the
+     one that says what is on screen first (search and `ViewMenu`, the course menu, `MonthStepper`),
+     and "Add" last, in the same corner of every tab.
+  2. Cards of one kind: `rounded-card bg-secondary/50` rows, course cards and calendar days, 10px
+     corners, `hover:bg-accent/50`. Columns have `text-meta` labels, are left-aligned and share one
+     gap. No borders, no boxes around the cards.
+- **What is the same thing looks the same on every tab**: a name is `text-item`, with its course (dot
+  and name) and details under it in `text-meta`; a due date reads by `urgency.ts`; a status is the
+  chip with its icon and word (`StatusSelect` to change, `StatusChip` to read), never a color alone; a
+  card's actions are in its "..." menu.
+- **The controls never slide over the title**: when both don't fit on a line, the controls take the
+  next one. A title that could shrink under them once left the calendar's arrows unclickable from 640
+  to 848px and 1024 to 1192px.
+- **The calendar is a grid of day cards, and every day is a button** (`CalendarGrid`): it opens
+  `DayDialog`, with what is due that day, its statuses to change, and a form to add to it; an empty day
+  opens on the form (founder call). One day has the tab stop; the arrow keys, Home, End, Page Up and
+  Page Down move it, across months too (`utils/calendar.ts`). A day's entry is the assessment's name
+  under its status icon, with a time only when it isn't 11:59 PM. A phone's cell has dots, and the
+  month follows as a list (`MonthAgenda`).
+- **The Grades tab opens with one line, not three tiles** (founder call; `GradeSummary`): the grade, a
+  meter with the target marked on it, and the target to change. What the weights and points add up to
+  is the list's last row, under their columns. The save status sits on the summary's line, where
+  showing it moves nothing.
+- **An assessment is added and edited with the same fields** (`forms/AssessmentFields`, checked by
+  `checkEdit`): the Add tab has them all, a calendar day leaves out what it already says. Writes go
+  through `hooks/useAssessmentWrites.ts`.
 - **The Add tab names its two ways in** ("From a course outline", "One at a time") as headings, and
   shows "Extract assessments" only once a file is picked.
 - **Empty states are `ui/EmptyState`, never hand-rolled**: a `size-5` lucide icon (passed as the
@@ -794,6 +822,10 @@ never duplicated into component state (duplicating it caused a flicker on switch
   separate floating input), and exactly ONE control leads there (a single "Manage semesters"
   item, never two menu entries opening the same surface). Auto-focus the create input only when
   the list is empty.
+- **A dialog keeps the keyboard** (`hooks/useDialogFocus.ts`): it opens with the focus inside, Tab goes
+  around, Escape closes, and the focus goes back to what opened it. `DayDialog` has it; give it to any
+  new dialog.
+- Menus are above dialogs (`z-200` over `z-150`), since a dialog can hold one.
 - Lists inside overlays are cards on the dialog itself (`rounded-card card-p-3 bg-secondary/50`,
   `gap-1.5`), never a tinted box of cards, with the shared row-hover recipe (`hover:bg-accent/50`)
   with ghost icon actions (pencil/trash), "Current"/status
@@ -804,7 +836,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
   confirmations.
 - Modals that must escape a legacy stacking context (`ExtractionSuccessModal`,
   `ApiLimitReachedModal`) portal to `document.body`; recipe `z-150` still applies.
-- Content-listing overlays (e.g. `DayDetailModal`) may widen to `max-w-md`; `max-w-sm` is the
+- Content-listing overlays (e.g. `DayDialog`) may widen to `max-w-lg`; `max-w-sm` is the
   confirmation-dialog size.
 
 ### Email

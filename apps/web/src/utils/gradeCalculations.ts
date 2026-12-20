@@ -42,6 +42,15 @@ export function computeTotalWeight(assessments: Assessment[]): number {
 }
 
 /**
+ * The points an assessment puts toward the final grade, or null while it has no mark. A Missed
+ * one without a mark earns 0.
+ */
+export function earnedPoints(assessment: Assessment): number | null {
+  const mark = assessment.mark ?? (assessment.status === "Missed" ? 0 : null);
+  return mark === null ? null : (mark * assessment.weight) / 100;
+}
+
+/**
  * Average mark needed on the remaining assessments to reach `targetGrade`.
  * Returns null when nothing weighted is left to grade.
  */
@@ -250,8 +259,9 @@ export function getGradeInfo(percentage: number): GradeInfo {
   return { letter: "F", gpa: 0.0, tintClass: destructiveTint };
 }
 
+/** The meter's fill, in the same three bands as the letter's tint. */
 export function getProgressBarColor(percentage: number): string {
-  if (percentage >= 85) return "bg-success";
+  if (percentage >= 80) return "bg-success";
   if (percentage >= 60) return "bg-warning";
   return "bg-destructive";
 }

@@ -3,6 +3,7 @@ import { Assessment } from "../types/assessment";
 import { CourseStats } from "../types/course";
 import { isCompletedStatus } from "../constants/assessment";
 import { getTodayDateString, parseLocalDateTime } from "./dateUtils";
+import { computeCurrentGrade } from "./gradeCalculations";
 
 export interface DashboardStats {
   total: number;
@@ -115,6 +116,8 @@ export function processCourseStats(assessmentsList: Assessment[], now: Date): Co
       nextDueDate: nextUpcoming ? nextUpcoming.dueDate : null,
       nextAssignment: nextUpcoming ? nextUpcoming.assignmentName : null,
       progress,
+      overdueAssessments: assessments.filter((a) => isOverdue(a, now)).length,
+      currentGrade: computeCurrentGrade(assessments),
     });
   });
 
@@ -165,4 +168,13 @@ export function matchesAssessmentFilter(
     default:
       return true;
   }
+}
+
+/** Whether every word of a search is in the assessment's name or its course's. */
+export function matchesSearch(assessment: Assessment, search: string): boolean {
+  const text = `${assessment.assignmentName} ${assessment.courseName}`.toLowerCase();
+  return search
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
 }

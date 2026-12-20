@@ -8,6 +8,7 @@ import {
   computeCurrentGrade,
   computeTotalWeight,
   currentGradeView,
+  earnedPoints,
   formatPercent,
   getGradeInfo,
   getProgressBarColor,
@@ -436,15 +437,15 @@ describe("currentGradeView", () => {
     });
   });
 
-  it("GradeOverviewCards picks the letter from the shown value (89.96 shows 90.0% and A+)", () => {
+  it("picks the letter from the shown value (89.96 shows 90.0% and A+)", () => {
     const view = currentGradeView(89.96);
     expect(view.text).toBe("90.0");
     expect(view.info).toMatchObject({ letter: "A+", gpa: 4.0 });
   });
 
-  it("picks the meter color from the shown value too (84.96 shows 85.0%)", () => {
-    const view = currentGradeView(84.96);
-    expect(view.text).toBe("85.0");
+  it("picks the meter color from the shown value too (79.96 shows 80.0%)", () => {
+    const view = currentGradeView(79.96);
+    expect(view.text).toBe("80.0");
     expect(view.barColor).toBe("bg-success");
   });
 });
@@ -485,12 +486,31 @@ describe("getGradeInfo", () => {
 
 describe("getProgressBarColor", () => {
   it.each([
-    [85, "bg-success"],
-    [84.99, "bg-warning"],
+    [80, "bg-success"],
+    [79.99, "bg-warning"],
     [60, "bg-warning"],
     [59.99, "bg-destructive"],
   ])("colors %f with %s", (percentage, colorClass) => {
     expect(getProgressBarColor(percentage)).toBe(colorClass);
+  });
+});
+
+it("the meter never disagrees with the letter's tint", () => {
+  for (let grade = 0; grade <= 100; grade += 0.5) {
+    const { info, barColor } = currentGradeView(grade);
+    expect(info.tintClass.split("/")[0]).toBe(barColor);
+  }
+});
+
+describe("earnedPoints", () => {
+  it.each([
+    ["a mark's share of the weight", submitted(80, 25), 20],
+    ["a mark of 0", submitted(0, 25), 0],
+    ["a missed assessment without a mark", missed(null, 25), 0],
+    ["nothing yet without a mark", notStarted(25), null],
+    ["nothing yet for work handed in and not marked", submitted(null, 25), null],
+  ])("counts %s", (_, assessment, points) => {
+    expect(earnedPoints(assessment)).toBe(points);
   });
 });
 

@@ -1,5 +1,8 @@
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
+/** The time the Add form and the upload give an assessment whose outline names none. */
+export const END_OF_DAY = "23:59";
+
 /**
  * Converts a date string (YYYY-MM-DD) and time string (HH:MM) to a Date in the
  * viewer's own timezone. Never `new Date("YYYY-MM-DD")`: date-only strings parse
@@ -53,15 +56,14 @@ export const formatDue = (dateStr: string, timeStr: string | null, now: Date): s
   });
 };
 
-/**
- * Today's date as YYYY-MM-DD in the viewer's timezone (not UTC, unlike toISOString)
- */
-export const getTodayDateString = (): string => {
-  const today = new Date();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-  return `${today.getFullYear()}-${month}-${day}`;
+/** A date as YYYY-MM-DD in the viewer's timezone (not UTC, unlike toISOString). */
+export const dateString = (date: Date): string => {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
 };
+
+export const getTodayDateString = (): string => dateString(new Date());
 
 const startOfDay = (date: Date): Date =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate());

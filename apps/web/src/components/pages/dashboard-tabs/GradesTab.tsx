@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import { BookOpen, ChevronDown, CircleAlert, GraduationCap } from "lucide-react";
 import { TabComponentProps } from "../../../types/dashboard";
 import { resolveCourseColor } from "../../../constants/courseColors";
+import { earnedPoints } from "../../../utils/gradeCalculations";
+import { countOf } from "../../../utils/text";
 import type { AutoSaveStatus } from "../../../hooks/useAssessmentAutoSave";
 import GradeCalculator from "../../assessment/GradeCalculator";
 import { Alert, AlertDescription } from "../../ui/alert";
@@ -58,51 +60,56 @@ const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentP
     );
   }
 
+  const courseAssessments = assessments.filter((a) => a.courseName === selectedCourse);
+  const marked = courseAssessments.filter((a) => earnedPoints(a) !== null);
+
   return (
     <div className="panel-body">
       <PanelHeader
-        title="Grade calculator"
-        actions={
-          <>
-            {/* After the menu on phones, where an empty status would push the menu in */}
-            <div className="order-last sm:order-none">
+        title="Grades"
+        summary={
+          courseAssessments.length > 0 && (
+            // The save status sits on this line, so showing it never moves the page
+            <div className="flex flex-wrap items-center gap-x-3">
+              {marked.length} of {countOf(courseAssessments.length, "assessment")} marked
               <SaveStatus status={autoSaveStatus} />
             </div>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="min-w-48 justify-between"
-                  disabled={availableCourses.length === 0}
-                  aria-label="Switch course"
+          )
+        }
+        actions={
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full justify-between sm:w-auto sm:min-w-44"
+                disabled={availableCourses.length === 0}
+                aria-label="Switch course"
+              >
+                <span className="flex min-w-0 items-center gap-1.5">
+                  {selectedCourse && (
+                    <CourseColorDot
+                      color={resolveCourseColor(courseColors[selectedCourse], selectedCourse)}
+                    />
+                  )}
+                  <span className="min-w-0 truncate">{selectedCourse || "Select a course"}</span>
+                </span>
+                <ChevronDown className="text-muted-foreground" aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {availableCourses.map((course: string) => (
+                <DropdownMenuItem
+                  key={course}
+                  data-selected={selectedCourse === course}
+                  onSelect={() => setSelectedCourse(course)}
                 >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    {selectedCourse && (
-                      <CourseColorDot
-                        color={resolveCourseColor(courseColors[selectedCourse], selectedCourse)}
-                      />
-                    )}
-                    <span className="min-w-0 truncate">{selectedCourse || "Select a course"}</span>
-                  </span>
-                  <ChevronDown className="text-muted-foreground" aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {availableCourses.map((course: string) => (
-                  <DropdownMenuItem
-                    key={course}
-                    data-selected={selectedCourse === course}
-                    onSelect={() => setSelectedCourse(course)}
-                  >
-                    <CourseColorDot color={resolveCourseColor(courseColors[course], course)} />
-                    <span className="truncate">{course}</span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
+                  <CourseColorDot color={resolveCourseColor(courseColors[course], course)} />
+                  <span className="truncate">{course}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         }
       />
 
