@@ -14,7 +14,7 @@ interface CalendarGridProps {
 
 /** Month grid: weekday header row plus one cell per day with assessment chips. */
 const CalendarGrid = ({ calendarDays, onSelectDay }: CalendarGridProps) => (
-  <div className="overflow-hidden rounded-xl border border-border">
+  <div className="overflow-hidden rounded-card border border-border">
     <div className="grid grid-cols-7 border-b border-border bg-secondary/50">
       {dayNames.map((day) => (
         <div key={day} className="p-2 text-center text-meta text-muted-foreground">
@@ -71,7 +71,7 @@ const CalendarGrid = ({ calendarDays, onSelectDay }: CalendarGridProps) => (
               <div
                 key={assessment.id}
                 className={cn(
-                  "flex items-baseline justify-between gap-2 rounded-md px-2 py-1 text-meta font-medium",
+                  "flex items-baseline justify-between gap-2 rounded-mark px-2 py-1 text-meta font-medium",
                   statusTintClasses[assessment.status],
                 )}
               >

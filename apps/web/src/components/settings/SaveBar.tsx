@@ -12,8 +12,8 @@ interface SaveBarProps {
  * hiding it never moves what the student is typing in.
  */
 const SaveBar = ({ saving, error, onDiscard }: SaveBarProps) => (
-  <div className="pb-safe pointer-events-none fixed right-[var(--scroll-lock-strip,0px)] bottom-0 left-0 z-40 px-4">
-    <div className="pointer-events-auto mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-popover py-2.5 pl-5 pr-2.5 shadow-lg ring-1 ring-foreground/10 motion-safe:animate-fade-in">
+  <div className="pb-safe pointer-events-none fixed right-[var(--scroll-lock-strip,0px)] bottom-0 left-0 z-40 px-4 lg:left-(--sidebar-width)">
+    <div className="pointer-events-auto mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-1 surface-16 surface-p-2.5 bg-popover pl-5 shadow-lg ring-1 ring-foreground/10 motion-safe:animate-fade-in">
       <p role="status" className="flex min-h-10 items-center gap-2 text-body font-medium">
         {error ? (
           <>

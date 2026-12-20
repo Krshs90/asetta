@@ -48,13 +48,13 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl bg-card shadow-lg"
+        className="max-h-[85vh] w-full max-w-sm overflow-y-auto surface-30 surface-inset-5 bg-card shadow-lg"
         role="dialog"
         aria-modal="true"
         aria-label="Extraction complete"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 pb-1 pt-4">
+        <div className="flex items-center justify-between px-5 pt-5 pb-1">
           <h3 className="text-heading text-foreground">Extraction complete</h3>
           <Button
             type="button"
@@ -71,7 +71,7 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
           <p className="text-body text-muted-foreground">Your course outline has been processed.</p>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-secondary/50 p-3 text-center">
+            <div className="rounded-card card-p-3 bg-secondary/50 text-center">
               <div className="text-figure tabular-nums text-foreground">
                 {result.processedFiles}
               </div>
@@ -79,7 +79,7 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
                 File{result.processedFiles !== 1 ? "s" : ""} processed
               </div>
             </div>
-            <div className="rounded-xl bg-secondary/50 p-3 text-center">
+            <div className="rounded-card card-p-3 bg-secondary/50 text-center">
               <div className="text-figure tabular-nums text-foreground">
                 {result.totalAssessments}
               </div>
@@ -92,12 +92,9 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
           {result.courseBreakdown && result.courseBreakdown.length > 0 && (
             <div className="mt-4">
               <p className="mb-2 text-meta text-muted-foreground">Courses detected</p>
-              <div className="rounded-xl bg-secondary/50 p-1.5">
+              <div className="rounded-card card-p-1.5 bg-secondary/50">
                 {result.courseBreakdown.slice(0, COURSE_DISPLAY_LIMIT).map((course, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2"
-                  >
+                  <div key={index} className="flex items-center justify-between gap-2 px-2.5 py-2">
                     <span className="flex min-w-0 items-center gap-1.5">
                       <CourseColorDot color={resolveCourseColor(undefined, course.courseName)} />
                       <span className="truncate text-body font-medium text-foreground">

@@ -1,5 +1,5 @@
 import type { DocumentData } from "firebase/firestore";
-import { Assessment, AssessmentStatus } from "../types/assessment";
+import { Assessment } from "../types/assessment";
 import { CourseStats } from "../types/course";
 import { isCompletedStatus } from "../constants/assessment";
 import { getTodayDateString, parseLocalDateTime } from "./dateUtils";
@@ -10,11 +10,30 @@ export interface DashboardStats {
   inProgress: number;
   submitted: number;
   upcomingDeadlines: number;
+  overdue: number;
   completionRate: number;
 }
 
 const dueAt = (assessment: Assessment): number =>
   parseLocalDateTime(assessment.dueDate, assessment.dueTime).getTime();
+
+const isOpen = (assessment: Assessment): boolean => !isCompletedStatus(assessment.status);
+
+/** Open work past its due date and time. A flagged assessment's date is a placeholder. */
+const isOverdue = (assessment: Assessment, now: Date): boolean =>
+  isOpen(assessment) && !assessment.needsReview && dueAt(assessment) <= now.getTime();
+
+/** Open work due in the next seven days, for the stats and the filter of the same name. */
+const isDueThisWeek = (assessment: Assessment, now: Date): boolean => {
+  const inAWeek = new Date(now);
+  inAWeek.setDate(now.getDate() + 7);
+  return (
+    isOpen(assessment) &&
+    !assessment.needsReview &&
+    !isOverdue(assessment, now) &&
+    dueAt(assessment) <= inAWeek.getTime()
+  );
+};
 
 /**
  * One doc from the semester's live assessments listener, with defaults for missing fields. Every
@@ -42,22 +61,28 @@ export function courseNames(assessments: Assessment[]): string[] {
   return Array.from(new Set(assessments.map((a) => a.courseName))).sort();
 }
 
+export interface AssessmentGroup {
+  /** null for one list with no groups in it. */
+  title: string | null;
+  assessments: Assessment[];
+}
+
 /**
- * The order a student reads the list in: what is left to do, soonest due first, then what is
- * finished, latest first.
+ * The assessments table's rows in the order the student picked (`useTableSettings`, stored in
+ * localStorage), always chronological inside it: "course" groups them, "weight" puts the heaviest
+ * first, and anything else is one list by due date.
  */
-export function groupByProgress(assessments: Assessment[]): {
-  open: Assessment[];
-  done: Assessment[];
-} {
-  return {
-    open: assessments
-      .filter((a) => !isCompletedStatus(a.status))
-      .sort((a, b) => dueAt(a) - dueAt(b)),
-    done: assessments
-      .filter((a) => isCompletedStatus(a.status))
-      .sort((a, b) => dueAt(b) - dueAt(a)),
-  };
+export function arrangeAssessments(assessments: Assessment[], sort: string): AssessmentGroup[] {
+  const byDue = [...assessments].sort((a, b) => dueAt(a) - dueAt(b));
+  if (sort === "course") {
+    return courseNames(assessments).map((name) => ({
+      title: name,
+      assessments: byDue.filter((a) => a.courseName === name),
+    }));
+  }
+  if (byDue.length === 0) return [];
+  if (sort === "weight") byDue.sort((a, b) => b.weight - a.weight);
+  return [{ title: null, assessments: byDue }];
 }
 
 /** Per-course progress and next deadline, sorted by course name. */
@@ -98,19 +123,13 @@ export function processCourseStats(assessmentsList: Assessment[], now: Date): Co
 
 /** The dashboard's stats bar. */
 export function computeStats(assessmentsList: Assessment[], now: Date): DashboardStats {
-  const oneWeek = new Date(now);
-  oneWeek.setDate(now.getDate() + 7);
   const totalCount = assessmentsList.length;
   const notStartedCount = assessmentsList.filter((a) => a.status === "Not started").length;
   const inProgressCount = assessmentsList.filter((a) => a.status === "In progress").length;
   // Missed counts as done for the completion rate, but it isn't Submitted
   const completedCount = assessmentsList.filter((a) => isCompletedStatus(a.status)).length;
   const submittedCount = assessmentsList.filter((a) => a.status === "Submitted").length;
-  const upcomingCount = assessmentsList.filter((a) => {
-    if (a.needsReview) return false;
-    const due = dueAt(a);
-    return due > now.getTime() && due <= oneWeek.getTime() && !isCompletedStatus(a.status);
-  }).length;
+  const upcomingCount = assessmentsList.filter((a) => isDueThisWeek(a, now)).length;
   const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
   return {
     total: totalCount,
@@ -118,18 +137,32 @@ export function computeStats(assessmentsList: Assessment[], now: Date): Dashboar
     inProgress: inProgressCount,
     submitted: submittedCount,
     upcomingDeadlines: upcomingCount,
+    overdue: assessmentsList.filter((a) => isOverdue(a, now)).length,
     completionRate: completionRate,
   };
 }
 
 /**
  * Whether the assessments table's filter (`useTableSettings`, stored in localStorage) shows an
- * assessment with this status. "not_submitted" is To do (Not started, In progress) and
- * "submitted" is Done (Submitted, Missed): a Missed assessment needs no more work, so it stays
- * off the to-do list. An unknown stored filter shows every one, like "all".
+ * assessment. "not_submitted" is To do (Not started, In progress) and "submitted" is Done
+ * (Submitted, Missed): a Missed assessment needs no more work, so it stays off the to-do list. An
+ * unknown stored filter shows every one, like "all".
  */
-export function matchesAssessmentFilter(status: AssessmentStatus, filter: string): boolean {
-  if (filter === "not_submitted") return !isCompletedStatus(status);
-  if (filter === "submitted") return isCompletedStatus(status);
-  return true;
+export function matchesAssessmentFilter(
+  assessment: Assessment,
+  filter: string,
+  now: Date,
+): boolean {
+  switch (filter) {
+    case "not_submitted":
+      return isOpen(assessment);
+    case "overdue":
+      return isOverdue(assessment, now);
+    case "due_week":
+      return isDueThisWeek(assessment, now);
+    case "submitted":
+      return !isOpen(assessment);
+    default:
+      return true;
+  }
 }

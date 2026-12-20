@@ -11,7 +11,7 @@ interface CopyrightAgreementProps {
 
 /** Terms-of-service consent checkbox shown before syllabus uploads. */
 const CopyrightAgreement = ({ id, checked, onChange, className }: CopyrightAgreementProps) => (
-  <div className={cn("rounded-xl bg-secondary/50 p-4", className)}>
+  <div className={cn("rounded-card card-p-4 bg-secondary/50", className)}>
     <div className="flex items-start gap-3">
       <Checkbox
         id={id}

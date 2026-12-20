@@ -18,7 +18,7 @@ const SettingsSection = ({ title, error, children }: SettingsSectionProps) => {
       <h2 id={titleId} className="mb-3 text-heading text-foreground">
         {title}
       </h2>
-      <div className="divide-y divide-border rounded-xl bg-card px-5 shadow-soft sm:px-6">
+      <div className="divide-y divide-border surface-30 surface-inset-5 bg-card px-5 py-1 shadow-soft">
         {children}
         {error && (
           <div className="py-4">

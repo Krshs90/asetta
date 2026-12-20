@@ -38,10 +38,7 @@ export function ProgressBar({ currentStep, totalSteps, className }: ProgressBarP
       </div>
 
       <div className="mb-4 h-2 w-full rounded-full bg-secondary">
-        <div
-          className="h-2 rounded-full bg-primary transition-all duration-300 ease-out"
-          style={{ width: `${progress}%` }}
-        />
+        <div className="h-2 rounded-full bg-primary" style={{ width: `${progress}%` }} />
       </div>
 
       <p className="text-center text-meta text-muted-foreground">

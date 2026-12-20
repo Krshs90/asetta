@@ -85,7 +85,7 @@ export function OnboardingUploadForm({
 
       <div
         className={cn(
-          "relative rounded-xl border-2 border-dashed p-8 text-center transition-colors",
+          "relative surface-20 border-2 border-dashed p-8 text-center transition-colors",
           isDragActive ? "border-primary bg-primary/5" : "border-border bg-secondary/30",
           isBusy ? "cursor-not-allowed opacity-75" : "cursor-pointer",
         )}
@@ -130,7 +130,7 @@ export function OnboardingUploadForm({
               {files.map((file, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-secondary/50 p-3"
+                  className="flex items-center justify-between gap-3 rounded-card card-p-3 bg-secondary/50"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />

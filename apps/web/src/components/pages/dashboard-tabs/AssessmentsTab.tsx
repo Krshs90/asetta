@@ -2,15 +2,31 @@ import { memo, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { useTab } from "../../../contexts/TabContext";
 import { DashboardData } from "../../../types/dashboard";
+import type { DashboardStats } from "../../../utils/semesterAssessments";
 import CourseFilteredAssessments from "../../assessment/CourseFilteredAssessments";
 import AssessmentsTable from "../../tables/AssessmentsTable";
 import TabError from "./TabError";
+
+/** What needs the student now, before any row is read. */
+const DueSummary = ({ stats }: { stats: DashboardStats }) => (
+  <>
+    {stats.overdue > 0 && (
+      <>
+        <span className="font-medium text-destructive">{stats.overdue} overdue</span>
+        {", "}
+      </>
+    )}
+    {stats.upcomingDeadlines > 0
+      ? `${stats.upcomingDeadlines} due this week`
+      : `${stats.overdue > 0 ? "nothing" : "Nothing"} due this week`}
+  </>
+);
 
 const AssessmentsTab = memo(function AssessmentsTab({ data }: { data: DashboardData }) {
   const router = useRouter();
   const { setActiveTab } = useTab();
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
-  const { selectedSemesterId, assessments, availableCourses, error, courseColors } = data;
+  const { selectedSemesterId, assessments, availableCourses, error, courseColors, stats } = data;
 
   useEffect(() => {
     if (router.query.course && typeof router.query.course === "string") {
@@ -53,6 +69,7 @@ const AssessmentsTab = memo(function AssessmentsTab({ data }: { data: DashboardD
               semesterId={selectedSemesterId}
               courses={availableCourses}
               courseColors={courseColors}
+              summary={assessments.length > 0 && <DueSummary stats={stats} />}
             />
           )}
         </>

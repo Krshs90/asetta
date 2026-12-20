@@ -23,8 +23,8 @@ const BulkActionsBar = ({
   onDeleteSelected,
   onClearSelection,
 }: BulkActionsBarProps) => (
-  <div className="mb-4 rounded-xl bg-primary/10 p-4 motion-safe:animate-fade-in">
-    <div className="lg:hidden space-y-4">
+  <div className="mb-4 rounded-card card-p-4 bg-primary/10 motion-safe:animate-fade-in">
+    <div className="list-md:hidden space-y-4">
       <p className="text-center text-body font-medium text-primary">
         {selectedCount} {selectedCount === 1 ? "item" : "items"} selected
       </p>
@@ -57,7 +57,7 @@ const BulkActionsBar = ({
       </div>
     </div>
 
-    <div className="hidden lg:flex items-center justify-between gap-4">
+    <div className="hidden list-md:flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <span className="text-body font-medium text-primary">
           {selectedCount} {selectedCount === 1 ? "item" : "items"} selected

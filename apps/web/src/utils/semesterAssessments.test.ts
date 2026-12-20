@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeAssessment } from "@/test/assessments";
-import type { AssessmentStatus } from "@/types/assessment";
+import type { Assessment, AssessmentStatus } from "@/types/assessment";
 import {
+  arrangeAssessments,
   assessmentFromDoc,
   computeStats,
   courseNames,
-  groupByProgress,
   matchesAssessmentFilter,
   processCourseStats,
 } from "./semesterAssessments";
@@ -219,8 +219,22 @@ describe("computeStats", () => {
       inProgress: 0,
       submitted: 0,
       upcomingDeadlines: 0,
+      overdue: 0,
       completionRate: 0,
     });
+  });
+
+  it("counts open, unflagged work past its due time as overdue", () => {
+    const stats = computeStats(
+      [
+        makeAssessment({ id: "late", dueDate: "2026-10-11", dueTime: "09:00" }),
+        makeAssessment({ id: "done", dueDate: "2026-10-01", status: "Submitted" }),
+        makeAssessment({ id: "flagged", dueDate: "2026-10-01", needsReview: true }),
+        makeAssessment({ id: "ahead", dueDate: "2026-10-12" }),
+      ],
+      now,
+    );
+    expect(stats).toMatchObject({ overdue: 1, upcomingDeadlines: 1 });
   });
 
   it("counts open, unflagged assessments due in the next 7 days as upcoming", () => {
@@ -262,60 +276,103 @@ describe("computeStats", () => {
 });
 
 describe("matchesAssessmentFilter", () => {
+  const now = new Date(2026, 9, 11, 12, 0);
   const statuses: AssessmentStatus[] = ["Not started", "In progress", "Submitted", "Missed"];
+  const matches = (over: Partial<Assessment>, filter: string) =>
+    matchesAssessmentFilter(makeAssessment(over), filter, now);
 
-  it.each(statuses)("shows %s under all tasks", (status) => {
-    expect(matchesAssessmentFilter(status, "all")).toBe(true);
-  });
-
-  it.each(statuses)("shows %s for a filter it doesn't know, like all tasks", (status) => {
-    expect(matchesAssessmentFilter(status, "something-old")).toBe(true);
+  it.each(statuses)("shows %s under all tasks, and for a filter it doesn't know", (status) => {
+    expect(matches({ status }, "all")).toBe(true);
+    expect(matches({ status }, "something-old")).toBe(true);
   });
 
   it.each(["Not started", "In progress"] as const)("lists %s under To do only", (status) => {
-    expect(matchesAssessmentFilter(status, "not_submitted")).toBe(true);
-    expect(matchesAssessmentFilter(status, "submitted")).toBe(false);
+    expect(matches({ status }, "not_submitted")).toBe(true);
+    expect(matches({ status }, "submitted")).toBe(false);
   });
 
-  it("lists Submitted under Done only", () => {
-    expect(matchesAssessmentFilter("Submitted", "submitted")).toBe(true);
-    expect(matchesAssessmentFilter("Submitted", "not_submitted")).toBe(false);
+  it.each(["Submitted", "Missed"] as const)("lists %s under Done only", (status) => {
+    expect(matches({ status }, "submitted")).toBe(true);
+    expect(matches({ status }, "not_submitted")).toBe(false);
   });
 
-  it("lists Missed under Done, never on the to-do list", () => {
-    expect(matchesAssessmentFilter("Missed", "submitted")).toBe(true);
-    expect(matchesAssessmentFilter("Missed", "not_submitted")).toBe(false);
+  it.each([
+    ["two days ago", { dueDate: "2026-10-09" }, true, false],
+    ["earlier today", { dueDate: "2026-10-11", dueTime: "09:00" }, true, false],
+    ["later today", { dueDate: "2026-10-11", dueTime: "23:59" }, false, true],
+    ["in exactly a week", { dueDate: "2026-10-18", dueTime: "12:00" }, false, true],
+    ["in over a week", { dueDate: "2026-10-18", dueTime: "12:01" }, false, false],
+  ])("sorts work due %s into Overdue or Due this week", (_, due, overdue, week) => {
+    expect(matches({ ...due, status: "Not started" }, "overdue")).toBe(overdue);
+    expect(matches({ ...due, status: "Not started" }, "due_week")).toBe(week);
+  });
+
+  it("keeps finished work and placeholder dates out of Overdue and Due this week", () => {
+    expect(matches({ dueDate: "2026-10-09", status: "Submitted" }, "overdue")).toBe(false);
+    expect(matches({ dueDate: "2026-10-12", status: "Missed" }, "due_week")).toBe(false);
+    expect(matches({ dueDate: "2026-10-09", needsReview: true }, "overdue")).toBe(false);
+    expect(matches({ dueDate: "2026-10-12", needsReview: true }, "due_week")).toBe(false);
   });
 });
 
-describe("groupByProgress", () => {
-  const ids = (list: { id?: string }[]) => list.map((a) => a.id);
-
-  it("puts open work first, soonest due first, then finished work, latest first", () => {
-    const { open, done } = groupByProgress([
-      makeAssessment({ id: "old", dueDate: "2026-09-20", status: "Submitted" }),
-      makeAssessment({ id: "later", dueDate: "2026-12-01", status: "Not started" }),
-      makeAssessment({ id: "missed", dueDate: "2026-10-02", status: "Missed" }),
-      makeAssessment({ id: "sooner", dueDate: "2026-11-01", status: "In progress" }),
+describe("arrangeAssessments", () => {
+  const list = [
+    makeAssessment({ id: "later", dueDate: "2026-12-01", courseName: "PSYC 1000", weight: 10 }),
+    makeAssessment({
+      id: "old",
+      dueDate: "2026-09-20",
+      courseName: "CIS 3760",
+      weight: 5,
+      status: "Submitted",
+    }),
+    makeAssessment({ id: "sooner", dueDate: "2026-11-01", courseName: "CIS 3760", weight: 40 }),
+    makeAssessment({
+      id: "missed",
+      dueDate: "2026-10-02",
+      courseName: "PSYC 1000",
+      weight: 10,
+      status: "Missed",
+    }),
+  ];
+  const arranged = (sort: string, from = list) =>
+    arrangeAssessments(from, sort).map(({ title, assessments }) => [
+      title,
+      assessments.map((a) => a.id),
     ]);
-    expect(ids(open)).toEqual(["sooner", "later"]);
-    expect(ids(done)).toEqual(["missed", "old"]);
+
+  it.each([
+    ["due", ["old", "missed", "sooner", "later"]],
+    ["weight", ["sooner", "missed", "later", "old"]],
+  ])("keeps one list for %s", (sort, ids) => {
+    expect(arranged(sort)).toEqual([[null, ids]]);
+  });
+
+  it("reads a sort it doesn't know as chronological", () => {
+    expect(arranged("something-old")).toEqual(arranged("due"));
+  });
+
+  it("gives each course its own group, by name, earliest due first", () => {
+    expect(arranged("course")).toEqual([
+      ["CIS 3760", ["old", "sooner"]],
+      ["PSYC 1000", ["missed", "later"]],
+    ]);
+  });
+
+  it.each(["due", "course"])("makes no group out of nothing for %s", (sort) => {
+    expect(arranged(sort, [])).toEqual([]);
   });
 
   it("orders one day by the time due", () => {
-    const { open } = groupByProgress([
+    const day = [
       makeAssessment({ id: "night", dueTime: "23:59" }),
       makeAssessment({ id: "morning", dueTime: "09:00" }),
-    ]);
-    expect(ids(open)).toEqual(["morning", "night"]);
+    ];
+    expect(arranged("due", day)).toEqual([[null, ["morning", "night"]]]);
   });
 
   it("leaves the list it was given as it was", () => {
-    const list = [
-      makeAssessment({ id: "b", dueDate: "2026-12-01" }),
-      makeAssessment({ id: "a", dueDate: "2026-11-01" }),
-    ];
-    groupByProgress(list);
-    expect(ids(list)).toEqual(["b", "a"]);
+    const before = list.map((a) => a.id);
+    arranged("weight");
+    expect(list.map((a) => a.id)).toEqual(before);
   });
 });

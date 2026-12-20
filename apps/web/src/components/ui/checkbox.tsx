@@ -4,9 +4,9 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Asetta checkbox (Radix). Follows the filled-control language: resting on the
- * `--accent` tonal fill (one step deeper than row/list surfaces so it reads on
- * both), no border; checked fills with the primary amber.
+ * Asetta checkbox (Radix). Unlike a text field it has no label or value inside it, so its edge is
+ * all there is to see: `--control` draws it at 3:1 on every surface. Checked fills with the
+ * student's color.
  */
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
@@ -15,10 +15,10 @@ const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      "peer size-5 shrink-0 rounded-md bg-accent transition-colors outline-hidden",
+      "peer size-5 shrink-0 rounded-part bg-card inset-ring inset-ring-control transition-colors outline-hidden hover:bg-accent",
       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "disabled:cursor-not-allowed disabled:opacity-50",
-      "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+      "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:inset-ring-0",
       className,
     )}
     {...props}

@@ -41,7 +41,7 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
         <div
           {...dropZoneProps}
           className={cn(
-            "relative rounded-xl border-2 border-dashed p-8 text-center transition-colors",
+            "relative rounded-card border-2 border-dashed p-8 text-center transition-colors",
             isDragActive ? "border-primary bg-primary/5" : "border-border bg-secondary/30",
             uploadStatus === "uploading" ? "cursor-not-allowed opacity-75" : "cursor-pointer",
           )}
@@ -104,7 +104,7 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
             </div>
             <div className="grid grid-cols-1 gap-3">
               {files.map((file, index) => (
-                <div key={index} className="rounded-xl bg-secondary/50 p-4">
+                <div key={index} className="rounded-card card-p-4 bg-secondary/50">
                   <div className="flex items-center gap-4">
                     <FileText className="size-8 shrink-0 text-muted-foreground" aria-hidden />
                     <div className="min-w-0 flex-1">

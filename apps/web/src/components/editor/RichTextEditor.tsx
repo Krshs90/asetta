@@ -35,13 +35,13 @@ const LinkModal = ({ hasSelection, onClose, onSubmit }: LinkModalProps) => {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-card shadow-lg"
+        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg"
         role="dialog"
         aria-modal="true"
         aria-label="Add link"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 pb-1 pt-4">
+        <div className="flex items-center justify-between px-5 pt-5 pb-1">
           <h3 className="text-heading text-foreground">Add link</h3>
           <Button
             type="button"
@@ -111,7 +111,7 @@ const ToolbarButton = ({ onClick, title, active, disabled, children }: ToolbarBu
     aria-label={title}
     aria-pressed={active}
     className={cn(
-      "flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-hidden transition-colors",
+      "flex size-9 items-center justify-center rounded-part text-muted-foreground outline-hidden transition-colors",
       "hover:bg-accent hover:text-foreground",
       "focus-visible:ring-2 focus-visible:ring-ring",
       "disabled:pointer-events-none disabled:opacity-50",
@@ -172,7 +172,7 @@ const RichTextEditor = ({
     /* Grows with its text, so the page is the only scroller; the toolbar sticks to the top of the
        window while the text under it scrolls */
     <div className="rich-text-editor">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 rounded-t-xl border-b border-border bg-card p-2">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 rounded-t-control control-p-2 border-b border-border bg-card">
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           title="Bold"

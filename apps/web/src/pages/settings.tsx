@@ -4,14 +4,18 @@ import { useAuth } from "../contexts/AuthContext";
 import UserSettings from "../components/settings/UserSettings";
 import { useEffect } from "react";
 import Head from "next/head";
-import DashboardHeader from "../components/layout/DashboardHeader";
+import AppShell from "../components/layout/AppShell";
 import LoadErrorScreen from "../components/ui/LoadErrorScreen";
 import LoadingScreen from "../components/ui/LoadingScreen";
 import { Button } from "../components/ui/button";
+import { useSemesters } from "../hooks/useSemesters";
 
 const SettingsPage = () => {
   const router = useRouter();
   const { user, loading, userDocError, logout } = useAuth();
+  // The semester it was opened from, so the sidebar still shows it and leads back to it
+  const semesterId = typeof router.query.semester === "string" ? router.query.semester : undefined;
+  const { semesters, setSemesters, activeSemester, isLoading } = useSemesters(user, semesterId);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -43,30 +47,33 @@ const SettingsPage = () => {
   }
 
   return (
-    <div className="min-h-safe-screen bg-background">
+    <AppShell
+      activeTab={null}
+      onSelectTab={(tab) =>
+        router.push(activeSemester ? `/dashboard/${activeSemester.id}/${tab}` : `/dashboard/${tab}`)
+      }
+      semester={{ semesters, setSemesters, activeSemester, isLoading, tab: "assessments" }}
+    >
       <Head>
         <title>Settings - Asetta</title>
         <meta name="description" content="Manage your account settings and preferences" />
       </Head>
-      <DashboardHeader onLogout={handleLogout} />
       {/* The bottom padding leaves room for the save bar under the last row */}
-      <div className="px-4 pt-4 pb-36 md:px-6 md:pt-6">
-        <div className="mx-auto max-w-2xl">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handleBack}
-            className="-ml-3 px-3 text-muted-foreground"
-          >
-            <ArrowLeft aria-hidden />
-            Back to dashboard
-          </Button>
-          <h1 className="mt-2 mb-8 text-title text-foreground">Settings</h1>
+      <div className="mx-auto max-w-2xl pb-12 2xl:max-w-6xl">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={handleBack}
+          className="-ml-3 px-3 text-muted-foreground lg:hidden"
+        >
+          <ArrowLeft aria-hidden />
+          Back to dashboard
+        </Button>
+        <h1 className="mt-2 mb-8 text-title text-foreground lg:mt-0">Settings</h1>
 
-          <UserSettings user={user} onLogout={handleLogout} />
-        </div>
+        <UserSettings user={user} onLogout={handleLogout} />
       </div>
-    </div>
+    </AppShell>
   );
 };
 

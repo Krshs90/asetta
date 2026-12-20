@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { BookOpen, ChevronsUpDown, CircleAlert, GraduationCap } from "lucide-react";
+import { BookOpen, ChevronDown, CircleAlert, GraduationCap } from "lucide-react";
 import { TabComponentProps } from "../../../types/dashboard";
 import { resolveCourseColor } from "../../../constants/courseColors";
 import type { AutoSaveStatus } from "../../../hooks/useAssessmentAutoSave";
@@ -53,13 +53,13 @@ const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentP
       <EmptyState
         icon={GraduationCap}
         title="No semester selected"
-        description="Select a semester above to view grade calculations for your courses."
+        description="Choose a semester to see its grades."
       />
     );
   }
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="panel-body">
       <PanelHeader
         title="Grade calculator"
         actions={
@@ -86,10 +86,10 @@ const GradesTab = memo(function GradesTab({ data, urlSemesterId }: TabComponentP
                     )}
                     <span className="min-w-0 truncate">{selectedCourse || "Select a course"}</span>
                   </span>
-                  <ChevronsUpDown className="text-muted-foreground" aria-hidden />
+                  <ChevronDown className="text-muted-foreground" aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-48">
+              <DropdownMenuContent align="end">
                 {availableCourses.map((course: string) => (
                   <DropdownMenuItem
                     key={course}

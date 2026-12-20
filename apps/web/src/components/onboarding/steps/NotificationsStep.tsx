@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Bell, ChevronsUpDown, Info, Lock } from "lucide-react";
+import { Bell, ChevronDown, Info, Lock } from "lucide-react";
 import { useOnboarding } from "../../../contexts/OnboardingContext";
 import { useAuth } from "../../../contexts/AuthContext";
 import { notificationEmailStatus } from "../../../utils/notificationEmail";
@@ -112,7 +112,7 @@ export function NotificationsStep() {
         </p>
       </div>
 
-      <div className="mb-6 flex items-center justify-between gap-4 rounded-xl bg-secondary/50 p-6">
+      <div className="mb-6 flex items-center justify-between gap-4 surface-30 surface-p-5 bg-secondary/50">
         <div className="flex-1">
           <h3 className="text-item text-foreground">Email notifications</h3>
           <p className="mt-1 text-body text-muted-foreground">
@@ -179,7 +179,7 @@ export function NotificationsStep() {
                   aria-describedby="notification-time-hint"
                 >
                   <span className="truncate">{selectedTiming}</span>
-                  <ChevronsUpDown className="text-muted-foreground" aria-hidden />
+                  <ChevronDown className="text-muted-foreground" aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="min-w-64">
@@ -207,7 +207,7 @@ export function NotificationsStep() {
             </p>
 
             {isCustomDays && (
-              <div className="mt-4 space-y-1.5 rounded-xl bg-secondary/50 p-4">
+              <div className="mt-4 space-y-1.5 rounded-card card-p-4 bg-secondary/50">
                 <Label htmlFor="custom-days">Custom number of days</Label>
                 <Input
                   id="custom-days"

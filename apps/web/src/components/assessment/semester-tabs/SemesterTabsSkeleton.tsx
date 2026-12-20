@@ -1,6 +1,15 @@
-/** Loading placeholder matching the bar's ghost semester switcher footprint. */
-const SemesterTabsSkeleton = () => (
-  <div className="h-9 w-32 animate-pulse rounded-lg bg-secondary" aria-hidden />
+import type { SemesterTabsProps } from "@/types/course";
+import { cn } from "@/lib/utils";
+
+/** Holds the semester switcher's place while the semesters load. */
+const SemesterTabsSkeleton = ({ placement }: Required<Pick<SemesterTabsProps, "placement">>) => (
+  <div
+    className={cn(
+      "h-10 animate-pulse rounded-control bg-secondary",
+      { bar: "w-32", sidebar: "w-full", rail: "w-10" }[placement],
+    )}
+    aria-hidden
+  />
 );
 
 export default SemesterTabsSkeleton;

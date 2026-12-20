@@ -1,4 +1,5 @@
 import type { DisplayPreferences } from "../../utils/userDoc";
+import AccentPicker from "./AccentPicker";
 import SettingsRow from "./SettingsRow";
 import SettingsSection from "./SettingsSection";
 import ThemePicker from "./ThemePicker";
@@ -37,6 +38,9 @@ const DisplaySection = ({ prefs, onPrefChange, error }: DisplaySectionProps) => 
   <SettingsSection title="Display" error={error}>
     <SettingsRow label="Theme" labelId="theme-label" wide>
       <ThemePicker labelledBy="theme-label" />
+    </SettingsRow>
+    <SettingsRow label="Color" labelId="accent-label" wide>
+      <AccentPicker labelledBy="accent-label" />
     </SettingsRow>
     {TOGGLES.map(({ field, label, description }) => (
       <ToggleRow

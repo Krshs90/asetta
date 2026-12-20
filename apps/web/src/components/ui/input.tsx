@@ -30,9 +30,9 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         }
       }}
       className={cn(
-        "flex h-11 w-full rounded-lg bg-input px-4 py-2 text-body text-foreground outline-hidden",
+        "flex h-11 w-full rounded-control bg-input px-4 py-2 text-body text-foreground outline-hidden",
         "transition-[background-color,box-shadow] duration-150",
-        "placeholder:text-muted-foreground/70",
+        "placeholder:text-muted-foreground",
         // Native number spinners never match the filled-input language
         "[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
         "[&[type=number]]:[-moz-appearance:textfield]",

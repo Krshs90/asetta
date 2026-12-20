@@ -67,7 +67,7 @@ const ResetPassword = () => {
           <button
             type="button"
             onClick={() => setSentTo(null)}
-            className="mt-4 text-body font-medium text-primary underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            className="mt-4 text-body font-medium text-primary underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring rounded-mark"
           >
             Use a different email
           </button>

@@ -1,3 +1,4 @@
+import type { DashboardStats } from "../utils/semesterAssessments";
 import { Assessment } from "./assessment";
 import { CourseStats } from "./course";
 
@@ -8,14 +9,7 @@ export interface DashboardData {
   courses: CourseStats[];
   availableCourses: string[];
   error: string | null;
-  stats: {
-    total: number;
-    notStarted: number;
-    inProgress: number;
-    submitted: number;
-    upcomingDeadlines: number;
-    completionRate: number;
-  };
+  stats: DashboardStats;
   /** Explicitly stored "#RRGGBB" colors only; resolve with resolveCourseColor(map[name], name). */
   courseColors: Record<string, string>;
   setCourseColor: (courseName: string, color: string) => Promise<void>;

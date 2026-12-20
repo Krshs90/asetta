@@ -475,8 +475,8 @@ describe("getGradeInfo", () => {
 
   it.each([
     [80, "bg-success/10 text-success"],
-    [79.99, "bg-primary/10 text-primary"],
-    [60, "bg-primary/10 text-primary"],
+    [79.99, "bg-warning/10 text-warning"],
+    [60, "bg-warning/10 text-warning"],
     [59.99, "bg-destructive/10 text-destructive"],
   ])("tints %f with %s", (percentage, tintClass) => {
     expect(getGradeInfo(percentage).tintClass).toBe(tintClass);
@@ -486,8 +486,8 @@ describe("getGradeInfo", () => {
 describe("getProgressBarColor", () => {
   it.each([
     [85, "bg-success"],
-    [84.99, "bg-primary"],
-    [60, "bg-primary"],
+    [84.99, "bg-warning"],
+    [60, "bg-warning"],
     [59.99, "bg-destructive"],
   ])("colors %f with %s", (percentage, colorClass) => {
     expect(getProgressBarColor(percentage)).toBe(colorClass);

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import { useAuth } from "../../contexts/AuthContext";
-import { useTab } from "../../contexts/TabContext";
 import { db } from "../../lib/firestore";
 import {
   collection,
@@ -14,9 +13,12 @@ import {
   writeBatch,
   limit,
 } from "firebase/firestore";
-import { ChevronsUpDown, Settings2 } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronDown, GraduationCap, Settings2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Semester } from "@/types/semester";
 import { SemesterTabsProps } from "@/types/course";
+import RailLabel from "../layout/RailLabel";
 import ConfirmationModal from "../common/ConfirmationModal";
 import { Button } from "../ui/button";
 import {
@@ -37,9 +39,10 @@ const SemesterTabs = ({
   setSemesters,
   activeSemester,
   isLoading,
+  tab,
+  placement = "bar",
 }: SemesterTabsProps) => {
   const { user } = useAuth();
-  const { activeTab } = useTab();
   const router = useRouter();
   const [newSemester, setNewSemester] = useState("");
   const [isAdding, setIsAdding] = useState(false);
@@ -113,7 +116,7 @@ const SemesterTabs = ({
 
       if (semesterToDelete.id === activeSemester?.id) {
         const next = semesters.find((sem) => sem.id !== semesterToDelete.id);
-        router.push(next ? `/dashboard/${next.id}/${activeTab}` : "/dashboard/assessments");
+        router.push(next ? `/dashboard/${next.id}/${tab}` : "/dashboard/assessments");
       }
 
       setShowDeleteModal(false);
@@ -165,7 +168,7 @@ const SemesterTabs = ({
   };
 
   if (isLoading) {
-    return <SemesterTabsSkeleton />;
+    return <SemesterTabsSkeleton placement={placement} />;
   }
 
   return (
@@ -179,24 +182,39 @@ const SemesterTabs = ({
         }}
       >
         <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="max-w-full min-w-0 justify-start gap-1.5"
-            aria-label="Switch semester"
-          >
-            <span className="min-w-0 truncate">{activeSemester?.name ?? "Select semester"}</span>
-            <ChevronsUpDown className="shrink-0 text-muted-foreground" aria-hidden />
-          </Button>
+          {placement === "rail" ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              className="group relative"
+              aria-label="Switch semester"
+            >
+              <GraduationCap className="size-4.5" aria-hidden />
+              <RailLabel>{activeSemester?.name ?? "Select semester"}</RailLabel>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              className={cn(
+                "max-w-full min-w-0 justify-between gap-1.5 px-3",
+                placement === "sidebar" && "w-full",
+              )}
+              aria-label="Switch semester"
+            >
+              <span className="min-w-0 truncate">{activeSemester?.name ?? "Select semester"}</span>
+              <ChevronDown className="shrink-0 text-muted-foreground" aria-hidden />
+            </Button>
+          )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-56">
+        <DropdownMenuContent align="start" side={placement === "rail" ? "right" : "bottom"}>
           {semesters.length > 0 ? (
             semesters.map((sem) => (
               <DropdownMenuItem
                 key={sem.id}
                 data-selected={activeSemester?.id === sem.id}
-                onSelect={() => router.push(`/dashboard/${sem.id}/${activeTab}`)}
+                onSelect={() => router.push(`/dashboard/${sem.id}/${tab}`)}
               >
                 <span className="truncate">{sem.name}</span>
               </DropdownMenuItem>
@@ -212,37 +230,44 @@ const SemesterTabs = ({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* One surface owns all semester management: add, reorder, rename, delete */}
-      {showManageModal && (
-        <ManageSemestersModal
-          semesters={semesters}
-          selectedSemester={activeSemester?.name ?? ""}
-          onClose={() => {
-            setShowManageModal(false);
-            setNewSemester("");
-          }}
-          onReorder={handleReorder}
-          onEdit={handleEditSave}
-          onDelete={handleDeleteSemester}
-          addValue={newSemester}
-          onAddValueChange={setNewSemester}
-          onAdd={handleAddSemester}
-          isAdding={isAdding}
-        />
-      )}
+      {/* One surface owns all semester management: add, reorder, rename, delete. Out of the sidebar,
+          whose stacking context and tint the dialogs would take on. */}
+      {(showManageModal || showDeleteModal) &&
+        createPortal(
+          <>
+            {showManageModal && (
+              <ManageSemestersModal
+                semesters={semesters}
+                selectedSemester={activeSemester?.name ?? ""}
+                onClose={() => {
+                  setShowManageModal(false);
+                  setNewSemester("");
+                }}
+                onReorder={handleReorder}
+                onEdit={handleEditSave}
+                onDelete={handleDeleteSemester}
+                addValue={newSemester}
+                onAddValueChange={setNewSemester}
+                onAdd={handleAddSemester}
+                isAdding={isAdding}
+              />
+            )}
 
-      <ConfirmationModal
-        isOpen={showDeleteModal}
-        onClose={() => {
-          setShowDeleteModal(false);
-          setSemesterToDelete(null);
-        }}
-        onConfirm={handleConfirmDelete}
-        title="Delete semester"
-        message={`Are you sure you want to delete the semester "${semesterToDelete?.name}" and all its assessments? This action cannot be undone.`}
-        confirmText="Delete"
-        variant="danger"
-      />
+            <ConfirmationModal
+              isOpen={showDeleteModal}
+              onClose={() => {
+                setShowDeleteModal(false);
+                setSemesterToDelete(null);
+              }}
+              onConfirm={handleConfirmDelete}
+              title="Delete semester"
+              message={`Are you sure you want to delete the semester "${semesterToDelete?.name}" and all its assessments? This action cannot be undone.`}
+              confirmText="Delete"
+              variant="danger"
+            />
+          </>,
+          document.body,
+        )}
     </div>
   );
 };

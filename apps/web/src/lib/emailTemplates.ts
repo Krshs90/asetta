@@ -35,19 +35,19 @@ const DEFAULT_APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://asetta.me";
 // --primary, --primary-foreground
 const LIGHT = {
   surface: "#FFFFFF",
-  panel: "#F8F7F6",
+  panel: "#F8F8F7",
   text: "#1A1A1A",
-  muted: "#6B6B6B",
-  primary: "#D97706",
+  muted: "#5F5F5B",
+  primary: "#BB5B01",
   onPrimary: "#FFFFFF",
 };
 const DARK = {
-  surface: "#1E1E1E",
-  panel: "#242424",
-  text: "#F5F5F4",
-  muted: "#A6A6A6",
-  primary: "#F59E0B",
-  onPrimary: "#1A1A1A",
+  surface: "#1C1C1C",
+  panel: "#222222",
+  text: "#F4F4F3",
+  muted: "#A8A8A5",
+  primary: "#F69815",
+  onPrimary: "#171717",
 };
 
 // Manrope loads where the client allows web fonts (Apple Mail, iOS Mail); Gmail and Outlook never

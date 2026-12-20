@@ -26,13 +26,13 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-card shadow-lg"
+        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg"
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 pb-1 pt-4">
+        <div className="flex items-center justify-between px-5 pt-5 pb-1">
           <h3 className="text-heading text-foreground">{title}</h3>
           <Button
             type="button"
@@ -61,7 +61,7 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
             </p>
           )}
 
-          <div className="mt-4 rounded-xl bg-secondary/50 p-4">
+          <div className="mt-4 rounded-card card-p-4 bg-secondary/50">
             <div className="flex items-center gap-2">
               <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="text-body font-medium text-foreground">

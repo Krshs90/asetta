@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { makeAssessment } from "@/test/assessments";
+import { checkEdit, editValues, type EditValues } from "./assessmentEdit";
+
+const assessment = makeAssessment({ assignmentName: "Midterm", courseName: "CIS 3760" });
+const check = (edits: Partial<EditValues>, original = assessment, courses = ["PSYC 1000"]) =>
+  checkEdit({ ...editValues(original), ...edits }, original, courses);
+
+describe("checkEdit", () => {
+  it("saves only what the form edits, so the rules accept the write", () => {
+    expect(check({})).toEqual({
+      fields: {
+        assignmentName: "Midterm",
+        courseName: "CIS 3760",
+        dueDate: "2026-10-15",
+        dueTime: "23:59",
+        weight: 10,
+        status: "Not started",
+      },
+    });
+  });
+
+  it("trims the name and turns another spelling of a course into that course", () => {
+    expect(check({ assignmentName: "  Final ", courseName: "psyc1000" })).toMatchObject({
+      fields: { assignmentName: "Final", courseName: "PSYC 1000" },
+    });
+  });
+
+  it("keeps an untouched course name as it is, even beside one spelled almost the same", () => {
+    const original = makeAssessment({ courseName: "psyc 1000" });
+    expect(check({}, original)).toMatchObject({ fields: { courseName: "psyc 1000" } });
+  });
+
+  it.each([
+    ["", 0],
+    ["12.5", 12.5],
+    [" 40 ", 40],
+    ["0", 0],
+    ["100", 100],
+  ])("reads the weight %j as %d", (weight, saved) => {
+    expect(check({ weight })).toMatchObject({ fields: { weight: saved } });
+  });
+
+  it.each(["abc", "-5", "101", "1e400"])("refuses the weight %j", (weight) => {
+    expect(check({ weight })).toEqual({ errors: { weight: "Enter a weight from 0 to 100" } });
+  });
+
+  it("lets an older weight over 100 stay while something else is edited", () => {
+    const original = makeAssessment({ weight: 150 });
+    expect(check({ assignmentName: "Final" }, original)).toMatchObject({ fields: { weight: 150 } });
+  });
+
+  it("names every field that can't be saved", () => {
+    expect(
+      check({ assignmentName: " ", courseName: "", dueDate: "", dueTime: "", weight: "x" }),
+    ).toEqual({
+      errors: {
+        assignmentName: "Enter a name",
+        courseName: "Course name cannot be empty",
+        dueDate: "Pick a date",
+        dueTime: "Pick a time",
+        weight: "Enter a weight from 0 to 100",
+      },
+    });
+  });
+});

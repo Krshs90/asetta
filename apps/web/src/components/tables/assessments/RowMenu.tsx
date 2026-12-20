@@ -26,12 +26,13 @@ const RowMenu = ({ assessment, size, onEdit, onDelete }: RowMenuProps) => (
         variant="ghost"
         size={size}
         className="text-muted-foreground"
+        data-row-menu={assessment.id}
         aria-label={`More actions for ${assessment.assignmentName}`}
       >
         <Ellipsis aria-hidden />
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" className="min-w-44">
+    <DropdownMenuContent align="end">
       <DropdownMenuItem onSelect={onEdit}>
         <Pencil aria-hidden />
         Edit

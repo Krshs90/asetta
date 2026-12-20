@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A141, D14**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A145, D15**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -46,7 +46,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | Order | Batch | Items | Theme | Why here |
 | --- | --- | --- | --- | --- |
 | any | | A129 | Self-serve account deletion | The privacy policy already promises it. Server code and a Settings section, so it can go before or with A121. |
-| 1 | B26 | A106 first; then A107, A108, A109, A112 (with A104); then what is left of each screen, in this order: A116, A117, A118, A114, A119, A120, A115, A121, A122, A123, A113; A110 and A111 alongside; A69 with A120 | UI/UX implementation | One screen or theme per PR, from B23's findings, each checked in both themes, at 320 to 390px and with the detector re-run. A106 rewrites the rules once (the founder's call: the old rules don't bind), so each screen is restyled once against them. Screens go by how often a student uses them. |
+| 1 | B26 | A106 first; then A108, A109, A112; then what is left of each screen, in this order: A116, A117, A118, A114, A119, A120, A121, A122, A123, A113; A110 and A111 alongside; A69 with A120 | UI/UX implementation | One screen or theme per PR, from B23's findings, each checked in both themes, at 320 to 390px and with the detector re-run. A106 rewrites the rules once (the founder's call: the old rules don't bind), so each screen is restyled once against them. Screens go by how often a student uses them. |
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
@@ -68,12 +68,6 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
   - **Fix:** use `sameAddress`, which is false for two empty values; `emailIsSaved` is only read for a non-empty unconfirmed address, so that is safe.
 
 ### UI/UX
-
-- [ ] **A104 · White on amber is below AA contrast in light mode** · S · risk L · UI · found during B22 (`/code-review`) · B26
-  - **Where:** the light theme's `--primary` (#d97706) with `--primary-foreground` (#ffffff) in `apps/web/src/styles/globals.css`: primary buttons, and today's number in the calendar (A86).
-  - **Problem:** about 3.2:1, below WCAG AA's 4.5:1 for text under 18px (14px button labels, the calendar's day number). Dark mode (#f59e0b with #1a1a1a) is about 9:1.
-  - **Fix:** in the redesign, a light-mode pair that reaches 4.5:1 (dark text on amber, or a deeper amber such as `--primary-hover` #b45309, about 5:1, for filled surfaces), checked on every primary button and the calendar in both themes.
-  - **Done when:** every white-on-amber text in light mode reaches 4.5:1, or is 18px and up (3:1).
 
 - [ ] **A89 · UI/UX pass with Impeccable** · L · risk M · audit done in B23 (findings A106 to A123); left: the fixes in B26
   - **Where:** every platform screen: auth pages, onboarding, the dashboard tabs (Assessments, Courses, Calendar, Grades, Upload), the notes editor, Settings and the overlays.
@@ -107,34 +101,22 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 
 Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 AA, P2 is a workaround-able annoyance, P3 is polish. Screen IDs (P01 to P21, L01 to L08) are the B23 gallery's; "Touches" lists the files a fix changes, for B25.
 
-- [ ] **A106 · Rewrite the UI rules in `standards.md` from B23's findings** · M · risk M · before the rest of B26 (type roles, focus rings, the Settings recipe, the tab panel, the course card and the assessments table done 2026-12-19, A139 and A140)
+- [ ] **A106 · Rewrite the UI rules in `standards.md` from B23's findings** · M · risk M · before the rest of B26 (type roles, focus rings, the Settings recipe, the tab panel, the course card and the assessments table done 2026-12-19, A139 and A140; colors, motion and where the app's color goes done the same day, A141; corners and the shell, A143)
   - **Where:** `apps/web/standards.md` Part 2 and its token table; `apps/web/src/styles/globals.css`; `apps/landing/CLAUDE.md` ("Design system") where the two apps change together.
   - **Why:** the founder's call (2026-10-30): Part 2 carries patterns the audit flags as generic (six stat tiles on every tab, rows as cards inside a card, tinted chips that fail contrast, amber icon tiles), and it does not bind B23's findings. Amber and the light and dark themes stay; token values and where amber goes may change. One rewrite, so B26 restyles each screen once.
-  - **Decide in it:** light and dark values that pass WCAG 2.2 AA (A107, A104); where amber goes (A108); the surface model (A109); one typeface across both apps or not (A124); whether the UI rules move to Impeccable's `DESIGN.md` (`/impeccable document`), which Impeccable reads on every run, with `standards.md` keeping Part 1 and a pointer.
+  - **Decide in it:** the surface model (A109); one typeface across both apps or not (A124); whether the UI rules move to Impeccable's `DESIGN.md` (`/impeccable document`), which Impeccable reads on every run, with `standards.md` keeping Part 1 and a pointer.
   - **Rules B23 found in the way that still stand:** the amber tint as the selection state ("Theme tokens", "Icons"); "Rows are tonal cards" ("Assessments table").
   - **Done when:** Part 2 states the new rules, `globals.css` matches the token table, and A107 to A109 can be built from it.
 
-- [ ] **A107 · Text on tints, amber text and placeholders fail AA contrast** · M · risk L · theme · found in B23 (detector, both themes) · covers A104
-  - **Where:** the tokens in `globals.css`; `statusTintClasses` in `tables/assessments/StatusSelect.tsx`; `urgencyTextClass` in `utils/urgency.ts`; the chips in `calendar/CalendarGrid.tsx`; the selected-item tint (`DropdownMenuItem`'s `data-selected`, the theme choice in Settings); `text-primary` links; placeholders in `ui/input.tsx`.
-  - **Found (ratios from Impeccable's detector on the rendered screens):**
-    - [P1] White on amber (#fff on #d97706, about 3.2:1) on every primary button and today's date, light mode (A104's case). Screens P01, P02, P12 to P18.
-    - [P1] Amber text on white and on its own tint (#d97706 on #fafafa, on #f7ede2): links ("Forgot password?", "Sign up"), "In progress" chips, "4 days left", the selected menu item and the selected theme. Screens P01, P12, P14, P15, P18.
-    - [P1] Status and urgency text on its tint: #dc2626 on #f5e2e1, #059669 on #e0ede8, and #ef4444 on #382727 in dark ("Missed", "Submitted", "Due today", "Overdue"). Screens P12, P14.
-    - [P1] Calendar chips in both themes (#49b392 on #e6f5f0, #e66161 on #fce9e9; #148f66 on #1d2e28, #b73a3a on #332222 in dark). Screen P15.
-    - [P2] Every placeholder (#939392 on #f0efed; #818181 on #292929 in dark). Screens P01, P02, P15, P17.
-  - **Fix:** in A106: a darker text step for each tint, or neutral chips with a colored icon; amber as text only where it passes (or a darker amber for text); placeholders at `muted-foreground`.
-  - **Done when:** the detector reports no `low-contrast` on any platform screen in either theme; close A104 with it.
-
 - [ ] **A108 · Amber used as decoration** · S · risk L · theme · found in B23 (onboarding's icon tiles and the calendar's badges done 2026-12-19, A140)
-  - **Left:** onboarding's filled step circles and bar, and the four icon tiles on its last step; `ui/Avatar`; the course meters (`CoursesOverviewTable.tsx`) and grade meters (`grade-calculator/GradeOverviewCards.tsx`); "In progress" chips.
-  - **Problem:** with amber on progress, chips and the avatar, the screen's one primary action stops standing out.
-  - **Fix:** amber for the screen's primary action, links, switches that are on, and today; meters neutral (or `success` at 100%); "In progress" a neutral chip with its icon.
-  - **Done when:** every screen in the B23 gallery uses amber only for those.
+  - **Left:** onboarding's filled step circles and bar, and the four icon tiles on its last step.
+  - **Settled (A141):** "In progress" and due dates use `warning`, so the app's color never carries meaning. The avatar, meters and what is selected keep it on purpose: they are where a student sees the color they picked.
+  - **Done when:** onboarding uses the app's color as "Surface language" in `standards.md` says.
 
-- [ ] **A109 · Statistics on every tab, and rows as cards inside a card** · M · risk M · theme · found in B23 (critique; detector `nested-cards`) (the six tiles are one quiet strip since 2026-12-19, A140)
+- [ ] **A109 · Statistics on every tab, and rows as cards inside a card** · M · risk M · theme · found in B23 (critique; detector `nested-cards`) (the six tiles are one quiet strip since 2026-12-19, A140; "1 overdue, 3 due this week" on Assessments, and no boxes of cards in dialogs: A143)
   - **Where:** the strip (`showStatsBar`, off unless Settings turns it on) in `DashboardLayout.tsx`; the `ui/PanelHeader` panels; assessment rows, grade breakdown rows, course cards, the day detail's card.
   - **Left:** the strip still repeats on Courses, Grades, Calendar and Add, where none of its counts answers that tab's question. Each row is a tinted card inside a white card on a grey page: three surfaces before any content.
-  - **Fix:** one line that answers "what's next" on the Assessments tab, or nothing; rows as one list on one surface, separated by space or a divider. The surface model is A106's call.
+  - **Fix:** the strip on Assessments only, or gone now that its line answers "what's next"; rows as one list on one surface, separated by space or a divider. The surface model is A106's call.
   - **Done when:** the strip is on one tab at most, and the detector reports no `nested-cards`.
 
 - [ ] **A110 · Copy that reads as generic AI copy** · S-M · risk L · theme · found in B23 (critique, checked against the root `CLAUDE.md` "Writing")
@@ -146,11 +128,10 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Fix:** one pass over every string with `/impeccable clarify`, against the Writing rules.
   - **Done when:** no banned word or exclamation mark in UI copy, one name for an assessment, and each line says something the student needs.
 
-- [ ] **A111 · Firefox clips the edit row's date and time, and native controls ignore dark mode** · S · risk L · theme · A99's Windows run (B23)
+- [ ] **A111 · Dates ignore the viewer's locale, and a Mac is still unchecked** · S · risk L · theme · A99's Windows run (B23)
   - **Found:**
-    - [P1] Firefox on Windows: the desktop edit row's date showed "10 / 06 /" with no year, and the time lost AM/PM. The due column is 16rem since A140 (it was 14rem), with less padding in both fields; check it in Firefox.
-    - [P2] Nothing sets `color-scheme`, so in dark mode the browser draws its own parts (the date and time pickers' popups, autofill) in light. From the code; native popups don't show in screenshots.
-    - [P2] Dates and times are formatted in a hard-coded `en-US` (`CalendarView.tsx`, `CalendarGrid.tsx`, `DashboardHeader.tsx`), while date and time inputs follow the OS locale: on a day-first or 24-hour system, the edit fields and the text beside them disagree. Format with the viewer's locale.
+    - Fixed 2026-12-19 (A141): the edit row's date and time show whole in Firefox (stacked in their column). Dark native pickers were never broken: next-themes sets `color-scheme`.
+    - [P2] Dates and times are formatted in a hard-coded `en-US` (`CalendarView.tsx`, `CalendarGrid.tsx`), while date and time inputs follow the OS locale: on a day-first or 24-hour system, the edit fields and the text beside them disagree. Format with the viewer's locale.
     - [P2] The drop zones say "Drop your course files here, or click to browse your computer" on phones.
     - Fine: Manrope loads in Chrome, Edge, Firefox and WebKit on Windows; no shortcut hints exist; scrollbars follow the recipe.
   - **Not checked:** a real Mac (Safari) and a real phone (WebKit on Windows stood in); 125% and 150% display scaling; the file picker and drag and drop from Explorer (the browser pane can't pick local files).
@@ -188,19 +169,11 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Fix (suggested):** three steps (name the semester; upload outlines, with Upload as the primary and Skip beside it; reminders on or off), then the assessments list showing what was extracted. The institution moves to Settings or goes. `/impeccable onboard`.
   - **Touches (B25):** `OnboardingContext.tsx` (309 lines, A22), `OnboardingUploadForm.tsx` (A21), every step.
 
-- [ ] **A115 · App bar and tabs** · S · risk L · screen P12 · found in B23
-  - **Where:** `components/layout/DashboardHeader.tsx`, `TabNavigationBar.tsx`, `DashboardLayout.tsx`.
-  - **Found:**
-    - [P2] Opening a course from Courses moves the underline to Assessments while the panel says "Courses / CIS 3760": the tab and the breadcrumb disagree. Screen P14 (course view).
-    - [P2] The bar's "Add assessment" opens the Add tab, which ends in its own "Add assessment" button: two amber buttons with one label on one screen. Screen P17.
-    - [P3] The tabs read Courses, Assessments, Grades, Calendar while Assessments is the default; put the default first.
-  - **Touches (B25):** `components/pages/UnifiedDashboardPage.tsx` (396 lines, A22).
-
-- [ ] **A116 · The assessments list** · S-M · risk M · screens P12, P13, P20 · found in B23 (open work first, the name leading each row, no repeated year or course, shorter phone cards: done 2026-12-19, A140)
+- [ ] **A116 · The assessments list** · S-M · risk M · screens P12, P13, P20 · found in B23 (open work first, the name leading each row, no repeated year or course, shorter phone cards: done 2026-12-19, A140; the course in its own column, even spacing, the Overdue and Due this week filters: A141; one menu for filter and sort: A143; a labeled edit form: A144)
   - **Where:** `components/tables/AssessmentsTable.tsx`, `tables/assessments/*`.
   - **Left:**
     - [P2] Phones: a checkbox sits on every card and "Select all" above the list all the time; selection belongs behind a "Select" action.
-    - [P2] Finished work stays open below the list; fold it once a term has many.
+    - [P2] Finished work stays open in the list; chronological order (the founder's call) puts it on top as the term goes on; consider folding what is done and past.
     - [P2] No search here (the calendar has one).
     - [P2] A 0% weight shows an empty cell.
 
@@ -229,6 +202,11 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
     - [P2] "Points 0.0" for an unmarked assessment reads as zero earned; show "-".
     - [P3] "Need 89.6% average" is always green, however hard the number. Weights are editable here and in the table.
   - **Touches (B25):** `GradeCalculator.tsx`, `GradeOverviewCards.tsx`, `AssessmentBreakdown.tsx`.
+
+- [ ] **A142 · A grade's letter and its bar disagree from 80 to 84.9%** · S · risk L · screen P16 · found 2026-12-19 (A141)
+  - **Where:** `getGradeInfo` and `getProgressBarColor` in `utils/gradeCalculations.ts`, drawn together in `grade-calculator/GradeOverviewCards.tsx`.
+  - **Problem:** 84.8% shows a green "A-" over an amber bar: the letter turns green at 80, the bar at 85.
+  - **Fix:** take the bar's color from the letter's band.
 
 - [ ] **A120 · Add tab: uploading takes two steps** · S-M · risk M · screen P17 · found in B23 (the copy above the drop zone and the disabled button done 2026-12-19, A140)
   - **Where:** `forms/UploadForm.tsx`, `forms/AddAssessmentForm.tsx`.
@@ -344,7 +322,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Tests:** `utils/icsGenerator.test.ts` covers the 23:59 end, DTSTAMP, SUMMARY escaping and 75-octet folding, and keeps the UID on `asetta.app` (D9); all plain passing tests since PR #12, none left as `it.fails` or `it.todo`.
   - **Done when:** tests cover 23:59 and names with commas and semicolons; the file imports cleanly into Google Calendar.
 
-- [ ] **A22 · Split files over the 300-line limit** · M · risk M (B25: the upload forms and `pages/api/upload.ts` done; `UnifiedDashboardPage.tsx` (146) and `OnboardingContext.tsx` (234) are already under; left: `AssessmentsTable.tsx` 432, `CalendarView.tsx` 302, `lib/notifications.ts` 573)
+- [ ] **A22 · Split files over the 300-line limit** · M · risk M (B25: the upload forms and `pages/api/upload.ts` done; `UnifiedDashboardPage.tsx` (146) and `OnboardingContext.tsx` (234) are already under; left: `AssessmentsTable.tsx` 356, `CalendarView.tsx` 302, `lib/notifications.ts` 573)
   - Use the folder pattern from `standards.md`.
 
 - [ ] **A23 · Standards drift in components** · S-M each · risk L (B25: `UserSettings.tsx` and `OnboardingContext.tsx` done; left: everything below, PR 3 in `docs/superpowers/b25-plan.md`)
@@ -513,8 +491,8 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
-- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A139, 2026-12-19, but `/settings` at 274): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
-- Tests (after A140, 2026-12-19): 33 suites, 886 tests per zone, all passing (1,772 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
+- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A144, 2026-12-19, but the shared JS at 156, `/dashboard/*` at 273 and `/settings` at 277): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
+- Tests (after A144, 2026-12-19): 36 suites, 1,104 tests per zone, all passing (2,208 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.

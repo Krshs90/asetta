@@ -228,16 +228,17 @@ are what make Asetta look like Asetta and not a default shadcn app:
   lifts to `card` with a 1px neutral ring. Never add borders back to form fields. Exception
   (founder call): large writing canvases (the notes rich-text editor) sit on `bg-card` with
   **no** focus ring, because a persistent ring around a writing surface reads as noise.
-- **Buttons are flat fills**: `default` (amber, hover darkens via `--primary-hover`),
+- **Buttons are flat fills**: `default` (the student's color, hover darkens via `--primary-hover`),
   `secondary` (tonal, hover deepens via `--accent`), `ghost`, `link`, `destructive`.
   **There is no `outline` variant**: boxed/bordered buttons don't exist in this language; pair
   one primary CTA with a ghost/secondary, never two boxed buttons.
 - **No gradients, glows, badges-as-decoration, or fixed-dark sections.** Brand surfaces (e.g. the
   auth panel) are tonal bands that follow the active theme.
-- **Headings are solid `foreground`**, with no colored or highlighted words. Amber appears only on
-  primary buttons, the logo, links, switches that are on, and today's date in the calendar (a solid
-  amber circle with `text-primary-foreground`, plus a "Today" label where the cell is wide enough,
-  so today never depends on color alone).
+- **Headings are solid `foreground`**, with no colored or highlighted words. The app's color
+  (`primary`) appears only on primary buttons, links, what is selected (the open tab, a menu's
+  current item), switches and checkboxes that are on, progress, the avatar, and today's date in the
+  calendar (a solid circle with `text-primary-foreground`, plus a "Today" label where the cell is
+  wide enough, so today never depends on color alone). The logo is always amber.
 - **Shadows**: `shadow-soft` for elevated cards/panels; nothing heavier without a reason.
 - **Copy**: sentence case, quiet voice; the writing rules in the root `CLAUDE.md` apply.
 
@@ -282,19 +283,21 @@ are what make Asetta look like Asetta and not a default shadcn app:
 
 ### Motion
 
+- **Two motions: a fade and a pop-in** (founder call). `animate-fade-in` (150ms) for something that
+  appears in answer to the student, `animate-scale-in` (120ms, with a fade) for what opens: a menu, a
+  met password rule. Both ease out and stop. Nothing bounces, overshoots, slides in, or shrinks when
+  it is pressed; a pressed button only changes color, and a progress bar just has its new length.
 - **No entrance animations on app screens.** Fade-up reveals belong to the marketing site; the
-  platform is a tool people open many times a day, so screens appear instantly. Motion is reserved
-  for *feedback*: responses to a user action (a criteria check turning on, button press states),
+  platform is a tool people open many times a day, so screens appear instantly. Motion is feedback,
   always behind `motion-safe:`.
 - **Alerts appear instantly, no drop-in fade** (founder decision: a drop-in fade read as cheap and
   fired even on static banners that aren't feedback to any action). `ui/alert.tsx` has no entrance
   animation in its base class; this applies to every Alert everywhere, including conditional
   error/success/rate-limit notices, the same instant-appearance rule overlays follow.
-- **Micro-motion stays under about 150ms**: the `@theme` animation tokens are
-  fade-in 150ms / scale-in 120ms, and control transitions (buttons, inputs, chevrons) run at
-  150ms. Longer durations are reserved for genuine progress/timer animation (progress bars,
-  the rate-limit countdown), never for feedback; anything slower reads as lag.
-- **Theme switching**: `ThemeToggle` cross-fades the page via the View Transitions API (skipped
+- **`transition-colors` is the only transition on a control**, never `transition-all`, which also
+  animates size and position. The two exceptions move because they show time or state: the
+  rate-limit countdown and the switch's thumb.
+- **Changing the theme or color** cross-fades the page via the View Transitions API (skipped
   under `prefers-reduced-motion`, falls back to instant). `disableTransitionOnChange` stays ON in
   `ThemeProvider`: per-element CSS transitions during a theme flip cause mismatched fades; the
   crossfade must come from the View Transition only.
@@ -308,40 +311,77 @@ Defined in `globals.css` (`:root` = light, `.dark` = dark) and mapped to utiliti
 
 | Token | Light | Dark | Notes |
 | --- | --- | --- | --- |
-| `--background` | `#FAFAFA` | `#141414` | page background (soft dark, not near-black) |
-| `--foreground` | `#1A1A1A` | `#F5F5F4` | primary text |
-| `--card` / `--popover` | `#FFFFFF` | `#1E1E1E` | elevated surfaces |
-| `--muted` / `--secondary` | `#F0EFED` | `#292929` | tonal fills (sit ON page or card; must contrast with both) |
-| `--accent` | `#E9E7E4` | `#333333` | hover tone (one step deeper/lighter) |
-| `--input` | `#F0EFED` | `#292929` | **input resting fill** (inputs are borderless) |
-| `--muted-foreground` | `#6B6B6B` | `#A6A6A6` | secondary text |
-| `--primary` | `#D97706` | `#F59E0B` | Asetta amber |
-| `--primary-hover` | `#B45309` | `#D97706` | primary button hover (darkens) |
-| `--primary-foreground` | `#FFFFFF` | `#1A1A1A` | text on primary |
-| `--destructive` | `#DC2626` | `#EF4444` | errors, deletes |
-| `--success` | `#059669` | `#10B981` | success alerts, met criteria |
-| `--border` | `#E5E5E5` | `#333333` | structural rules only (no decorative borders) |
-| `--ring` | `#737373` | `#8F8F8F` | focus rings; neutral, at least 3:1 on every surface |
+| `--background` | `#F7F7F6` | `#131313` | page background (soft dark, not near-black) |
+| `--foreground` | `#1A1A1A` | `#F4F4F3` | primary text |
+| `--card` | `#FFFFFF` | `#1C1C1C` | panels |
+| `--popover` | `#FFFFFF` | `#242424` | menus; a step up from the card in dark, where a shadow doesn't show |
+| `--muted` / `--secondary` / `--input` | `#F1F1EF` | `#282828` | tonal fills, and text fields at rest (they are borderless) |
+| `--accent` | `#E7E7E4` | `#333333` | hover tone (one step deeper/lighter) |
+| `--muted-foreground` | `#5F5F5B` | `#A8A8A5` | secondary text, placeholders |
+| `--primary` and its `-hover`, `-text` | per color | per color | the student's color; amber is `#BB5B01` light, `#F69815` dark |
+| `--primary-foreground` | `#FFFFFF` | `#171717` | text on primary |
+| `--destructive` / `-text` | `#DC2626` / `#B91C1E` | `#DC2626` / `#FF7F73` | errors, deletes |
+| `--success` / `-text` | `#059669` / `#06704C` | `#10B981` / `#4EC491` | Submitted, met criteria, an A |
+| `--warning` / `-text` | `#D97706` / `#8F5503` | `#F59E0B` / `#EA942F` | In progress, due within a week, a date to check, a B or C |
+| `--border` | `#E4E4E1` | `#333333` | structural rules only (no decorative borders) |
+| `--control` | `#85857F` | `#7F7F7B` | the edge of a control that has nothing else to show it (the checkbox), 3:1 |
+| `--ring` | `#737370` | `#8F8F8C` | focus rings; neutral, at least 3:1 on every surface |
 
-**Dark-mode elevation ramp**: four distinct steps, `#141414` page, `#1E1E1E` surface,
-`#292929` fill, `#333333` hover. Soft (no near-black against mid-grey) but every adjacent pair
-must remain visibly distinct: a fill must read against both the page AND a card (a tab pill
-on a track of the same `#1E1E1E` once made the selection invisible). Interactive
-selection states prefer the amber tint (`bg-primary/10 text-primary`) over surface swaps, which
-stays visible in both themes by construction (`ThemePicker` swaps surfaces, with its own dark fill).
+**A color has two steps: a fill and a text.** `bg-primary` is the fill; `text-primary` is a deeper
+(in dark, lighter) step of it, through `--text-color-*` in `@theme`. So `text-primary` on
+`bg-primary/10` passes AA with no second class, and the same goes for `destructive`, `success` and
+`warning`. `styles/themeContrast.test.ts` reads `globals.css` and fails on a pair under 4.5:1 (3:1
+for `--control` and `--ring`) on any surface, tint or hover, in both themes and every color. Change
+a value and run it.
 
-**Radius ladder** (no `--radius` indirection; the platform's existing scale):
-`rounded-lg` (0.5rem) for controls (buttons, inputs), `rounded-xl` (1rem) for cards/tiles,
-`rounded-2xl` (1.5rem) for large panels. The xl/2xl/3xl values are legacy overrides kept in
-`@theme`.
+**The student picks the app's color** (`constants/accents.ts`: amber, green, teal, blue, indigo,
+violet, pink, graphite; amber is the default). Each has its light and dark values in `globals.css`
+under `[data-accent="<id>"]`. There is no red, which means an error, and no free color picker,
+because a picked value can't be held to AA.
 
-**Corners are squircles** (founder call): `globals.css` sets `corner-shape: squircle` on every
-element, so a `rounded-*` step needs nothing extra. Where the browser supports it, the same file
-doubles each radius step, because a squircle cuts less off a corner than a circle of the same
-radius; every other browser keeps plain rounded corners at the base values. `rounded-full` is
-always a true circle or pill. CSS that writes its own `border-radius: 9999px` or `50%` also sets
-`corner-shape: round` (`color-picker.css`). No clip-path, mask or library squircles: they cut off
-focus rings and shadows. Emails and the landing site keep plain corners.
+- **`primary` is taste, never meaning.** Anything that says something (a status, how soon work is
+  due, a grade) uses `success`, `warning` or `destructive`, which no student changes: "In progress"
+  in a green app must not look like "Submitted".
+
+**Dark-mode elevation ramp**: page, card, menu, fill, hover, each a visible step from the next. A
+fill must read against both the page and a card. What is selected takes the color's tint
+(`bg-primary/10 text-primary`) instead of a surface swap, which stays visible in both themes by
+construction (`ThemePicker` swaps surfaces, with its own dark fill).
+
+### Corners
+
+**A corner inside a corner runs parallel to it** (founder call; Apple's concentric corners):
+`inner radius = max(0, outer radius - the gap between them)`. No component picks a radius. Each takes
+its role's, and whatever holds it works the next one out from its own radius and padding, through CSS
+variables in `globals.css`.
+
+| Role | Class | Radius | Used for |
+| --- | --- | --- | --- |
+| surface | `panel` + `panel-body`, or `surface-<px>` with `surface-p-<n>` or `surface-inset-<n>` | set by the class | what holds other things: the panel (30px, 26 on phones), a dialog (30), a menu (14), a popover (22), the save bar (16) |
+| card | `rounded-card` with `card-p-<n>` | surface minus its padding, else 10px | a row or a box in a surface |
+| control | `rounded-control` (with `control-p-<n>` when it has segments) | surface or card minus its padding, else 10px | buttons, fields, menu items, chips that open a menu |
+| part | `rounded-part` | control minus its padding, else 6px | a segment in a control, a toolbar's button, the checkbox, a badge |
+| mark | `rounded-mark` | 4px | swatches, the calendar's entries, a focus ring around text |
+
+- **The padding class and the radius go together.** `surface-p-5` is `p-5` that also tells its contents
+  their corner; a plain `p-5` on a surface leaves them guessing. Use `surface-inset-5` where the
+  surface's sections hold the padding (the dialogs, `SettingsSection`).
+- **A surface's radius is larger than its padding**, or the formula leaves its contents square. Work
+  from the inside out: 10px corners in 20px of padding need a 30px surface.
+- **Where the gap is as wide as the outer radius**, the corners are too far apart to read as nested and
+  the formula gives 0. A control there keeps `--corner-min` (6px), so a status chip in a row is tighter
+  than the row and never as round as it.
+- **Don't nest three surfaces.** A list in a dialog is cards on the dialog, not a tinted box of cards.
+- **Corners are squircles** where the browser draws them (Chrome and Edge 139 and later), plain
+  rounded corners elsewhere. A squircle cuts less off a corner than a circle of the same radius, so
+  subtracting the padding from squircle radii leaves the corner gap up to a fifth too wide. The radii
+  above are circle terms: subtract first, then `--corner-scale` (1.841, where both cut the same)
+  turns the result into a squircle's. Nested ones then stay within 3% of the gap all the way round.
+- `rounded-full` is always a true circle or pill. CSS that writes its own `border-radius: 9999px` or
+  `50%` also sets `corner-shape: round` (`color-picker.css`). No clip-path, mask or library squircles:
+  they cut off focus rings and shadows. Emails and the landing site keep plain corners.
+- Tailwind's own radii (`rounded-lg`, `rounded-[10px]`) don't exist here: `styles/corners.test.ts`
+  fails on one, and on a surface whose padding leaves its contents under 6px. `cn()` knows the roles.
 
 **Type**: Manrope everywhere (`--font-sans`), headings in **sentence case** ("Welcome back", not
 "Welcome Back"). Sizes and weights: "Type roles".
@@ -358,11 +398,11 @@ focus rings and shadows. Emails and the landing site keep plain corners.
 | `text-heading` | 18 / 19px | 600 | a group on that screen: "To do", a settings group, a course card's name, an overlay's title |
 | `text-item` | 16 / 17px | 600 | the name of a thing: an assessment, an empty state |
 | `text-body` | 15 / 16px | 400 | everything else, and the page's default: values, buttons, inputs, descriptions |
-| `text-meta` | 13 / 14px | 400 | what supports the line above it: a course under its assessment, a date under "Due tomorrow", column labels, chips |
+| `text-meta` | 13 / 14px | 400 | what supports the line above it: a date under "Due tomorrow", column labels, the calendar's entries |
 | `text-figure` | 22px | 600 | a number that is the point of its tile (the grade tiles) |
 | `text-hero` | 56px | 600 | the auth brand panel and the 404, nowhere else |
 
-- **One title per screen, and nothing on it is louder.** Counts, figures and the greeting stay under
+- **One title per screen, and nothing on it is louder.** Counts and figures stay under
   it. Below it the eye should find the groups, then the names, then their details.
 - **A question is never quieter than its answer.** A form label is `text-body font-semibold`
   (`ui/label.tsx`), what is typed is `text-body` at 400, and both are the same size on every screen.
@@ -371,6 +411,9 @@ focus rings and shadows. Emails and the landing site keep plain corners.
   in the markup. Two lines of text beside each other never share a size, a weight and a color.
 - **Step back with color before size.** Supporting text is `text-muted-foreground`; finished work
   keeps its size and turns muted. Nothing a student has to act on is `text-meta`.
+- **A control's text is `text-body`, wherever it is**: buttons, fields, menus, the status chip. A menu's
+  items are the same size and weight as the value that opened it, so a choice never changes size
+  when it is made. `text-meta` is never on something to press.
 - **Weights:** 400 to read, 500 for controls and chips, 600 for names and titles. No `font-bold`, no
   `font-light`. Column labels are sentence case, never capitals.
 - The touch sizes are the default; the smaller ones need a mouse and a wide screen. Body text is
@@ -405,18 +448,17 @@ focus rings and shadows. Emails and the landing site keep plain corners.
 - **One icon max per element** (a button, a dropdown trigger, a menu item). Icons carry
   meaning (status: status chips, the save indicator; navigation: tab bar, chevrons, back
   arrows), **never decoration**.
-- **Dropdown triggers show value + chevron only.** No leading glyph next to the current value
+- **Dropdown triggers show value + chevron only**, always `ChevronDown`, which never turns. No leading glyph next to the current value
   (the semester switcher, the course picker and the filter triggers).
 - **Selected menu items get a highlighted background, not a checkmark** (founder decision: a check
   costs an icon slot and a layout gutter for a state a tint communicates better). `DropdownMenuItem`
-  accepts `data-selected`, styled `bg-primary/10 text-primary`, the same amber-tint recipe used for
+  accepts `data-selected`, styled `bg-primary/10 text-primary`, the same tint used for
   selection under "Theme tokens", never a plain `bg-accent` swap (indistinguishable from the item's
   own hover/focus state). Action items in the same menu (e.g. "Manage semesters") may keep one
   identifying icon.
 - **Menu items are separated by a subtle gap** (`space-y-1` on `DropdownMenuContent`, defined in
   the primitive) so hover/selection tints read as discrete pills and never bleed into each other.
-- Navigation icons live in the **mobile bottom nav only** (navigation aids, not decoration);
-  desktop tabs are text-only underline tabs.
+- The sidebar and the bottom bar have an icon per place: navigation aids, not decoration.
 - Empty states show one icon by recipe (see "Tab panels & empty states").
 
 ### Theming rules
@@ -427,12 +469,12 @@ focus rings and shadows. Emails and the landing site keep plain corners.
 - **Semantic tokens are CSS variables** defined once in `globals.css` for `:root` (light) and
   `.dark` (dark). Because tokens flip with the theme, new components need **no `dark:` variants**
   except for genuinely asymmetric cases (e.g. shadows that only exist in light mode).
-- **Exact token values are locked** in the "Theme tokens" table. Brand anchor: Asetta amber
-  (`#D97706` light, `#F59E0B` dark) as `--primary`.
+- **Exact token values are locked** in the "Theme tokens" table. Amber is Asetta's own color: the
+  default, the logo and the emails.
 - **No legacy styling.** The old `light-*`/`dark-*` token families and the `.btn-*`/`.input`/
   `.form-*`/`.card*`/`.badge*`/`.modal-*` utilities no longer exist; reintroducing any of them is
   a regression. Reach for a semantic token or a `ui/` primitive. What `globals.css` holds is
-  intentional: semantic tokens, the type roles, the radius/shadow/font/animation `@theme` scales,
+  intentional: semantic tokens, the type and corner roles, the shadow/font/animation `@theme` scales,
   safe-area utilities, scrollbar styling, the roles of bare headings (those typed in a note), and
   the SVG logo filters.
 
@@ -447,6 +489,10 @@ focus rings and shadows. Emails and the landing site keep plain corners.
   purpose: System is an explicit opt-in, so no existing user's appearance changes without their
   action. When rendering UI keyed off the selected theme, guard the highlight with a mounted flag
   (theme is undefined pre-hydration) but always render the controls so layout doesn't shift.
+- **The color applies and is kept the same way** (`AccentPicker`, under the theme in Settings):
+  `setAccentWithTransition` (`utils/theme.ts`) sets `data-accent` on `<html>` and saves it in this
+  browser, like the theme. A script in `_document` puts it back before the first paint, so a page
+  never flashes amber. An element with its own `data-accent` takes that color (the swatches).
 - **Never** read/write theme localStorage directly and **never** touch
   `document.documentElement.classList` manually; `useTheme()` from next-themes is the only API.
 - A surface that is deliberately the same in both themes (e.g. the auth brand panel) opts in by
@@ -489,8 +535,8 @@ for Safari, and the PR says so.
 
 **Placement rule for the theme control** (founder decision): the light/dark
 `ThemeToggle` is on auth pages only; inside the app, theme lives ONLY in Settings, Display
-(the Light/Dark/System selector), not in the header or user menu. Theme is a set-and-forget
-preference, not a daily control.
+(the Light/Dark/System selector, the color under it), not in the header or user menu. Both are
+set-and-forget preferences, not daily controls.
 
 **Selector pattern** (founder decision): context switchers (semester, and future
 course/term pickers) are a single dropdown control: current value + options, the selected one
@@ -502,42 +548,68 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### The chrome
 
-- **One bar anchors the app** on `bg-background` (no chrome surface; tone separation), inside
-  the `max-w-7xl` container: greeting · semester switcher · spacer · primary "Add assessment"
-  CTA · user menu (avatar + chevron). No in-app branding: the wordmark lives on auth pages
-  only (founder decision; the marketing site owns the brand).
-- **The greeting is body text** (`font-medium`), one line, the student's first name, computed at
-  render (no timers), with a hidden-on-mobile ` · {date}` suffix in muted. It is the bar's, never
-  the screen's title, and it gives way first when the bar is narrow.
-- **Desktop tabs are text-only underline tabs**: inactive `text-muted-foreground font-medium`,
-  active `text-foreground font-semibold` + 2px `border-primary` underline (the amber selection
-  language, not a decorative border). `role="tablist"`, `min-h-11` targets.
-- **Mobile navigation is a fixed bottom bar**: 4 items, `size-5` icon over a `text-meta` label,
-  active `text-primary`; surface `bg-card shadow-soft` with `pb-safe`, z-40 (below the overlay
-  recipe's z-150). Content keeps matching bottom padding (`pb-24`) so nothing hides behind it.
-- **Actions never pose as navigation**: "Add" is the chrome's primary CTA, not a fifth tab.
+- **The sidebar frames the app from `lg` up** (founder call; `layout/Sidebar`): the semester switcher,
+  the four places (Assessments first, since the app opens there), and the student's menu at the
+  bottom. No greeting and no in-app branding: the wordmark lives on auth pages only (founder
+  decision; the marketing site owns the brand).
+- **The sidebar is its own surface, tinted with the student's color** (founder call; `sidebar-tint`):
+  7% of it in the page's background, so it stands apart from the panels without a border. The utility
+  also sets `--secondary` and `--accent` there, so a button or a hover on it takes more of the same
+  tint instead of gray. What opens from it (menus, the semester dialogs) is portaled out, or it would
+  take on the tint too.
+- **It collapses to a rail of icons** (founder call), kept in this browser (`sidebarCollapsed`). Each
+  icon shows its name beside it on hover and focus (`RailLabel`), which is also its accessible name.
+  It changes at once, with no slide. `AppShell` sets `--sidebar-width`; anything that lines up with
+  the sidebar (the save bar) uses that, never a number.
+- **Pages use the whole width** (founder call): no max width on the content. A tab fills a wide screen
+  by changing its layout, never by stretching one column: the list shares the width between its
+  columns, course cards fit as many as there is room for, and the Add tab and Settings go to two
+  columns. Nothing a student reads across (a label and its control) sits more than a column apart.
+- **Below `lg`** (`AppShell`), a bar with the semester, "+" and the avatar, and a fixed bottom bar with
+  the same four places (`BottomNav`: `size-5` icon over a `text-meta` label, `bg-card shadow-soft`,
+  `pb-safe`, z-40, below the overlays' z-150). Content keeps `pb-24` so nothing hides behind it.
+- **Both navigations are a `nav` of buttons** from one list (`layout/navigation.ts`), the open one
+  marked `aria-current="page"`: in the sidebar a raised `bg-card` item, semibold, its icon in the app's
+  color. One course's
+  assessments count as Courses, as their breadcrumb says.
+- **"Add" is the panel's primary action, not a place.** `PanelHeader` puts it in the same corner of
+  every tab, except the Add tab itself.
+- **Every signed-in page uses `AppShell`.** Settings gets its semester from `?semester=` (`UserMenu`
+  adds it), so the sidebar keeps showing it and leads back to it.
 - **The statistics are one quiet strip** (Settings turns them on): six counts on one card, the label
   in `text-meta`, the number in `text-item`, so they never outrank the tab's title.
-- **Chrome spacing**: the content wrapper under the bar uses `pt-2` so the bar and tab row read
-  as one chrome unit; content below separates with `mt-6` steps. Safe-area top offset lives on
-  the header (`mt-safe`), not the content wrapper.
 
 ### Assessments table
 
-- **The list reads in the order a student asks** (`AssessmentRow`): what it is (the name, its course
-  under it), when it is due, then its weight, status and actions. The due column leads with what the
-  date means ("Due tomorrow", tinted by `urgencyTextClass`) and puts the date under it.
-- **"To do" comes before "Done"** (`groupByProgress`): open work soonest first, then finished work
-  latest first, its names and dates muted.
-- **One grid template, three consumers.** The desktop column tracks live in
-  `tables/assessments/tableGrid.ts` (`assessmentGridClass(showWeight)`); the group headers, read
-  rows and edit rows must all consume it. Never re-declare columns, or labels drift off their data.
-  Columns: checkbox · task · due · (weight) · status · actions. Only the first group's header names
-  them (`GroupHeader`); the actions column has no label, and weight is right-aligned `tabular-nums`.
-- **Where every row is in one course, the rows don't repeat it** (`isOneCourse`).
-- Rows are tonal cards (`rounded-xl bg-secondary/50`), `p-4` on phones, tightened to `lg:py-3` on
-  desktop. On phones everything in a card shares its left edge: the checkbox sits by the menu.
+- **The list reads in the order a student asks** (`AssessmentRow`): what it is, for which course, when
+  it is due, then its weight, status and actions. The due column leads with what the date means ("Due
+  tomorrow", tinted by `urgencyTextClass`) and puts the date under it. Finished work is muted.
+- **One menu holds both what the list shows and its order** (founder call; `ViewMenu`, kept by
+  `useTableSettings`): "Show" (all tasks, to do, overdue, due this week, done) and "Sort by" (due date,
+  course, weight). Its button names the filter, and the sort when it isn't the due date ("To do, by
+  course"). Chronological is the default and the order inside every other sort
+  (`arrangeAssessments`). A sort by something the rows don't show isn't offered.
+- **The line under the title says what needs the student now**: "1 overdue, 3 due this week"
+  (`PanelHeader`'s `summary`), from the same rules as the filters of those names.
+- **One grid template, two consumers.** The desktop column tracks live in
+  `tables/assessments/tableGrid.ts` (`assessmentGridClass(columns)`); the headers, read and rows
+  must both consume it. Never re-declare columns, or labels drift off their data. Columns:
+  checkbox · task · course · due · (weight) · status · actions, every one left-aligned with the same
+  gap, so the eye moves in even steps. The task takes the spare width, the course some of it, and no
+  column sits alone across a gap. In a narrow list the course goes under the task (`taskCellClass`).
+- **The list is laid out by its own width, not the window's**: `list-sm:`, `list-md:` (columns),
+  `list-lg:` (the course's own) and `list-xl:` (columns that share a wide screen) are container
+  variants in `globals.css`, because the sidebar takes 240px the window's
+  width doesn't show. Dialogs stay outside the container, which would trap them.
+- **The rows don't repeat a course their heading names** (one course's view, or "By course").
+- Rows are tonal cards (`rounded-card card-p-4 bg-secondary/50`), tightened to `py-3` in columns. On phones everything in a card shares its left edge: the checkbox sits by the menu.
 - **A date in a list comes from `formatDue`** (`utils/dateUtils.ts`): no year when it is this year's.
+- **An assessment is edited in its place in the list, never in a pop-up** (founder call;
+  `AssessmentEditForm`). The row opens into a labeled form on a raised card (`bg-card shadow-lg`, a
+  faint ring), not `bg-popover`, whose dark gray hides the fields. The name has the focus, Enter saves, Escape cancels,
+  and closing puts the focus back on the row's menu. It owns its draft; what may be saved is
+  `checkEdit` (`utils/assessmentEdit.ts`). A wrong field says so under itself, and a refused save keeps
+  the form open with what was typed.
 - **A note is read and written on its row, never in a pop-up** (founder call; `RowNote` and
   `NoteEditor` in `tables/assessments/`). Closed, it shows its first two lines as plain text
   (`notesText`), so a long note never makes a long row; a click anywhere on it opens the editor in
@@ -548,19 +620,19 @@ never duplicated into component state (duplicating it caused a flicker on switch
 - **List rows hover with `transition-colors hover:bg-accent/50`**, the shared row-hover recipe
   (grades breakdown, assessment rows, overlay list rows). Full `hover:bg-accent` is reserved
   for clickable *cards* that navigate (course cards).
-- **The filter groups by what is left to do** (the founder's call): "To do" is Not started and
-  In progress, "Done" is Submitted and Missed, so a missed assessment never clutters the to-do
-  list and no filter called "Submitted" lists a Missed one (the stats bar's Submitted counts
-  Submitted only). The rule is `matchesAssessmentFilter` (`utils/semesterAssessments.ts`); the
-  stored keys (`not_submitted`, `submitted`) are older than the labels and stay, so a student's
-  saved filter carries over.
+- **The filter asks what is left to do** (the founder's call): "To do" is Not started and In progress,
+  "Done" is Submitted and Missed, so a missed assessment never clutters the to-do list and no filter
+  called "Submitted" lists a Missed one (the stats bar's Submitted counts Submitted only). "Overdue"
+  and "Due this week" split the dated part of To do, and "Due this week" counts what the stats bar
+  does. The rule is `matchesAssessmentFilter` (`utils/semesterAssessments.ts`); the stored keys
+  (`not_submitted`, `submitted`) are older than the labels and stay, so a saved filter carries over.
 - **The course-filtered view titles the panel with a breadcrumb**: "Courses / {course}" as the
   `PanelHeader` title; the parent crumb is a muted text button (`text-muted-foreground
   hover:text-foreground`) that navigates back, the current name truncates. No separate back
   row; `PanelHeader.title` accepts a ReactNode for exactly this.
 - **Urgency labels and tints come from `utils/urgency.ts`** (`daysUntilLabel`,
   `urgencyTextClass`), shared with the course cards; never re-derive the thresholds (3 days or less
-  destructive, 7 or less primary, else neutral).
+  destructive, 7 or less warning, else neutral).
 - **Due dates are local calendar days**: day counts come from `getDaysUntil`
   (`utils/dateUtils.ts`), which counts calendar days in the viewer's timezone (due tomorrow is
   "Due tomorrow" at any hour) and goes negative once the due moment passes. Stored
@@ -585,7 +657,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### Course cards
 
-- A course card is a tonal card (`rounded-xl bg-secondary/50 p-5`, hover `bg-accent`,
+- A course card is a tonal card (`rounded-card card-p-5 bg-secondary/50`, hover `bg-accent`,
   keyboard-activatable) with exactly one emphasized element: the course name (`text-heading`,
   `line-clamp-2`), with a rename pencil that appears on card hover/focus.
 - **A card with its editor open is not a navigation surface**: its click/key
@@ -620,7 +692,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
 - **The picker** (`ui/CourseColorPicker`): a form-native trigger opening the `ui/popover`
   primitive with a react-colorful saturation canvas + hue slider (skinned in
   `styles/color-picker.css`), a hex field, and the preset quick-pick row. The trigger has two
-  variants: `field` (filled-input look: `bg-input` control with a `size-4 rounded-sm` swatch
+  variants: `field` (filled-input look: `bg-input` control with a `size-4 rounded-mark` swatch
   + mono hex text, tonal hover) and `swatch` (compact square for dense rows). **No scaling
   hover effects anywhere** (transform motion on hover reads as jitter; the
   same reason the popover has no entrance animation). Instant-apply: drags commit debounced
@@ -643,9 +715,10 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### Tab panels & empty states
 
-- **Every tab renders inside a uniform panel** (`p-4`, `sm:p-6`) and opens with `ui/PanelHeader`
-  (`{ title, actions? }`): the screen's one `text-title` line, no subtitles (subtitles made header
-  heights inconsistent), on a fixed 40px line so its position is the same on every tab.
+- **Every tab renders inside a uniform panel** (`panel`, `panel-body`) and opens with `ui/PanelHeader`
+  (`{ title, summary?, actions? }`): the screen's one `text-title` line, on a fixed 40px line so its
+  position is the same on every tab. A `summary` under it carries a fact ("1 overdue, 3 due this
+  week"), never a description of the tab.
 - **The calendar's title is its month**, with the arrows beside it; the tab already says "Calendar".
   A day's entry is the assessment's name, with a time only when it isn't 11:59 PM. On phones a day
   shows a dot per assessment, because a name can't fit, and a tap opens the day's list.
@@ -661,7 +734,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### Settings page
 
-- One `max-w-2xl` column of titled groups (Profile, Display, Email reminders, Account) on a single
+- One `max-w-2xl` column (two side by side on a wide screen) of titled groups (Profile, Display, Email reminders, Account) on a single
   scroll. No tab bar. A group is an `h2` over one card (`SettingsSection`) whose rows are divided by
   hairlines (`SettingsRow`: label and description on the left, control on the right; a field or menu
   drops under its label on phones). Never a tinted card inside that card, and no explainer under a
@@ -678,9 +751,9 @@ never duplicated into component state (duplicating it caused a flicker on switch
   Email reminders group and in onboarding's notifications step alike: "Reminders go out at about
   9:30 AM in your time zone". The menu's trigger is `aria-describedby` that line; the custom-days
   row adds only its range ("Choose between 1 and 30 days").
-- Subpages render the slim bar (no semester switcher, no CTA; the greeting stays) plus their
-  own in-page `text-title` ("Settings").
-  Subpages never show the mobile bottom nav.
+- A page outside the dashboard (Settings) keeps the sidebar, with no place marked, and its own
+  in-page `text-title` ("Settings"). On phones it has the top bar without the semester and "+", a way
+  back, and no bottom bar, whose place the save bar takes.
 
 ### Scrollbars
 
@@ -706,7 +779,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
 ### Overlays (the modal recipe)
 
 - Panel: `fixed inset-0 z-150 bg-black/60` backdrop (click closes; panel stops propagation),
-  `max-w-sm rounded-2xl bg-card shadow-lg`; header row = `text-heading` title + ghost X;
+  `max-w-sm surface-30 surface-inset-5 bg-card shadow-lg`; header row = `text-heading` title + ghost X;
   `role="dialog" aria-modal`. **No entrance animation**: overlays appear instantly (pop/scale
   effects read as tacky; founder decision).
 - **Every overlay locks the page with `useScrollLock`** (`hooks/useScrollLock.ts`; pass `isOpen`
@@ -721,8 +794,9 @@ never duplicated into component state (duplicating it caused a flicker on switch
   separate floating input), and exactly ONE control leads there (a single "Manage semesters"
   item, never two menu entries opening the same surface). Auto-focus the create input only when
   the list is empty.
-- Lists inside overlays sit on a `bg-secondary/50 rounded-xl` tonal container, rows on the shared
-  row-hover recipe (`hover:bg-accent/50`) with ghost icon actions (pencil/trash), "Current"/status
+- Lists inside overlays are cards on the dialog itself (`rounded-card card-p-3 bg-secondary/50`,
+  `gap-1.5`), never a tinted box of cards, with the shared row-hover recipe (`hover:bg-accent/50`)
+  with ghost icon actions (pencil/trash), "Current"/status
   chips as `bg-primary/10 text-primary` pills. Read-only status chips reuse `statusTintClasses`
   exported from `StatusSelect`; never re-derive the tint mapping.
 - Confirmation dialogs are `common/ConfirmationModal` (recipe panel, ghost Cancel + filled
@@ -746,13 +820,13 @@ never duplicated into component state (duplicating it caused a flicker on switch
   Copy follows "Surface language". Course color dots stay out of email (see Course colors).
 - **Mail clients are not browsers**: table layout, light theme as inline styles (some clients
   strip `<style>`); the `<style>` block only adds the dark theme via `prefers-color-scheme`
-  (Apple Mail) and the Apple data-detector reset. Colors are the theme tokens: light inline, dark
-  in the media query. Light/dark follows the reader's mail app, never the Asetta theme setting
+  (Apple Mail) and the Apple data-detector reset. Colors are the theme tokens in amber,
+  whatever color the student gave the app: light inline, dark in the media query. Light/dark follows the reader's mail app, never the Asetta theme setting
   (the Gmail apps invert on their own; Gmail web is always light).
 - **Type**: Manrope (loaded from Google Fonts, Outlook guarded) first in a system stack; Apple
   Mail and iOS Mail show it, Gmail and Outlook never load web fonts and fall back. Email has its own
   sizes: 20px heading, 16px assessment name, 14px body, 12px footer.
-- **Logo**: `public/images/email-logo.png`, the mark in `--primary` amber on transparent, 84px
+- **Logo**: `public/images/email-logo.png`, the mark in Asetta's amber on transparent, 84px
   shown at 28px beside the live-text wordmark (Gmail doesn't render SVG). Regenerate it from
   `Asetta_Logo.svg` if the mark changes.
 - **Escape every user value** with `utils/escapeHtml.ts` in HTML; collapse whitespace in

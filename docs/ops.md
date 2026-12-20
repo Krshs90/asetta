@@ -255,6 +255,12 @@ answers 400; the app's `postUploadForm` adds it. The browser pane can't pick loc
 PDF in the page, set the file input through a `DataTransfer`, and dispatch `change`. Point `TEMP` and
 `TMP` at an empty folder to watch formidable's files; none should be left after a request.
 
+**Firefox, WebKit (for Safari) and contrast.** Install `playwright-core` and `axe-core` in a folder
+outside the repo; `playwright-core@1.52.0` drives the browsers already in `%LOCALAPPDATA%\ms-playwright`.
+Set the cookie above on the context, sign in with the emulator's test user, and run axe's
+`color-contrast` rule in the page on each tab, theme and color. WebKit reports a page error for every
+Firestore connection a navigation cuts; those aren't the app's.
+
 **Counting reads.**
 
 - The browser's: use a production build (development's StrictMode runs effects twice) and the
@@ -356,6 +362,13 @@ go to the founder's own address only, with the founder's approval.
   (A25). The repo's agent rules are the root `CLAUDE.md`, with a root `AGENTS.md` pointing there.
 
 ## The Windows dev machine
+
+- **One dev server per folder.** A second `next dev` or a `next build` in `apps/web` writes to the same
+  `.next` as the one already running, which then fails with "Firebase App named '[DEFAULT]' already
+  exists" until it is restarted. Check ports 3000 and 3001 first. If the founder's server is up, test
+  from a copy: mirror `apps/web` to `apps/web-check` without `.next`, `.env.local` and its own
+  `package.json` (a second workspace with that name breaks npm), keep `node_modules` whole, and run
+  `node node_modules/next/dist/bin/next dev --turbopack -p 3010` there. Delete the folder afterwards.
 
 - **Stop every dev server before any `npm install`, `node_modules` operation or build.** File
   locks cause EPERM failures. Check with `Get-Process node`, and tell a dev server from the
