@@ -518,25 +518,25 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Focus:** `--ring` is neutral in both themes (3.8:1 or better on every surface), text fields get a 1px ring, and an open status menu no longer rings its chip.
   - **Settings:** four groups of rows in place of cards inside cards; picked settings apply at once; typed ones save from one floating bar, which replaced two Save buttons; the password link and Log out (the founder's 2026-10-30 call in A121). The page went from 2,018px to 1,646px with reminders on. "Back to dashboard" works in a tab opened from a reminder email. Closes A134 and Settings' half of A135.
 
-- [x] **A103 · The calendar's assessment count badge is amber** · S · risk L · UI · found during B22 (done 2026-12-19)
+- [x] **A103 · The calendar's assessment count badge is amber** · S · risk L · UI · found during B22 (done 2026-12-19, PR #39)
   - **Shipped (A140):** the badge is gone: a day's entries already say it has some, and "2 more" says how many don't fit.
   - **Where:** the count badge beside each day number in `apps/web/src/components/calendar/CalendarGrid.tsx` (`bg-primary/10 text-primary`). The same 10% amber tint is on the icon tile of the onboarding step headers (`UploadStep`, and likely the other steps).
   - **Problem:** "Surface language" in `standards.md` keeps amber for primary buttons, the logo, links, focus rings and today's date. The badge uses it as decoration, and beside today's solid amber circle (A86) it puts two ambers in today's cell.
   - **Fix:** a neutral badge (a `secondary` fill with `muted-foreground` text, for example), checked in both themes. B23 answered the onboarding icon tiles: drop them (A108).
 
-- [x] **A66 · Dark `--border` differs between `globals.css` and the token table** · S · risk L · found during A65 (done 2026-12-19)
+- [x] **A66 · Dark `--border` differs between `globals.css` and the token table** · S · risk L · found during A65 (done 2026-12-19, PR #39)
   - **Shipped (A140):** the token table in `standards.md` now says `#333333`, the value `globals.css` has always had.
   - **Where:** `.dark` in `apps/web/src/styles/globals.css` (`--border: #333333`); the "Theme tokens" table in `apps/web/standards.md` (`#2E2E2E`).
   - **Problem:** the code ships `#333333`, the same value as `--accent`, so dark row dividers match the hover tone; the table says `#2E2E2E`. standards.md says the two never drift.
   - **Fix:** the founder picks the intended value; make both files match and check the dark dividers.
 
-- [x] **A133 · The Add tab's "Clear files" spills out of its panel at 320px** · S · risk L · UI · found during B25 (A21's check) (done 2026-12-19)
+- [x] **A133 · The Add tab's "Clear files" spills out of its panel at 320px** · S · risk L · UI · found during B25 (A21's check) (done 2026-12-19, PR #39)
   - **Shipped (A140):** the row wraps, and shows only once a file is picked. The file list names its phone column, so a long file name no longer stretches the page.
   - **Where:** the button row under the file list in `apps/web/src/components/forms/UploadForm.tsx` (`Extract assessments`, `flex-1`, beside `Clear files`).
   - **Problem:** with a file listed, at 320px the row is wider than the panel: "Clear files" ends past the card's right edge (the page itself doesn't scroll sideways). At 375 and 390px it fits. The markup is older than B25.
   - **Fix:** let the row wrap or stack on narrow screens (`flex-wrap`, or the Extract button full width with Clear below it), or fold it into A120's Add tab redesign. Check at 320px with a file listed, in both themes.
 
-- [x] **A140 · Visual hierarchy: type roles and reading order on every screen** · L · risk M · UI · the founder's request (2026-12-19) (done 2026-12-19)
+- [x] **A140 · Visual hierarchy: type roles and reading order on every screen** · L · risk M · UI · the founder's request (2026-12-19) (done 2026-12-19, PR #39)
   - **Problem:** 230 sizes picked by hand in 60 files. Measured on the rendered screens: the loudest text on every tab was six counts at 24px over a 20px title; a form's label was 14px and what is typed in it 16px; in an assessment's row the status, course, name and date were all 14px with the name third; "Overdue" and the calendar's entries were 12px.
   - **Sizes:** seven roles in `globals.css` (`text-title`, `text-heading`, `text-item`, `text-body`, `text-meta`, `text-figure`, `text-hero`), larger on touch, and Tailwind's own sizes removed. `styles/typeRoles.test.ts` fails on a raw size; `cn()` knows the roles.
   - **Order:** assessments read name, course, due, weight, status, with open work before finished work (`groupByProgress`) and no year on this year's dates (`formatDue`); a course card reads name, next due, progress; the calendar's title is its month and its entries are names; the Add tab names its two ways in and hides "Extract assessments" until a file is picked; the statistics are one strip under the title's weight; onboarding's headings lead, without the icon tiles.
@@ -1569,7 +1569,7 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - Not checked: Firefox, Edge, Safari, a real phone, a Google-only account (its Password row is hidden by `providerData`).
 - **Gotcha:** clicking an element by reference scrolls it into view first, so measure movement in page coordinates (`y + scrollY`), not window ones.
 
-### 2026-12-19 · the founder's request: visual hierarchy, and every doc checked (A140, A66, A103, A133) (`feat/visual-hierarchy`)
+### 2026-12-19 · the founder's request: visual hierarchy, and every doc checked (A140, A66, A103, A133) (`feat/visual-hierarchy`, PR #39)
 
 - **A140, A66, A103 and A133 done.** Parts of A101, A106, A108, A109, A110, A111, A116, A117, A118 and A120 went with them; those items now list only what is left.
 - **Docs:** every path named in them checked against the repo. `docs/ops.md` pointed at 29 scratch scripts `npm ci` had deleted, and had the wrong Node and npm: its testing section is now a recipe that stands on its own. The live Firestore rules were read and do what `firestore.rules` does. `docs/AUDIT.md` lost its "Done" list (the archive has every item in full) and holds open work only. `standards.md`: "Type ramp" became "Type roles", and the table, course card, tab panel, chrome and theme sections follow the new screens.
