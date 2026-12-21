@@ -114,6 +114,11 @@ All new code follows these.
   `uploadUsage/{uid}_{day}`), or into a user-doc
   field the rules leave out of the client's list (`verifiedEmail`). Client-writable fields on the
   user doc are never trusted as a server guard.
+- **Everything stored for a uid is deleted with the account** (`lib/accountDeletion.ts`): the user
+  doc's tree, the docs whose ID is the uid (`singleAccountDocPaths`) and those whose ID starts with
+  `{uid}_` (`UID_PREFIXED_COLLECTIONS`). A new collection keyed by the uid joins one of those lists
+  in the same change, or deleted accounts leave it behind. Key such docs by the uid, or by `{uid}_`
+  and more; never by a value the deletion can't find from the uid.
 - **Email goes only to an address its owner proved**: reminders use the chosen `email` only
   when it is the account's own or equals `verifiedEmail` (`utils/notificationEmail.ts`), else the
   account email. Addresses saved before the confirm link existed count as confirmed (set once by
@@ -822,6 +827,15 @@ never duplicated into component state (duplicating it caused a flicker on switch
   hairlines (`SettingsRow`: label and description on the left, control on the right; a field or menu
   drops under its label on phones). Never a tinted card inside that card, and no explainer under a
   group's title: the rows explain themselves.
+- **A student deletes their own account** (the founder's call; Account, last row). `DeleteAccountDialog`
+  says what goes, asks for a fresh sign-in (the password, or Google's own window for an account
+  without one) and the word "delete" typed out (`isDeleteConfirmed`: case and spaces don't count).
+  The route (`pages/api/account/delete.ts`) refuses a sign-in older than 5 minutes
+  (`isRecentSignIn`), deletes the data first and the sign-in last, so a failure part way leaves an
+  account that can try again, and the client then signs out and loads `/`. The dialog is portaled to
+  `document.body`, because Settings is one form and a form can't hold another. Any other open
+  session signs itself out when its user doc disappears (`listenToUserDoc`): its token works for
+  up to an hour, and a save in that time would make a new doc for an account that no longer exists.
 - **Avatars are initials only** (founder call): `ui/Avatar` renders the first letter
   of the display name. No photo uploads and no icon picker.
 - **Everything that is picked applies at once** (theme, switches, reminder timing): the controls
@@ -907,7 +921,9 @@ never duplicated into component state (duplicating it caused a flicker on switch
   brought the student there (then it waits for them, and Escape closes it).
 - Confirmation dialogs, where a step can't be undone (leaving onboarding, deleting a semester), are
   `common/ConfirmationModal` (recipe panel, ghost Cancel + filled confirm; `variant="danger"` maps to
-  the destructive button). No decorative icons in confirmations.
+  the destructive button). No decorative icons in confirmations. Deleting the account is the one
+  that asks for more than a click, so it has its own dialog on the same recipe
+  (`settings/DeleteAccountDialog`, "Settings page").
 - Modals that must escape a legacy stacking context (`ExtractionSuccessModal`,
   `ApiLimitReachedModal`) portal to `document.body`; recipe `z-150` still applies.
 - Content-listing overlays (e.g. `DayDialog`) may widen to `max-w-lg`; `max-w-sm` is the

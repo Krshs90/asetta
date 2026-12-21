@@ -153,11 +153,10 @@ const SECTIONS: LegalSectionData[] = [
     title: "Termination",
     body: (
       <p>
-        You may stop using Asetta at any time, and ask us to delete your account by emailing us with
-        "Privacy Request" in the subject line, as the Privacy Policy describes. We may suspend or
-        terminate accounts that violate these terms, after reasonable notice where practical.
-        Sections covering content ownership, liability limits, and governing law survive
-        termination.
+        You may stop using Asetta and delete your account at any time in Settings, under Account,
+        which deletes everything in it at once. We may suspend or terminate accounts that violate
+        these terms, after reasonable notice where practical. Sections covering content ownership,
+        liability limits, and governing law survive termination.
       </p>
     ),
   },

@@ -197,8 +197,9 @@ const SECTIONS: LegalSectionData[] = [
         />
         <Callout title="How to exercise your rights">
           <p>
-            Email us at {CONTACT_EMAIL} with "Privacy Request" in the subject line. We'll respond
-            within 30 days as required by law.
+            Delete your account yourself in Settings, under Account: everything is deleted at once.
+            For anything else, email us at {CONTACT_EMAIL} with "Privacy Request" in the subject
+            line. We'll respond within 30 days as required by law.
           </p>
         </Callout>
       </>
@@ -211,7 +212,7 @@ const SECTIONS: LegalSectionData[] = [
         items={[
           "Academic data: kept while your account is active",
           "Uploaded files: deleted as soon as they are read, and never kept longer than 24 hours",
-          "Account deletion: all data permanently removed within 30 days",
+          "Account deletion: everything is deleted at once, from Settings (by email request, within 30 days)",
           "Usage analytics: anonymized after 2 years",
           "Google Analytics data: automatically deleted after 14 months",
         ]}
