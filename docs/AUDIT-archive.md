@@ -24,6 +24,7 @@ New session log entries go at the bottom.
 | D15 | Each tab opens with its name in large type ("Assessments"), which the sidebar already marks. Keep it, or let the summary line lead? | How B26 treats `PanelHeader` | **Drop it on wide screens** (2026-12-20). The sidebar names the tab, so from `lg` up the name is for screen readers and the summary line leads; phones, the Add tab and a course's page keep it on screen. |
 | D16 | Courses in the sidebar: the Courses item opens to list each course, and a course opens a page of its own? | A new course page | **Yes, as drafted** (2026-12-20). Courses opens to list the courses with their overdue counts; each course's page has its grade and its assessments, and the Grades tab is gone. |
 | D17 | A summary dashboard as the first page? | A109 (where the statistics go), A121 (which switches stay) | **What's next, with the week ahead as a strip of days and the workload by week as a chart** (2026-12-20): overdue work, the week ahead, each course against its target, and the term's weight by week. It is the first page, and the statistics strip is gone. |
+| D18 | Open source: which license, what about the name and logo, and do contributors sign anything? | B30 | **AGPL-3.0 (`AGPL-3.0-only`), the name and logo reserved, no contributor agreement** (2026-12-21). AGPL makes anyone who hosts a changed Asetta share the changes; MIT would allow closed copies. It can be loosened later while the code is all the founder's; once others contribute, a license change needs each one's consent, which is the price of having no agreement. "Only", not "or later": the narrower grant, for the same reason. |
 
 ## Done items
 
@@ -828,11 +829,15 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Done when:** a student can delete their account from Settings, nothing keyed by their uid remains in Firestore or Auth, and the rules suite and tests pass.
   - **Shipped:** Account's last row in Settings opens `DeleteAccountDialog`: what goes, the password (or Google's window for an account without one), and "delete" typed out. `pages/api/account/delete.ts` checks the token (revocation included) and a sign-in under 5 minutes old, then `deleteAccountData` (`lib/accountDeletion.ts`) deletes the user doc's tree, `welcomeEmails/{uid}`, `emailVerifications/{uid}` and every `uploadUsage` and `notifications` doc whose ID starts with `{uid}_`, then the Auth user. A failed delete in the batch fails the request, so it can be tried again. The client signs out and loads `/`; any other open session signs itself out when its user doc disappears. The privacy policy, terms and FAQ now say it happens in Settings, at once.
 
-- [x] **A147 · Reminders go out hours after 9:30** · S · risk L · test-first · found 2026-12-21 while checking the repo for open sourcing (done 2026-12-21)
+- [x] **A147 · Reminders go out hours after 9:30** · S · risk L · test-first · found 2026-12-21 while checking the repo for open sourcing (done 2026-12-21, PR #47)
   - **Shipped:** a `reminders` schedule in `apps/web/vercel.json` (Vercel Schedules, `0,30 * * * *`, GET), which Hobby allows every 15 minutes and starts within 15 minutes. The daily Vercel cron and the GitHub workflow stay as backstops (A148 retires the workflow). A test holds the schedule to a run within 15 minutes of 9:30 in every IANA time zone.
   - **Where:** `.github/workflows/reminders.yml`, the only trigger that ran more than once a day.
   - **Problem:** GitHub drops most scheduled runs of a busy cron expression. From 2026-10-12 to 2026-12-21 it started 266 of about 3,384 (3.8 a day; median gap 5.6 hours, longest 26.6), so a Toronto reminder went out a median of 3.5 hours late, 7 at worst, and within an hour on 9 of 71 days. All 266 runs succeeded, so nothing looked wrong: a run that never starts reports nothing.
   - **Fix:** a trigger that holds its schedule, with no new account or secret.
+
+- [x] **A149 · License the repo** · S · risk L · the founder's request (2026-12-21) (done 2026-12-21, PR #48)
+  - **Shipped:** `LICENSE` (AGPL-3.0, GNU's text unedited), `AGPL-3.0-only` in the three `package.json` files, and "Contributing" and "License" in `README.md`, which reserve the name and logo (D18). The founder's Gmail address stays the project's contact address (their call): there is no `asetta.me` mailbox.
+  - **Problem:** the repo has been public since the start with no license, so nobody could legally reuse the code or build on it.
 
 ## Baselines as recorded
 
@@ -2006,7 +2011,7 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
 - **Not checked:** a production build's `/` landing on the marketing site after deletion (it redirects there only with `VERCEL_ENV` set); a real Google account.
 - **Gotcha:** Settings is one `<form>`, so a dialog with a form of its own has to portal out of it, and its submit still bubbles through the portal to Settings' `onSubmit` in React's tree: stop it there too.
 
-### 2026-12-21 · the founder's request: reminders on time (A147) (`fix/reminder-schedule`)
+### 2026-12-21 · the founder's request: reminders on time (A147) (`fix/reminder-schedule`, PR #47)
 
 - **Done:** A147. New: A148 (retire the GitHub workflow once the schedule has proved itself).
 - **How it was found:** the run list on GitHub, not a report or an error. The late runs were measured against each day's 9:30 in Toronto, counting the 21:00 UTC Vercel cron as a run.
@@ -2014,3 +2019,10 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
 - **Timing now:** a run starts between :00 and :15 or :30 and :45, so two runs are 15 to 45 minutes apart. A failed send still waits 20 minutes, so its retry can land in the second run after it.
 - **Checks:** the new test failed first on the old config, and again on an hourly schedule; `vercel.json` is valid against Vercel's published schema.
 - **Not checked:** a real run. Schedules start when a production deploy goes live, and a preview's copy starts switched off. After the merge: Observability, Schedules in the Vercel dashboard, and `runs` in the day's `cronRuns` doc.
+
+### 2026-12-21 · the founder's request: open source, first step (A149) (`docs/open-source-license`, PR #48)
+
+- **Done:** D18 answered; A149. New: A150 to A153, as batch B30.
+- **What changed:** `LICENSE` (GNU's text, unedited), the `license` field in the three `package.json` files and the lockfile, and "Contributing" and "License" sections in `README.md`, with what the license leaves out. The README's advice to protect `main` became a fact: a ruleset requires a pull request and `verify`.
+- **What the audit found:** the repo has been public since the start with no license, so nobody could legally reuse it. Every version of every file in all 595 commits was searched for key and password patterns (with a planted key to prove the search works): none. No installed dependency's license conflicts with AGPL-3.0.
+- **Not checked:** the Vercel settings A151 lists, which the Vercel MCP doesn't show.

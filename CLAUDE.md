@@ -25,7 +25,8 @@ Each fact has one home. Link to it; don't restate it.
 
 | Doc                      | Holds                                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
-| `README.md`              | For humans: what Asetta is, layout, first-time setup.                                       |
+| `README.md`              | For humans: what Asetta is, layout, first-time setup, contributing, the license and what it leaves out (the name and logo). |
+| `LICENSE`                | The AGPL-3.0 text, word for word. Never edit it.                                            |
 | `CLAUDE.md`              | This file: layout, commands, the verification loop, cross-app links, global and writing rules. |
 | `AGENTS.md`              | Points other agent tools to this file.                                                      |
 | `apps/web/CLAUDE.md`     | Platform: where things live, how to verify a UI change.                                     |

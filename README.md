@@ -76,7 +76,25 @@ The full command list and the verification loop (lint, format, copy check, typec
 - **Deploys**: two Vercel projects, `asetta` (`apps/web`) and `asetta-landing` (`apps/landing`), both connected to this repository. A push to `main` deploys both to production; other branches get preview deployments with their own URLs. Details in `docs/ops.md`.
 - **CI**: GitHub Actions (`.github/workflows/ci.yml`) runs one job, `verify`, on every push to `main` and every pull request: install, then the verification loop from `CLAUDE.md`. The build uses harmless placeholder Firebase values; real credentials stay in Vercel.
 - **Reminders**: a Vercel schedule (`apps/web/vercel.json`) calls `/api/cron/notifications` every 30 minutes, so reminders go out shortly after 9:30 in each user's time zone. A daily Vercel cron and GitHub Actions (`.github/workflows/reminders.yml`) are the backstops. Details in `docs/ops.md`.
-- **Recommended**: protect `main` (GitHub, Settings, Branches) by requiring the "CI / verify" check, so nothing broken can be merged and auto-deployed.
+- **`main` is protected**: changes land through a pull request with the `verify` check passing.
+
+## Contributing
+
+Issues and pull requests are welcome. Open an issue before anything bigger than a small fix, so we can agree on the approach first.
+
+- Read `CLAUDE.md` for the checks and the writing rules, and `apps/web/standards.md` before changing the platform.
+- The marketing site runs with no accounts. The platform needs your own Firebase project for now ("Getting started").
+- A contribution is licensed under the same terms as the rest of the code. There is no contributor agreement to sign.
+
+## License
+
+Copyright (C) 2025 Psalm Eleazar Videna and the Asetta contributors.
+
+Asetta's code is free software under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). You can use, change and share it. If you run a changed version that people use over a network, you must offer them its source code.
+
+**The name and the logo are not included.** The license covers the code, not the Asetta name, the logo, the app icons (`apps/*/public/images/` except `product/`) or the link preview image (`apps/landing/public/og.png`). All rights to them are reserved. You can say that your project is based on Asetta, but a version you publish needs its own name, logo and icons.
+
+`.claude/skills/impeccable/` is third-party code under its own license (Apache-2.0, in that folder).
 
 ## Let's connect
 
