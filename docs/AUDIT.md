@@ -46,7 +46,6 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 
 | Order | Batch | Items | Theme | Why here |
 | --- | --- | --- | --- | --- |
-| any | | A129 | Self-serve account deletion | The privacy policy already promises it. Server code and a Settings section in the Account group; the founder will schedule it. |
 | 1 | B26 | A146, then A99 on a real Mac and phone | UI/UX implementation | B26 shipped in PRs #35 to #42 (the archive has each item): what is left is onboarding's upload and the checks only real devices can make. Each change checked in both themes, at 320 to 390px, in Chromium, Firefox and WebKit. |
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
@@ -82,12 +81,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Fix:** the consent box above the drop zone and the start on pick, as `UploadForm` does. Both forms use `useSyllabusUpload` (A21), so only the onboarding form's markup and its start change.
 
 #### Found in B23, outside the UI work
-
-- [ ] **A129 · A student can't delete their account, though the privacy policy says they can** · M · risk M · test-first · found in B23 · the founder's call (2026-10-30): build it
-  - **Where:** a new server route (for example `pages/api/account/delete.ts`) with the admin SDK; a "Delete account" section at the bottom of Settings (`components/settings/`); the landing's privacy page (`apps/landing/src/pages/privacy.tsx`) only if the promise changes.
-  - **Problem:** the privacy policy lists "Delete your account and all associated data" among a student's rights and says account data is "permanently removed within 30 days" of deletion, but the platform has no way to ask for it; a student's only route is emailing the founder.
-  - **Fix:** a "Delete account" button in Settings opens a confirmation that names what goes (semesters, assessments, notes, grades, reminders) and asks the student to type "delete". The route authenticates first (standards.md, "API routes"), requires a recent sign-in (`auth_time` within a few minutes, or the client re-authenticates first), deletes `users/{uid}` with every subcollection (`recursiveDelete`), the server-only docs keyed by the uid (`welcomeEmails`, `emailVerifications`, `uploadUsage/{uid}_*`, `notifications` records), then the Auth user, and logs failures with the uid only. The client signs out and lands on the marketing site. Test the deletion list on the emulators: a seeded user with every kind of doc leaves nothing behind.
-  - **Done when:** a student can delete their account from Settings, nothing keyed by their uid remains in Firestore or Auth, and the rules suite and tests pass.
 
 ### Cleanup
 
@@ -284,8 +277,8 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
-- `apps/web` build (Next 15.5.27, after `feat/ui-sweep`'s Overview and course pages, 2026-12-20): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 278, `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
-- Tests (after `feat/ui-sweep`'s Overview and course pages, 2026-12-20): 41 suites, 1,137 tests per zone, all passing (2,274 across the two zones; the letter and GPA tests went with them). The rules suite (`npm run test:rules`): 46 cases.
+- `apps/web` build (Next 15.5.27, after `feat/account-deletion`, 2026-12-21): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
+- Tests (after `feat/account-deletion`, 2026-12-21): 44 suites, 1,175 tests per zone, all passing (2,350 across the two zones). The rules suite (`npm run test:rules`): 46 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.

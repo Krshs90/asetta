@@ -97,7 +97,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How do I delete my account?",
         answer:
-          'Email us with "Privacy Request" in the subject line and we\'ll delete your account and everything in it within 30 days.',
+          "In Settings, under Account, choose Delete account. You confirm it's you, and your semesters, courses, marks, notes and reminders are deleted at once, along with the account. It can't be undone.",
       },
     ],
   },

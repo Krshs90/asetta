@@ -1,4 +1,4 @@
-import { User } from "firebase/auth";
+import { User, signOut } from "firebase/auth";
 import {
   DocumentData,
   DocumentSnapshot,
@@ -7,6 +7,7 @@ import {
   setDoc,
   Unsubscribe,
 } from "firebase/firestore";
+import { auth } from "../lib/firebase";
 import { getUserDocRef } from "../lib/firestore";
 import { devError } from "../utils/devLog";
 import { browserTimeZone } from "../utils/timeZone";
@@ -100,6 +101,7 @@ export function listenToUserDoc(
 ): Unsubscribe {
   let bootstrapped = false;
   let createFailed = false;
+  let existed = false;
 
   // Metadata changes too, so the server confirming what the cache showed still counts as its
   // first answer
@@ -109,6 +111,14 @@ export function listenToUserDoc(
     (snapshot) => {
       if (createFailed) return;
       const fromServer = !snapshot.metadata.fromCache;
+      if (fromServer && snapshot.exists()) existed = true;
+      // The doc the server had is gone: the account was deleted, here or on another device. Its
+      // token still works for up to an hour, and a save in that time would make a new doc for an
+      // account that no longer exists, so this session ends now.
+      if (fromServer && existed && !snapshot.exists()) {
+        signOut(auth).catch(() => {});
+        return;
+      }
       if (!fromServer && !snapshot.exists()) {
         onUpdate({ data: undefined, error: "offline" });
         return;

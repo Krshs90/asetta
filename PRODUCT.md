@@ -49,7 +49,8 @@ site sells it; the platform is a daily tool students open many times a term.
   semesters, upload and extraction (up to 20 outlines a day per account), assessments (status:
   Not started, In progress, Submitted, Missed), courses with a color each, a calendar with ICS
   export, a grade calculator with a target grade, rich-text notes per assessment, email
-  reminders, Settings, a light, dark or system theme in one of eight colors.
+  reminders, Settings, a light, dark or system theme in one of eight colors, and deleting the
+  account from Settings.
 - Marketing site (`apps/landing`, www.asetta.me): home, features, a free final grade calculator,
   FAQ, about, contact, privacy and terms; every sign-up and login goes to the platform. Light
   theme only.

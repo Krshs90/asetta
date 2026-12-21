@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { sendPasswordResetEmail, type User } from "firebase/auth";
 import { auth } from "../../lib/firebase";
+import { hasPasswordSignIn } from "../../lib/accountDeletionClient";
 import { getAuthErrorMessage } from "../../utils/authErrors";
 import { Button } from "../ui/button";
 import SettingsRow from "./SettingsRow";
 import SettingsSection from "./SettingsSection";
+import DeleteAccountDialog from "./DeleteAccountDialog";
 
 type ResetState = "idle" | "sending" | "sent";
 
@@ -17,8 +19,9 @@ const RESET_LABELS: Record<ResetState, string> = {
 const AccountSection = ({ user, onLogout }: { user: User; onLogout: () => void }) => {
   const [reset, setReset] = useState<ResetState>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   // An account that only signs in with Google has no password to change
-  const hasPassword = user.providerData.some(({ providerId }) => providerId === "password");
+  const hasPassword = hasPasswordSignIn(user);
 
   const sendResetLink = async () => {
     if (!user.email) return;
@@ -62,6 +65,17 @@ const AccountSection = ({ user, onLogout }: { user: User; onLogout: () => void }
           Log out
         </Button>
       </SettingsRow>
+      <SettingsRow
+        label="Delete account"
+        description="Your semesters, courses, marks and notes, and the account itself"
+      >
+        <Button type="button" variant="destructive" onClick={() => setDeleteOpen(true)}>
+          Delete account
+        </Button>
+      </SettingsRow>
+      {deleteOpen && (
+        <DeleteAccountDialog user={user} isOpen onClose={() => setDeleteOpen(false)} />
+      )}
     </SettingsSection>
   );
 };

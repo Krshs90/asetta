@@ -6,7 +6,7 @@ Students upload course outlines, Gemini extracts the assessments, and they track
 
 ## Where things live (`src/`)
 
-- `pages/`: thin route files; `pages/api/`: server routes (`upload`, `welcome-email`, `notification-email/verify` and `confirm`, `cron/notifications`, `dev/email-preview`)
+- `pages/`: thin route files; `pages/api/`: server routes (`upload`, `welcome-email`, `notification-email/verify` and `confirm`, `account/delete`, `cron/notifications`, `dev/email-preview`)
 - `components/`: markup, by feature; `components/ui/`: shadcn primitives (lowercase) and shared app components
 - `hooks/`: client Firestore reads and writes; `lib/`: Firebase setup (`firebase.ts` for the app and Auth, `firestore.ts` for `db`, kept out of `_app`), server logic (email, notifications, upload)
 - `utils/`: pure functions; `constants/`, `contexts/`, `types/`; `styles/globals.css`: theme tokens and Tailwind config
