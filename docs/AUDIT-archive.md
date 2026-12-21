@@ -1901,3 +1901,12 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - The rail's tooltip sits on `bg-popover`, so it follows the theme.
 - **Checks:** lint, format, copy, types, tests (2,274), the rules suite (46) and both builds; First Load JS unchanged. The dev build on the emulators in the browser pane: the flicker caught with a DOM observer on the old `TabContext` and gone on the new; the course page at 1600px in both themes and at 375px; the target saved and kept across a reload; every tab of an empty semester; the tooltip in both themes.
 - **Not checked:** Firefox, WebKit, a real phone.
+
+### 2026-12-21 · the founder's request: the extraction prompt (`fix/gemini-prompt`)
+
+- **Done** (no tracker items):
+  - The prompt lives in `lib/upload/prompt.ts`: the rules go in Gemini's system instruction, and the request holds only today's date and the outline between `<outline>` markers, so text in an outline is read as data. It says which items count (every part of the final grade, each occurrence of recurring work as its own row, bonus and optional work marked in the name, undated items kept with a blank date), how to read each field (the year from the term or nearest today, day-or-month dates, week numbers and relative dates only when the outline makes them one day, TBA left blank, exam start times, split group weights, best-of and alternative schemes), and to check that the weights add up to about 100. One worked example shows the format.
+  - The response schema gains `dateAsWritten`, the date in the outline's own words. The server reads it over Gemini's conversion (`dueDateFor` in `aiResponse.ts`): a full date there is read the server's way and in the document's order, and a numeric day and month that could swap is flagged for review whatever Gemini made of it (`isSwappableDate` in `normalize.ts`).
+- **Behavior change:** items without a date (a TBA final, participation) are now kept, flagged for review, where the old prompt dropped them.
+- **Checks:** tests for `isSwappableDate`, the server's reading of `dateAsWritten`, and the example (every row kept as written, its weights 100 without the bonus). Lint, format, copy, types, tests (2,324) and both builds.
+- **Not checked:** a real extraction through Gemini; it needs the founder's go-ahead to use a real `GEMINI_API_KEY`.
