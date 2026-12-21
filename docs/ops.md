@@ -144,8 +144,10 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
 
 ## Environment variables
 
-Each app reads its own `.env.local` locally; production values live in the matching Vercel
-project. Never commit real values.
+Each app reads its own `.env.local` locally (copy its `.env.example`); production values live in the
+matching Vercel project. Never commit real values. `npm run dev:local` needs none ("Testing on the
+emulators"). A new platform variable goes in this table, in `apps/web/.env.example` and in
+`apps/web/scripts/local-env.mjs`; a test fails if the last one misses it.
 
 **`apps/web`** (Vercel project `asetta`):
 
@@ -207,45 +209,55 @@ project. Never commit real values.
   replays every client write in the app plus writes the rules must refuse. Run it before every
   rules deploy; `npm test` and CI leave it out (A60). Against an emulator that is already running,
   set `FIRESTORE_EMULATOR_HOST` and run `npx vitest run --config vitest.rules.config.ts` in
-  `apps/web`. On Windows the emulator's java process outlives `emulators:exec`, and the next run
-  fails with "port taken": kill it by PID ("The Windows dev machine").
+  `apps/web`. On Windows with Oracle's Java the emulator outlives `emulators:exec`, and the next run
+  fails with "port taken": the `java` on the PATH is a launcher, and only it gets stopped. Stop the
+  emulator with `curl -X POST http://127.0.0.1:8080/shutdown` (`dev:local` does this itself).
 - Storage is unused and has no rules.
 
 ## Testing on the emulators
 
 Use the Firebase Auth and Firestore emulators for anything signed in, never production data.
 
-**Start them.** firebase-tools isn't a dependency; run `npx -y firebase-tools@13.35.1`. Version 14
-and later need the emulators' newer Java, and 13.x is what the rules suite uses too.
+**`npm run dev:local`** (from the root) is the way in. It starts both emulators with
+`firestore.rules`, adds a sample student (`apps/web/scripts/sample-student.mjs`, dates counted from
+today), prints the login and runs the dev server against them. Ctrl+C stops everything, and the data
+goes with it.
 
-- Work in a scratch folder under `node_modules/.cache/` (`npm ci` deletes it, so keep nothing there
-  you need). Give it its own `firebase.json` (auth on 9099, firestore on 8080, UI off, hosts
-  `127.0.0.1`) and a copy of the repo's `firestore.rules`: the emulator refuses a rules file outside
-  the folder it starts in.
-- `firebase emulators:start --only auth,firestore --project demo-asetta-<name>`. A `demo-` project
-  can't reach a real one. Point `FIREBASE_EMULATORS_PATH` at the scratch folder to keep the
-  downloaded jar there.
-- An emulator started before its rules file exists allows everything, with only a warning in its log.
+- **It can't reach production, whatever `.env.local` holds.** Next never replaces a variable that is
+  already set, even to an empty string, so `apps/web/scripts/local-env.mjs` sets every one of them
+  except `GEMINI_API_KEY` (with a key, uploads use Gemini; without one, the regex fallback). The
+  Firebase project is a `demo-` one, which can't reach a real project.
+- **The browser connects** through `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` and
+  `NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST` (`lib/firebase.ts`, `lib/firestore.ts`). A build drops that
+  code, so a production build can't be pointed at the emulators this way (see "By hand").
+- **Emails are printed** in the terminal, with working links (`lib/email.ts`); so are the Auth
+  emulator's password reset links. "Continue with Google" opens the emulator's page of made-up
+  accounts.
+- **Reminders:** `curl -H "Authorization: Bearer local" http://localhost:3000/api/cron/notifications`.
+  In development the route also takes `?now=<ISO instant>` and runs as of that moment, so a script
+  can walk through each zone's 9:30.
+- **Ports:** 3000, 9099 (Auth) and 8080 (Firestore), from `firebase.json`. `npm run test:rules` uses
+  8080 too, so stop one before starting the other.
+- `npx` runs firebase-tools at a pinned version, because it isn't a dependency: 14 and later need the
+  emulators' newer Java.
 
-**Start the app against them.** Next never replaces a variable that is already set, even to an empty
-string, so the dev server's own environment overrides `.env.local`:
+**By hand**, for what `dev:local` doesn't do (a production build on the emulators, data that outlives
+the server, a second copy):
 
-- `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` and `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`,
-  together: emulator ID tokens are unsigned and pass only with the first, and the second keeps every
-  server write off production.
-- The six `NEXT_PUBLIC_FIREBASE_*` values as placeholders, with the project ID set to the `demo-`
-  one, so the browser can't reach production either.
-- Empty: `FIREBASE_SERVICE_ACCOUNT` (the emulators need none), `EMAIL_APP_PASSWORD` (every send then
-  fails before it contacts Gmail) and `GEMINI_API_KEY` (uploads use the regex fallback).
-- `CRON_SECRET=<a placeholder>` to call the cron route. In development it also takes
-  `?now=<ISO instant>` and runs as of that moment, so a script can walk through each zone's 9:30.
+- `npx -y firebase-tools@13.35.1 emulators:start --only auth,firestore --project demo-asetta-<name>`
+  from the root. For other ports, work in a folder under `node_modules/.cache/` with its own
+  `firebase.json` and a copy of `firestore.rules`: the emulator refuses a rules file outside the
+  folder it starts in, and one started before its rules file exists allows everything, with only a
+  warning in its log.
+- Give the app the variables `local-env.mjs` sets. `FIREBASE_AUTH_EMULATOR_HOST` and
+  `FIRESTORE_EMULATOR_HOST` go together: emulator ID tokens are unsigned and pass only with the first,
+  and the second keeps every server write off production.
+- A production build connects its browser side through a `__FIREBASE_DEFAULTS__` cookie, set on the
+  server's origin before the app loads: web-safe base64 (no padding) of
+  `{"emulatorHosts":{"auth":"127.0.0.1:9099","firestore":"127.0.0.1:8080"}}`. The page then shows a
+  "Running in emulator mode" bar; type no credentials until it does. Delete the cookie afterwards.
 
-**Sign in.** The browser SDK connects to the emulators when a `__FIREBASE_DEFAULTS__` cookie is set on
-the dev server's origin before the app loads: web-safe base64 (no padding) of
-`{"emulatorHosts":{"auth":"127.0.0.1:9099","firestore":"127.0.0.1:8080"}}`. The page then shows a
-"Running in emulator mode" bar; type no credentials until it does. Delete the cookie afterwards.
-
-**Seed** with firebase-admin, which has no namespaced API since 14 (`admin.auth()` is not a
+**Seed** more with firebase-admin, which has no namespaced API since 14 (`admin.auth()` is not a
 function): import `getAuth` and `getFirestore` from `firebase-admin/auth` and `/firestore`.
 
 - Create the Auth user and its user doc together. A user without a doc makes `AuthContext` request
@@ -265,7 +277,7 @@ PDF in the page, set the file input through a `DataTransfer`, and dispatch `chan
 
 **Firefox, WebKit (for Safari) and contrast.** Install `playwright-core` and `axe-core` in a folder
 outside the repo; `playwright-core@1.52.0` drives the browsers already in `%LOCALAPPDATA%\ms-playwright`.
-Set the cookie above on the context, sign in with the emulator's test user, and run axe's
+Sign in with the sample student and run axe's
 `color-contrast` rule in the page on each tab, theme and color. WebKit reports a page error for every
 Firestore connection a navigation cuts; those aren't the app's.
 
@@ -295,11 +307,10 @@ the captures when the platform's screens change. They come from the dev build on
   targets (BIOL 1090, CIS 2750, ECON 1050, PSYC 1000, MATH 1160), about 30 assessments across
   September to December with marks on the ones before mid-October, one overdue, and a note on two
   midterms. Made-up data only; the site labels it a sample term.
-- **Capture with Playwright** (`playwright-core` outside the repo, as above): the emulator cookie,
+- **Capture with Playwright** (`playwright-core` outside the repo, as above):
   `timezoneId: "America/Toronto"`, `locale: "en-US"`, `localStorage` `theme` and
   `sidebarCoursesOpen: true` set by an init script, sign in, then `page.clock.setFixedTime` to a
-  mid-October Monday (2026-10-19, 10:30) so the week ahead is full. Hide `nextjs-portal` and remove
-  the "Running in emulator mode" banner (only its own element, never an ancestor). Desktop:
+  mid-October Monday (2026-10-19, 10:30) so the week ahead is full. Hide `nextjs-portal`. Desktop:
   1440 x 1000 at `deviceScaleFactor: 2` (Overview, a course page, the calendar, the assessments, the
   Add tab, the courses, and the Overview and course page in dark). Phone: 390 x 844 at 3,
   `isMobile` (Overview, course page, calendar).

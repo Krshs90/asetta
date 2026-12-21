@@ -38,7 +38,7 @@ Each fact has one home. Link to it; don't restate it.
 | `docs/AUDIT-archive.md`  | Done items in full, answered decisions, past baselines and the session log. Read it when you need history. |
 | `docs/ops.md`            | Vercel projects, the reminder cron, the env matrix, Firestore rules deploy, testing on the emulators, retaking the marketing screenshots, the Impeccable skill, the `npm audit` policy, npm workspace and Windows gotchas. |
 | `docs/superpowers/`      | In-flight plans and specs only; the folder exists only while something is in flight. Delete them in the PR that ships the work; the rules they produce go into the rules files. |
-| `.github/workflows/ci.yml` | One CI job covering both apps: the verification loop.                                     |
+| `.github/workflows/ci.yml` | One CI job covering both apps: the verification loop, then the local setup (`dev:local`). |
 | `.github/workflows/reminders.yml` | A backstop for the Vercel schedule that sends reminders (needs the `CRON_SECRET` Actions secret; `docs/ops.md`). |
 
 Rules belong in the CLAUDE files and `apps/web/standards.md`; history belongs in `docs/AUDIT-archive.md` and git.
@@ -47,7 +47,8 @@ Rules belong in the CLAUDE files and `apps/web/standards.md`; history belongs in
 
 ```bash
 npm install            # one root lockfile; never add per-app lockfiles
-npm run dev:web        # platform on localhost:3000 (`/` redirects to `/login` in development)
+npm run dev:local      # platform on localhost:3000, on the emulators with sample data (Java; no accounts)
+npm run dev:web        # platform on localhost:3000, on the services in apps/web/.env.local (`/` redirects to `/login` in development)
 npm run dev:landing    # marketing site (moves to 3001 if web is already running)
 npm run build          # build both apps
 npm run lint           # lint both apps
@@ -68,7 +69,7 @@ Every task, both apps, before work is called done:
 npm run lint && npm run format:check && npm run check:copy && npm run typecheck && npm test && npm run build
 ```
 
-All six green. CI runs the same steps. Also run `npm run test:rules` after any change to `firestore.rules` or to a client write, and check UI changes in both themes and at mobile width.
+All six green. CI runs the same steps, then starts `npm run dev:local` and signs in. Also run `npm run test:rules` after any change to `firestore.rules` or to a client write, and check UI changes in both themes and at mobile width.
 
 ## Cross-app links
 

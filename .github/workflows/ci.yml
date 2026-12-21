@@ -49,3 +49,16 @@ jobs:
 
       - name: Build (web + landing)
         run: npm run build
+
+      # What a new contributor runs first (README, "Getting started"). The last call goes through the
+      # app's server to both emulators.
+      - name: Local setup starts and signs in (web)
+        timeout-minutes: 5
+        run: |
+          npm run dev:local &
+          curl -sSf -o /dev/null --retry 60 --retry-delay 3 --retry-all-errors http://localhost:3000/login
+          token=$(curl -sSf 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=local' \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"student@example.com","password":"asetta-local","returnSecureToken":true}' | jq -er .idToken)
+          curl -sSf -X POST -H "Authorization: Bearer $token" http://localhost:3000/api/notification-email/verify \
+            | jq -e '.status == "account"'

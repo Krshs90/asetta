@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { restorableAssessment } from "../utils/restoreAssessment";
+import { sampleDocs } from "../../scripts/sample-student.mjs";
 import { deleteApp, initializeApp, type FirebaseApp } from "firebase/app";
 import {
   addDoc,
@@ -676,5 +677,15 @@ describe("server-only and unused paths", () => {
     await expectDenied(setDoc(doc(db, "users", uid, "documents", "outline"), { name: "x" }));
     await expectDenied(setDoc(doc(db, "users", uid, "courses", "cis3760"), { name: "x" }));
     await expectDenied(getDocs(collection(db, "users", uid, "documents")));
+  });
+});
+
+describe("the sample account of `npm run dev:local` (scripts/sample-student.mjs)", () => {
+  it("holds only docs the app itself could have written", async () => {
+    const { uid, db } = newUser();
+    const [user, ...rest] = sampleDocs(new Date(), "America/Toronto");
+    await setDoc(doc(db, "users", uid), { ...user.data, nextReminderAt: serverTimestamp() });
+    for (const { path, data } of rest) await setDoc(doc(db, `users/${uid}/${path}`), data);
+    expect(rest.length).toBeGreaterThan(20);
   });
 });

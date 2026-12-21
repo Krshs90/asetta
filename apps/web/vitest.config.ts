@@ -8,7 +8,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
     // The rules suite needs the Firestore emulator: `npm run test:rules` (vitest.rules.config.ts)
     exclude: [...configDefaults.exclude, "src/rules/**"],
     // Every suite runs once per zone, so a date test can't pass by matching the host's clock.

@@ -161,7 +161,7 @@ All new code follows these.
   from the root runs every suite; it is part of the verification loop and of CI.
 - **What gets tests:** pure logic in `utils/`, `constants/` and the pure parts of `lib/`. Logic
   that lives in a component or next to Firestore calls is extracted into a pure function first,
-  then tested. There are no component or network tests yet.
+  then tested. The local setup's `scripts/` have tests too. There are no component or network tests yet.
 - **The Firestore rules have an emulator suite**, `src/rules/firestore.rules.test.ts`, run by
   `npm run test:rules` (its own `vitest.rules.config.ts`; `npm test` leaves it out because it
   needs the emulator). Each case copies a write the app makes, with a comment naming where it

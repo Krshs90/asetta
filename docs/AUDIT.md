@@ -49,7 +49,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | 1 | B26 | A146, then A99 on a real Mac and phone | UI/UX implementation | B26 shipped in PRs #35 to #42 (the archive has each item): what is left is onboarding's upload and the checks only real devices can make. Each change checked in both themes, at 320 to 390px, in Chromium, Firefox and WebKit. |
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
-| next | B30 | A150, A151, A152, A153 | Open source | D18 decided the license. The founder wants outside contributors, so A150 comes first: today nobody else can run the platform without setting up Firebase. A153 before the first outside pull request is merged. |
+| next | B30 | A151, A152, A153 | Open source | D18 decided the license, and A150 (run the platform with no accounts) is done. A151 next; A153 before the first outside pull request is merged. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A68 | Marketing site: tests | The landing shares no code with the platform, so this runs beside any batch. The redesign (A105, A124 to A128, A27) and Lenis (A90) are done; `lib/grades.ts` is the first thing worth a test. |
 | any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
@@ -120,11 +120,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Done when:** the founder has read `CLAUDE.md`, `apps/web/standards.md`, `apps/landing/CLAUDE.md` and `docs/ops.md`, and nothing in them surprises.
 
 ### Open source
-
-- [ ] **A150 · Run the platform with no accounts** · M · risk L
-  - **Problem:** with no `NEXT_PUBLIC_FIREBASE_*` values the platform fails on start (`auth/invalid-api-key`), so a contributor needs a Firebase project, a Gemini key and a Gmail app password. "Testing on the emulators" in `docs/ops.md` avoids that, but by hand: a scratch folder, a dozen variables, a cookie and a seed script nobody has.
-  - **Fix:** one command from the root that starts the Auth and Firestore emulators with `firestore.rules`, seeds a sample student and starts `dev:web` against them; the client connects to the emulators through a variable instead of the cookie. No email leaves the machine, and uploads use the regex fallback without a Gemini key. A `.env.example` for each app (`apps/web/.gitignore` ignores `.env*`, so it needs an exception).
-  - **Done when:** a fresh clone on Windows and on Linux, with no `.env.local`, reaches a signed-in dashboard with sample data by following the README; a production build carries none of it.
 
 - [ ] **A151 · Contributor docs, and rules that fit outsiders** · M · risk L
   - **Files:** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` (private reports), issue forms and a pull request template.
@@ -306,7 +301,7 @@ The latest numbers to compare against. Every earlier value is in the archive ("B
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
 - `apps/web` build (Next 15.5.27, after `feat/account-deletion`, 2026-12-21): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
-- Tests (after `fix/reminder-schedule`, 2026-12-21): 44 suites, 1,177 tests per zone, all passing (2,354 across the two zones). The rules suite (`npm run test:rules`): 46 cases.
+- Tests (after `feat/local-setup`, 2026-12-21): 46 suites, 1,185 tests per zone, all passing (2,370 across the two zones). The rules suite (`npm run test:rules`): 47 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.
