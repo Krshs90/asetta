@@ -774,7 +774,7 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Found:**
     - [P2] Deleting one row asks "Are you sure ... cannot be undone"; an undo after the delete is quicker and safer.
 
-- [x] **A105 · UI/UX pass on the marketing site** · L · risk L (done 2026-12-21, `feat/landing-overhaul`)
+- [x] **A105 · UI/UX pass on the marketing site** · L · risk L (done 2026-12-21, PR #45)
   - **Shipped:** the site was rebuilt on the platform's own look (Manrope, its tokens and squircle corners) around a new tagline, "Know what's due. Know what you need.", with a free final grade calculator and an FAQ added, and its SEO set up (canonical URLs, link previews, structured data, a sitemap and robots.txt). A124 to A128 below.
 - [x] **A124 · Marketing site: contrast, title case, headings, type** · S-M · risk L · theme · found in B23 (detector at 1440 and 375px)
   - **Found:**
@@ -815,7 +815,7 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - About 9.3 MB of GIFs in `apps/landing/public/images/features`. Convert to MP4/WebM (autoplay, muted, loop, playsinline).
   - **Done differently (2026-12-21):** the GIFs are deleted, replaced by still screenshots of the current platform and a working grade demo, not video. Video stays possible later with the same captures.
 
-- [x] **A90 · Lenis smooth scroll on the marketing site** · S · risk L (done 2026-12-21, `feat/landing-overhaul`)
+- [x] **A90 · Lenis smooth scroll on the marketing site** · S · risk L (done 2026-12-21, PR #45)
   - **Where:** `apps/landing` (`_app.tsx`, `hooks/useScrollLock.ts`, the in-page anchors: the legal pages' "On this page" links and the Features page's jump links); new dependency `lenis` (`npm install lenis -w apps/landing`).
   - **Fix:** one Lenis instance for the landing, started in `_app`. Things to handle: off under `prefers-reduced-motion`; `lenis.stop()` and `start()` while `useScrollLock` holds the page (the mobile menu), or the page scrolls under the overlay; in-page anchor links and focused form fields stopping below the fixed header (today `scroll-padding-top` on `html` does it); the scrollbar recipe and `scrollbar-gutter` unchanged. Platform scrolling stays native (it is an app, not a page to read).
   - **Done when:** scrolling feels smooth with a mouse wheel and trackpad, an open overlay still locks the page, reduced motion turns it off, and the legal TOC jumps to each section below the header.
@@ -1964,7 +1964,7 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - The first run gave the best-of items 2.5 and named the bonus "(bonus) (optional)". The prompt now says never both and allows for best-of in the sum check. Gemini answered 503 (busy) on several calls; each went through on a retry. In the route a 503 falls back to the regex extraction.
 - **Not checked:** an upload through the route on the emulators with a real key (the route around the call is unchanged), real outlines from students.
 
-### 2026-12-21 · the founder's request: the marketing site, rebuilt (A105, A124 to A128, A27, A90) (`feat/landing-overhaul`)
+### 2026-12-21 · the founder's request: the marketing site, rebuilt (A105, A124 to A128, A27, A90) (`feat/landing-overhaul`, PR #45)
 
 - **Done:** A105 with A124 to A128, A27 and A90. Left in B29: A68 (tests).
 - **What changed:**
