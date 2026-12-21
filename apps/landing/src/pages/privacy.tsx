@@ -10,7 +10,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 const SECTIONS: LegalSectionData[] = [
   {
-    title: "Our Privacy Commitment",
+    title: "Our privacy commitment",
     body: (
       <p>
         Asetta is operated from Ontario, Canada. We respect your privacy and are committed to
@@ -21,27 +21,25 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Information We Collect",
+    title: "Information we collect",
     body: (
       <>
-        <p>
-          We collect only the information necessary to provide our academic management services:
-        </p>
+        <p>We collect only the information needed to run Asetta for you:</p>
         <BulletList
           items={[
-            "Your name and email address for account creation",
-            "Course outlines and academic documents you upload",
-            "Academic information extracted from your documents (deadlines, assignments)",
-            "Email preferences and notification settings",
-            "Basic usage information to improve our service",
-            "Website analytics and interaction data through Google Analytics",
+            "Your name and email address, from sign-up or from your Google account",
+            "The course outlines you upload, which are read and then deleted",
+            "What your account holds: semesters, courses and their colors, assessments with their due dates, weights, statuses and marks, target grades, and notes",
+            "Your reminder settings, the address reminders go to, and your time zone, so reminders arrive at about 9:30 AM where you are",
+            "When you signed up and when you last signed in",
+            "On this website: analytics through Google Analytics, and what you send through the contact form",
           ]}
         />
       </>
     ),
   },
   {
-    title: "How We Use Your Information",
+    title: "How we use your information",
     body: (
       <>
         <p>We use your information only for the purposes you expect:</p>
@@ -58,7 +56,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "AI Processing",
+    title: "AI processing",
     body: (
       <>
         <p>We use AI to extract academic information from your course outlines:</p>
@@ -79,7 +77,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Website Analytics & Tracking",
+    title: "Website analytics and tracking",
     body: (
       <>
         <p>
@@ -95,9 +93,7 @@ const SECTIONS: LegalSectionData[] = [
           ]}
         />
 
-        <h3 className="pt-2 text-lg font-semibold text-stone-900">
-          Cookies & tracking technologies
-        </h3>
+        <h3 className="pt-2 text-lg font-semibold text-ink">Cookies & tracking technologies</h3>
         <p>
           Google Analytics uses cookies and similar technologies to collect this information. These
           are small files stored on your device that help us:
@@ -110,7 +106,7 @@ const SECTIONS: LegalSectionData[] = [
           ]}
         />
 
-        <h3 className="pt-2 text-lg font-semibold text-stone-900">Your control over tracking</h3>
+        <h3 className="pt-2 text-lg font-semibold text-ink">Your control over tracking</h3>
         <p>You have several options to control or disable tracking:</p>
         <BulletList
           items={[
@@ -125,6 +121,11 @@ const SECTIONS: LegalSectionData[] = [
           ]}
         />
 
+        <p>
+          The final grade calculator on this website works in your browser: the numbers you type are
+          not sent to us or stored.
+        </p>
+
         <Callout title="Legal basis for analytics">
           <p>
             We collect analytics data based on our legitimate interest in improving our website and
@@ -136,7 +137,17 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "How We Protect Your Data",
+    title: "The contact form",
+    body: (
+      <p>
+        When you write to us through the contact form, we receive your name, email address and
+        message, along with your IP address and browser, which we use to limit abuse of the form. We
+        use your address only to reply to you; sending a message is your consent to that reply.
+      </p>
+    ),
+  },
+  {
+    title: "How we protect your data",
     body: (
       <>
         <p>We use industry-standard security measures to protect your information:</p>
@@ -156,7 +167,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Where Your Data Is Stored",
+    title: "Where your data is stored",
     body: (
       <p>
         Your data is stored with our service providers (Google Firebase and Google Cloud), whose
@@ -169,7 +180,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Your Privacy Rights",
+    title: "Your privacy rights",
     body: (
       <>
         <p>Under PIPEDA, you have the right to:</p>
@@ -194,12 +205,12 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "How Long We Keep Your Data",
+    title: "How long we keep your data",
     body: (
       <BulletList
         items={[
           "Academic data: kept while your account is active",
-          "Uploaded files: deleted within 24 hours after processing",
+          "Uploaded files: deleted as soon as they are read, and never kept longer than 24 hours",
           "Account deletion: all data permanently removed within 30 days",
           "Usage analytics: anonymized after 2 years",
           "Google Analytics data: automatically deleted after 14 months",
@@ -208,7 +219,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Third-Party Services",
+    title: "Third-party services",
     body: (
       <>
         <p>We work with trusted services to provide our platform:</p>
@@ -221,9 +232,7 @@ const SECTIONS: LegalSectionData[] = [
           ]}
         />
 
-        <h3 className="pt-2 text-lg font-semibold text-stone-900">
-          Google Analytics data processing
-        </h3>
+        <h3 className="pt-2 text-lg font-semibold text-ink">Google Analytics data processing</h3>
         <p>Google Analytics processes your website interaction data under our instructions:</p>
         <BulletList
           items={[
@@ -242,7 +251,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Privacy Questions & Complaints",
+    title: "Privacy questions and complaints",
     body: (
       <>
         <p>
@@ -268,18 +277,19 @@ const SECTIONS: LegalSectionData[] = [
 export default function PrivacyPage() {
   return (
     <LegalPage
-      metaTitle="Privacy Policy | Asetta"
-      metaDescription="Privacy Policy for Asetta - Your trusted academic management platform"
+      metaTitle="Privacy policy | Asetta"
+      path="/privacy"
+      metaDescription="How Asetta collects, uses and protects your information, where it is stored, and the rights you have under Canadian privacy law (PIPEDA)."
       title="Privacy Policy"
       subtitle="How we collect, use, and protect your personal information."
-      lastUpdated="June 11, 2026"
+      lastUpdated="December 21, 2026"
       sections={SECTIONS}
     >
       <QuickSummary
         entries={[
           {
             heading: "What we collect",
-            text: "Name, email, course outlines, academic data, usage information, website analytics",
+            text: "Name, email, your courses and assessments, reminder settings, website analytics",
           },
           {
             heading: "How we use it",

@@ -1,34 +1,32 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { NAV_LINKS, LOGIN_URL, REGISTER_URL } from "@/lib/site";
-import { trackCTAClick } from "@/utils/analytics";
+import { NAV_LINKS, REGISTER_URL } from "@/lib/site";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { pauseSmoothScroll } from "@/lib/smoothScroll";
 import Logo from "./Logo";
 import ButtonLink from "./Button";
 import { CloseIcon, MenuIcon } from "./icons";
 
-const NAV_LINK_VARIANTS = {
-  desktop: "rounded-md px-3 py-1.5 text-sm",
-  mobile: "rounded-lg px-3 py-2.5 text-base",
-} as const;
-
-/** Nav-link styling shared by the desktop bar and the mobile dropdown. */
-const navLinkClasses = (active: boolean, variant: keyof typeof NAV_LINK_VARIANTS = "desktop") =>
+const linkClasses = (active: boolean) =>
   cn(
-    NAV_LINK_VARIANTS[variant],
-    "transition-colors duration-150",
-    active
-      ? "font-semibold text-stone-900"
-      : "font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+    "rounded-control px-3 py-2 text-[15px] font-medium transition-colors duration-150",
+    active ? "text-ink" : "text-muted hover:bg-fill hover:text-ink",
   );
 
+/**
+ * The fixed bar: the logo and the pages on the left, one "Try Asetta" on the right (Log in is in
+ * the footer, and on the sign-up page it leads to). It is white and gains a soft shadow, not a
+ * border, once the page scrolls. Below `md` the pages move into a sheet under the bar and the
+ * button stays in it.
+ */
 export default function Header() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useScrollLock(menuOpen);
+  useEffect(() => pauseSmoothScroll(menuOpen), [menuOpen]);
 
   const isActive = (href: string) => router.pathname.startsWith(href);
 
@@ -40,125 +38,79 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMobileMenuOpen(false);
-      }
-    };
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileMenuOpen(false);
+      if (event.key === "Escape") close();
     };
-
-    document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
+    router.events.on("routeChangeStart", close);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
+      router.events.off("routeChangeStart", close);
     };
-  }, [mobileMenuOpen]);
+  }, [menuOpen, router.events]);
 
   return (
     <header
       className={cn(
-        "pt-safe-only fixed top-0 right-[var(--scroll-lock-strip,0px)] left-0 z-50 bg-white/85 backdrop-blur-md transition-shadow duration-200",
-        scrolled && "shadow-[0_1px_12px_rgb(28_25_23/0.08)]",
+        "pt-safe-only fixed top-0 right-[var(--scroll-lock-strip,0px)] left-0 z-50 bg-page transition-shadow duration-200",
+        (scrolled || menuOpen) && "shadow-[0_1px_12px_rgb(26_26_26/0.07)]",
       )}
     >
-      <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center px-6 lg:px-8">
-        <div className="col-start-1 flex justify-start">
-          <Logo href="/" />
-        </div>
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-6 lg:px-10">
+        <Logo href="/" />
 
-        <nav className="col-start-2 hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
-              className={navLinkClasses(isActive(link.href))}
+              className={linkClasses(isActive(link.href))}
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="col-start-3 row-start-1 hidden items-center justify-end gap-1 md:flex">
-          <Link
-            href={LOGIN_URL}
-            onClick={() => trackCTAClick("Login - Header", LOGIN_URL)}
-            className={navLinkClasses(false)}
-          >
-            Login
-          </Link>
-          <ButtonLink href={REGISTER_URL} trackLabel="Get Started - Header" className="ml-2">
-            Get started
-          </ButtonLink>
-        </div>
+        <ButtonLink href={REGISTER_URL} trackLabel="Try Asetta - Header" className="ml-auto">
+          Try Asetta
+        </ButtonLink>
 
-        <div className="col-start-3 row-start-1 flex justify-end md:hidden" ref={menuRef}>
-          <button
-            type="button"
-            aria-label="Toggle menu"
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="rounded-md p-2 text-stone-600 transition-colors duration-150 hover:bg-stone-100 hover:text-stone-900"
-          >
-            {mobileMenuOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-          </button>
-
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.nav
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.15, ease: "easeOut" }}
-                aria-label="Mobile"
-                className="absolute inset-x-4 top-full mt-2 rounded-xl bg-white p-3 shadow-lg shadow-stone-900/10"
-              >
-                <div className="flex flex-col gap-0.5">
-                  {NAV_LINKS.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      aria-current={isActive(link.href) ? "page" : undefined}
-                      className={navLinkClasses(isActive(link.href), "mobile")}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-
-                  <div className="my-2 h-px bg-stone-200" aria-hidden />
-
-                  <Link
-                    href={LOGIN_URL}
-                    onClick={() => {
-                      trackCTAClick("Login - Mobile Menu", LOGIN_URL);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={navLinkClasses(false, "mobile")}
-                  >
-                    Login
-                  </Link>
-
-                  <ButtonLink
-                    href={REGISTER_URL}
-                    size="lg"
-                    withArrow
-                    trackLabel="Get Started - Mobile Menu"
-                    className="mt-1"
-                  >
-                    Get started
-                  </ButtonLink>
-                </div>
-              </motion.nav>
-            )}
-          </AnimatePresence>
-        </div>
+        <button
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="-mr-2 -ml-3 flex size-11 items-center justify-center rounded-control text-ink transition-colors duration-150 hover:bg-fill md:hidden"
+        >
+          {menuOpen ? <CloseIcon className="size-5" /> : <MenuIcon className="size-5" />}
+        </button>
       </div>
+
+      {menuOpen && (
+        <nav
+          id="mobile-menu"
+          aria-label="Main"
+          className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top,0px))] bottom-0 overflow-y-auto bg-page px-6 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] motion-safe:animate-fade-in md:hidden"
+        >
+          <ul>
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className="flex min-h-14 items-center text-2xl font-semibold tracking-tight text-ink"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

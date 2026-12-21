@@ -53,24 +53,10 @@ export function CheckIcon({ className }: IconProps) {
   );
 }
 
-/** Magnifier-plus shown on hover over zoomable feature previews. */
-export function ZoomInIcon({ className }: IconProps) {
+export function ChevronDownIcon({ className }: IconProps) {
   return (
-    <StrokeIcon className={className}>
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
-      />
-    </StrokeIcon>
-  );
-}
-
-/** Left-right chevrons on the comparison-slider drag handle. */
-export function ChevronsLeftRightIcon({ className }: IconProps) {
-  return (
-    <StrokeIcon className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 9l-3 3 3 3m8-6l3 3-3 3" />
+    <StrokeIcon className={className} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 9l6 6 6-6" />
     </StrokeIcon>
   );
 }

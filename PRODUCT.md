@@ -50,13 +50,14 @@ site sells it; the platform is a daily tool students open many times a term.
   Not started, In progress, Submitted, Missed), courses with a color each, a calendar with ICS
   export, a grade calculator with a target grade, rich-text notes per assessment, email
   reminders, Settings, a light, dark or system theme in one of eight colors.
-- Marketing site (`apps/landing`, www.asetta.me): home, features, about, contact, privacy and
-  terms; every sign-up and login goes to the platform. Light theme only.
+- Marketing site (`apps/landing`, www.asetta.me): home, features, a free final grade calculator,
+  FAQ, about, contact, privacy and terms; every sign-up and login goes to the platform. Light
+  theme only.
 - Operated from Ontario, Canada (PIPEDA); users must be 13 or older.
 
 ## Brand Commitments
 
-- Name: Asetta. Tagline: "Always ahead, never behind." (the only slogan).
+- Name: Asetta. Tagline: "Know what's due. Know what you need." (the only slogan).
 - Amber is the brand color: the logo, the emails, the marketing site and the platform's default. A
   student can give the platform another color (Settings, Display).
 - Voice: plain, direct English in sentence case, no exclamation marks in UI copy, no em dashes, no
@@ -64,8 +65,9 @@ site sells it; the platform is a daily tool students open many times a term.
 
 ## Evidence on Hand
 
-- Product screenshots: `apps/landing/public/images/Light_Prev.png` and `Dark_Prev.png`; feature
-  GIFs in `apps/landing/public/images/features/`.
+- Product screenshots: `apps/landing/public/images/product/`, captures of the platform with a
+  sample term (made-up courses and marks, labeled as such on the site); `public/og.png` the link
+  preview. How to retake them: `docs/ops.md`, "Marketing screenshots".
 - The logo: `apps/landing/public/images/Asetta_Logo.svg`.
 - No testimonials, user counts, press or university partnerships exist. Never invent them.
 

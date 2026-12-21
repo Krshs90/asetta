@@ -276,6 +276,29 @@ Firestore connection a navigation cuts; those aren't the app's.
 **Emails:** `/api/dev/email-preview` on `npm run dev:web` (404 outside development). Real test sends
 go to the founder's own address only, with the founder's approval.
 
+## Marketing screenshots
+
+The marketing site shows the platform as it is (`apps/landing/public/images/product/`), so retake
+the captures when the platform's screens change. They come from the dev build on the emulators
+("Testing on the emulators"), never production.
+
+- **Seed one sample student** with the admin SDK: a user doc named "Maya" (onboarded, reminders
+  on), a "Fall 2026" semester and an empty "Winter 2027", and five courses with their colors and
+  targets (BIOL 1090, CIS 2750, ECON 1050, PSYC 1000, MATH 1160), about 30 assessments across
+  September to December with marks on the ones before mid-October, one overdue, and a note on two
+  midterms. Made-up data only; the site labels it a sample term.
+- **Capture with Playwright** (`playwright-core` outside the repo, as above): the emulator cookie,
+  `timezoneId: "America/Toronto"`, `locale: "en-US"`, `localStorage` `theme` and
+  `sidebarCoursesOpen: true` set by an init script, sign in, then `page.clock.setFixedTime` to a
+  mid-October Monday (2026-10-19, 10:30) so the week ahead is full. Hide `nextjs-portal` and remove
+  the "Running in emulator mode" banner (only its own element, never an ancestor). Desktop:
+  1440 x 1000 at `deviceScaleFactor: 2` (Overview, a course page, the calendar, the assessments, the
+  Add tab, the courses, and the Overview and course page in dark). Phone: 390 x 844 at 3,
+  `isMobile` (Overview, course page, calendar).
+- Keep the file names in `ProductShot`'s `SHOTS`; a new capture with a new size updates its entry.
+- **The link preview** (`public/og.png`, 1200 x 630): render it from the running marketing site, so
+  it uses the site's own font and the Overview capture; the headline is the tagline.
+
 ## Impeccable (design skill)
 
 - **What:** the `impeccable` skill (github.com/pbakaus/impeccable, Apache-2.0), vendored in

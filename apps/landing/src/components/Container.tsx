@@ -7,10 +7,9 @@ interface ContainerProps {
 }
 
 /**
- * The standard page frame: max-w-6xl with site gutters. Every page-level
- * block uses this so widths and gutters stay identical across all pages.
- * Narrower content (prose) nests a `max-w-3xl` block inside it.
+ * The standard page frame: max-w-7xl with the site's gutters, the same as the header's, so
+ * every left edge on the page lines up with the logo. Text inside sets its own narrower measure.
  */
 export default function Container({ children, className, as: Tag = "div" }: ContainerProps) {
-  return <Tag className={cn("mx-auto max-w-6xl px-6 lg:px-8", className)}>{children}</Tag>;
+  return <Tag className={cn("mx-auto max-w-7xl px-6 lg:px-10", className)}>{children}</Tag>;
 }

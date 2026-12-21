@@ -51,7 +51,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ message: "Method not allowed" });
   }
 
-  const { name, email, message, emailConsent, website } = (req.body ?? {}) as ContactFormPayload;
+  const { name, email, message, website } = (req.body ?? {}) as ContactFormPayload;
 
   // The honeypot: people never see the field, bots fill it. They get the usual answer, so they
   // learn nothing, and nothing is sent.
@@ -76,13 +76,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     message.length > MAX_MESSAGE_LENGTH
   ) {
     return res.status(400).json({ message: "Submission is too long" });
-  }
-
-  if (!emailConsent) {
-    return res.status(400).json({
-      message:
-        "Email consent is required under Canada's Anti-Spam Legislation (CASL) to process this inquiry.",
-    });
   }
 
   if (!EMAIL_REGEX.test(email)) {
@@ -116,22 +109,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       to: CONTACT_EMAIL,
       subject: `New Contact Form Submission from ${name}`,
       text: `
-New Contact Form Submission (CASL Compliant)
+New Contact Form Submission
 
 Name: ${name}
 Email: ${email}
 Message: ${message}
 
-CASL Compliance: User provided explicit consent for email communications.
 Submission Date: ${new Date().toISOString()}
 IP Address: ${ipAddress}
       `,
       html: `
 <h2>New Contact Form Submission</h2>
-<div style="background-color: #e8f5e8; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-  <p><strong>CASL compliant submission</strong></p>
-  <p style="font-size: 12px;">User provided explicit consent for email communications as required by Canada's Anti-Spam Legislation.</p>
-</div>
 <p><strong>Name:</strong> ${escapeHtml(name)}</p>
 <p><strong>Email:</strong> ${escapeHtml(email)}</p>
 <p><strong>Message:</strong></p>

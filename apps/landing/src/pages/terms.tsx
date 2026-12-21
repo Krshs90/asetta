@@ -9,7 +9,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 const SECTIONS: LegalSectionData[] = [
   {
-    title: "Agreement to Terms",
+    title: "Agreement to terms",
     body: (
       <>
         <p>
@@ -26,7 +26,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Your Responsibilities",
+    title: "Your responsibilities",
     body: (
       <BulletList
         items={[
@@ -40,7 +40,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "How Our Platform Works",
+    title: "How our platform works",
     body: (
       <>
         <p>
@@ -50,6 +50,7 @@ const SECTIONS: LegalSectionData[] = [
         <BulletList
           items={[
             "AI accuracy is not guaranteed, so always double-check extracted information",
+            "Grades, targets and the final grade calculator are estimates from the weights and marks you enter; your institution's records are final",
             "Email notifications depend on your email provider and may be delayed",
             "You remain responsible for managing your academic deadlines",
             "The service may be temporarily unavailable for maintenance",
@@ -59,7 +60,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Website Analytics & Tracking Consent",
+    title: "Website analytics and tracking consent",
     body: (
       <>
         <p>
@@ -85,7 +86,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Copyright and Course Materials",
+    title: "Copyright and course materials",
     body: (
       <>
         <p>
@@ -111,7 +112,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Content Ownership",
+    title: "Content ownership",
     body: (
       <BulletList
         items={[
@@ -124,7 +125,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Our Liability Limits",
+    title: "Our liability limits",
     body: (
       <>
         <p>
@@ -152,15 +153,16 @@ const SECTIONS: LegalSectionData[] = [
     title: "Termination",
     body: (
       <p>
-        You may stop using Asetta and delete your account at any time from your account settings. We
-        may suspend or terminate accounts that violate these terms, after reasonable notice where
-        practical. Sections covering content ownership, liability limits, and governing law survive
+        You may stop using Asetta at any time, and ask us to delete your account by emailing us with
+        "Privacy Request" in the subject line, as the Privacy Policy describes. We may suspend or
+        terminate accounts that violate these terms, after reasonable notice where practical.
+        Sections covering content ownership, liability limits, and governing law survive
         termination.
       </p>
     ),
   },
   {
-    title: "Governing Law and Disputes",
+    title: "Governing law and disputes",
     body: (
       <p>
         These terms are governed by the laws of the Province of Ontario and the federal laws of
@@ -171,7 +173,7 @@ const SECTIONS: LegalSectionData[] = [
     ),
   },
   {
-    title: "Changes and Contact",
+    title: "Changes and contact",
     body: (
       <>
         <p>
@@ -187,11 +189,12 @@ const SECTIONS: LegalSectionData[] = [
 export default function TermsPage() {
   return (
     <LegalPage
-      metaTitle="Terms of Service | Asetta"
-      metaDescription="Terms of Service for Asetta - Your trusted academic management platform"
+      metaTitle="Terms of service | Asetta"
+      path="/terms"
+      metaDescription="The terms for using Asetta: eligibility, your account, the course outline upload and its AI extraction, acceptable use, and Ontario governing law."
       title="Terms of Service"
       subtitle="Please read these terms carefully. By using Asetta, you agree to be bound by them."
-      lastUpdated="June 11, 2026"
+      lastUpdated="December 21, 2026"
       sections={SECTIONS}
     >
       <QuickSummary

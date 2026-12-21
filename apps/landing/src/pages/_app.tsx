@@ -1,27 +1,29 @@
+import { useEffect } from "react";
 import type { AppProps } from "next/app";
 import Head from "next/head";
-import { Inter } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
+import { startSmoothScroll } from "@/lib/smoothScroll";
+import "lenis/dist/lenis.css";
 import "@/styles/globals.css";
 
-const inter = Inter({
+// The platform's face, served from this site by next/font
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-manrope",
   display: "swap",
 });
 
 // Page views (including client-side route changes) are tracked automatically
 // by GA4 Enhanced Measurement; do not add manual page-view tracking here.
 export default function App({ Component, pageProps }: AppProps) {
+  useEffect(() => startSmoothScroll(), []);
+
   return (
     <>
       <Head>
-        <title>{SITE_TITLE}</title>
-        <meta name="description" content={SITE_DESCRIPTION} />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta charSet="utf-8" />
-
+        <meta name="theme-color" content="#ffffff" />
         <link rel="icon" href="/images/favicon.ico" />
         <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
@@ -39,7 +41,7 @@ export default function App({ Component, pageProps }: AppProps) {
           href="/images/android-chrome-512x512.png"
         />
       </Head>
-      <div className={`${inter.variable} font-sans`}>
+      <div className={`${manrope.variable} font-sans`}>
         <Component {...pageProps} />
       </div>
       {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (

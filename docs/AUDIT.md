@@ -51,7 +51,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
-| any | B29 | A105 (A124 to A128), A27, A68, then A90 | Marketing site: the B23 fixes, GIFs to video, tests, then Lenis | The landing shares no code with the platform, so this runs beside any batch. A126's false claims and A125's old screenshot first; A27 goes with A125 and A126 (new screenshots and video replace the GIFs); Lenis last, once the layout has settled. A124 decides whether both apps share one typeface. |
+| any | B29 | A68 | Marketing site: tests | The landing shares no code with the platform, so this runs beside any batch. The redesign (A105, A124 to A128, A27) and Lenis (A90) are done; `lib/grades.ts` is the first thing worth a test. |
 | any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A131 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A71 only if spam arrives. |
 
 ## Open items
@@ -65,21 +65,10 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 
 ### UI/UX
 
-- [ ] **A90 · Lenis smooth scroll on the marketing site** · S · risk L
-  - **Where:** `apps/landing` (`_app.tsx`, `hooks/useScrollLock.ts`, `components/LegalPage.tsx`'s "On this page" links); new dependency `lenis` (`npm install lenis -w apps/landing`).
-  - **Fix:** one Lenis instance for the landing, started in `_app`. Things to handle: off under `prefers-reduced-motion` (the landing's Motion rule); `lenis.stop()` and `start()` while `useScrollLock` holds the page (the image lightbox and the mobile menu), or the page scrolls under the overlay; in-page anchor links (the legal pages' table of contents, the fixed header's offset); Motion's `whileInView` reveals still firing; the scrollbar recipe and `scrollbar-gutter` unchanged. Platform scrolling stays native (it is an app, not a page to read).
-  - **Done when:** scrolling feels smooth with a mouse wheel and trackpad, an open overlay still locks the page, reduced motion turns it off, and the legal TOC jumps to each section below the header.
-
 - [ ] **A99 · Works the same on Windows, macOS and a phone** · M · risk L · Windows run and checklist done in B23, A111's fixes done 2026-12-20; left: a real Mac, a real phone (A100), 125% and 150% display scaling, and the file picker and drag and drop from Explorer and Finder
   - **Problem:** the founder works on Windows; students are split across both. Known Windows gaps so far: the date picker (A88, done); scrollbars were one (A65, done). Not yet checked: font rendering of the stack on Windows (ClearType, fallback fonts), native controls (date, time, select, checkbox) in dark mode, any keyboard shortcut hint that says Cmd or Ctrl, focus rings and hover states on touch laptops, and file pickers and drag and drop on upload.
   - **Fix:** a checklist run per screen on Windows (Chrome, Edge, Firefox) and macOS (Safari, Chrome) during B23; each problem becomes its own item. The checklist is in "Quality bar for every screen" in `standards.md` (B23).
   - **Done when:** every screen passes the checklist on both systems.
-
-- [ ] **A105 · UI/UX pass on the marketing site** · L · risk L · audit done in B23 (findings A124 to A128); left: the fixes in B29
-  - **Where:** every page of `apps/landing`: home, features, about, contact, privacy, terms, the header's mobile menu, the image lightbox and the 404.
-  - **Why:** A89 covered the platform only; the founder wants the marketing site held to the same bar.
-  - **Audit (B23, done):** Impeccable's detector on each rendered page at 1440 and 375px, its audit and critique, light theme only (the site has no dark theme). Screens L01 to L08 in the B23 gallery.
-  - **Done when:** A124 to A128 are done or dropped with a reason.
 
 #### B23 findings: the platform, by theme
 
@@ -91,43 +80,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Where:** `components/onboarding/OnboardingUploadForm.tsx`; the Add tab's `forms/UploadForm.tsx` for the pattern.
   - **Problem:** the Add tab reads picked files as soon as the consent box is ticked; onboarding's upload step still asks for its "Upload" button after the pick, so the same action works two ways.
   - **Fix:** the consent box above the drop zone and the start on pick, as `UploadForm` does. Both forms use `useSyllabusUpload` (A21), so only the onboarding form's markup and its start change.
-
-#### B23 findings: the marketing site (A105)
-
-- [ ] **A124 · Marketing site: contrast, title case, headings, type** · S-M · risk L · theme · found in B23 (detector at 1440 and 375px)
-  - **Found:**
-    - [P1] Stone-400 (#a6a09b) at 2.4 to 2.6:1: the contact form's placeholders and some captions. White on amber (3.2:1) on "Get started".
-    - [P2] Title Case against the site's own sentence-case rule: the six feature titles, the four challenge titles, the legal section titles ("Our Liability Limits"), the "About Us" and "Contact Us" page titles.
-    - [P2] Headings skip levels: features h1 to h3, contact h1 to h4, privacy and terms h2 to h4.
-    - [P2] Inter here and Manrope on the platform: two typefaces for one brand (the detector also lists Inter among faces too common to read as a brand). Decide here, with the founder.
-    - [P2] Banned words: "effortlessly" (features), "academic journey" (about; the contact placeholder).
-    - [P3] `Reveal` keeps each section hidden until it scrolls into view even with reduced motion on (a capture with `prefers-reduced-motion: reduce` showed blank sections until scrolled).
-  - **Touches:** `src/styles/globals.css`, `src/lib/features.ts`, `components/Reveal.tsx`, `components/LegalPage.tsx`, the page titles.
-
-- [ ] **A125 · Home page: an old product screenshot and a stock layout** · M · risk L · screen L01 · found in B23
-  - **Found:**
-    - [P1] The hero's light and dark slider shows an old dashboard: "Good Morning, Eleazar!", a row of semester pills, Title Case labels, 40 assessments all "Not Started" at 0%. It isn't the product a visitor gets, and it shows a term with nothing done. Use current screenshots of a full term (the B23 seed works).
-    - [P2] Hero, four numbered problem cards ("01 Scattered Information"), three feature tiles, CTA: the stock SaaS page. What sets Asetta apart, an outline going in and a tracked term coming out, is never shown.
-    - [P2] At 375px the hero preview is too small to read.
-    - [P2] "You're not alone. These challenges are universal, but they don't have to be permanent." and "turning chaos into structure".
-  - **Fix:** `/impeccable critique` then `/impeccable shape` on the home page, built around the outline-to-tracker step with real screenshots.
-
-- [ ] **A126 · The features page claims what the product doesn't do** · S · risk L · screen L02 · found in B23
-  - **Found:**
-    - [P1] "drag-and-drop scheduling" (Calendar & Deadlines): the calendar has no drag and drop. "filtering, search, and bulk actions" (Assessment Tracking): the assessments list has no search; only the calendar does. `PRODUCT.md`: never claim what isn't there.
-    - [P2] GIF tiles of the old UI, unreadable at tile size, 9.3 MB in all (A27).
-
-- [ ] **A127 · About and contact pages** · S · risk L · screens L03, L04 · found in B23
-  - **Found:**
-    - [P2] About is five "we" sections; the founder's note, the most specific part, comes third. Lead with it.
-    - [P2] Contact needs a required "Email Communication Consent (CASL Compliance)" checkbox (a bare native box) before a message can go. The founder's call (2026-10-30): drop it; sending a message is consent to a reply. The route requires it too: remove the `emailConsent` check and its 400 in `pages/api/contact.ts`, the field in `lib/contact.ts`, and the "CASL compliant" lines in the email it sends.
-    - [P2] Errors on an empty submit are the browser's own bubbles; no inline messages.
-    - The contact address stays the founder's Gmail (the founder's call, 2026-10-30).
-
-- [ ] **A128 · Legal pages are hard to read** · S · risk L · screens L05, L06 · found in B23
-  - **Found:**
-    - [P2] Lines run about 93 to 109 characters on desktop (aim under 80).
-    - [P2] Headings jump h2 to h4, and the section titles are Title Case (A124).
 
 #### Found in B23, outside the UI work
 
@@ -206,9 +158,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - Same env var name for the same Gmail credentials (`EMAIL_APP_PASSWORD` in web, `EMAIL_PASS` in the landing); update both Vercel projects together. Check the accounts first: in B2 the landing's local `.env.local` held a different Gmail account than web's, with an app password Gmail rejected (the founder replaced it).
   - `engines` in the landing `package.json`.
   - The code duplication (`cn`, Logo, favicons, amber tokens, logo filter, nodemailer setup, email regex) stays, per the root "no shared code" rule.
-
-- [ ] **A27 · Landing feature GIFs** · S-M · risk L
-  - About 9.3 MB of GIFs in `apps/landing/public/images/features`. Convert to MP4/WebM (autoplay, muted, loop, playsinline).
 
 - [ ] **A28 · CI audit step** · S · risk L
   - Add `npm audit --omit=dev --audit-level=high` to `.github/workflows/ci.yml` after A2 (it would fail today). The test step shipped with A7.

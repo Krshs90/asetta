@@ -27,7 +27,12 @@ const AuthShell = ({ title, description, heading, subheading, children }: AuthSh
     <aside className="hidden w-[44%] flex-col justify-between bg-secondary p-12 lg:flex xl:p-16">
       <Logo />
       <div>
-        <p className="max-w-md text-hero text-foreground">Always ahead, never behind.</p>
+        <p className="max-w-lg text-hero text-balance text-foreground">
+          {/* A block per sentence, so a narrow panel balances each one instead of leaving "need."
+              alone on a line */}
+          <span className="block">Know what&apos;s due.</span>
+          <span className="block">Know what you need.</span>
+        </p>
         <p className="mt-6 max-w-sm text-body text-muted-foreground">
           Every course, deadline, and grade in one calm place. Free for students.
         </p>
