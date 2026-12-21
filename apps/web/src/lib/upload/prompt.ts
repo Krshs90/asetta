@@ -118,7 +118,7 @@ courseName
 assignmentName
 - A short name a student would recognize, under 80 characters: "Assignment 2: Linked lists", "Midterm exam", "Quiz 3".
 - Number repeated items: "Quiz 1", "Quiz 2".
-- Add " (bonus)" to extra credit and " (optional)" to work the student may skip.
+- Add " (bonus)" to extra credit, and " (optional)" to other work the student may skip; never both.
 
 dateAsWritten
 - The due date exactly as the outline writes it: "Oct 3", "03/10/2026", "Week 5, Friday", "TBA". "" when it gives none.
@@ -137,11 +137,11 @@ dueTime
 
 weight
 - The percentage of the final grade as a number from 0 to 100: "25%" is 25, and 50 of 200 course points is 25.
-- A weight shared by a group is split evenly across it: "Quizzes (5): 20%" is 4 for each quiz, "10 x 1%" is 1 each, and "best 8 of 10 quizzes, 20%" is 2.5 for each of the 10.
+- A weight shared by a group is split evenly across the items that count: "Quizzes (5): 20%" is 4 for each quiz, "10 x 1%" is 1 each, and "best 8 of 10 quizzes, 20%" is 2.5 for each of the 10.
 - When the outline gives each item its own weight, use it.
 - When the outline offers a choice of schemes ("the final is 40%, or 60% if that is higher than the midterm"), use the first scheme it lists.
 - 0 when the outline gives no weight.
-- Check your rows before answering: the weights of the rows that are not bonus usually add up to about 100. A total far from 100 usually means a group weight was given to each item instead of split, or an item was missed.
+- Check your rows before answering: the weights of the rows that are not bonus usually add up to about 100, or a little more when a best-of group lists items that won't all count. A total far from that usually means a group weight was given to each item instead of split, or an item was missed.
 
 # Example
 

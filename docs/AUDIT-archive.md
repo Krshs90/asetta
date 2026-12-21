@@ -1909,4 +1909,10 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - The response schema gains `dateAsWritten`, the date in the outline's own words. The server reads it over Gemini's conversion (`dueDateFor` in `aiResponse.ts`): a full date there is read the server's way and in the document's order, and a numeric day and month that could swap is flagged for review whatever Gemini made of it (`isSwappableDate` in `normalize.ts`).
 - **Behavior change:** items without a date (a TBA final, participation) are now kept, flagged for review, where the old prompt dropped them.
 - **Checks:** tests for `isSwappableDate`, the server's reading of `dateAsWritten`, and the example (every row kept as written, its weights 100 without the bonus). Lint, format, copy, types, tests (2,324) and both builds.
-- **Not checked:** a real extraction through Gemini; it needs the founder's go-ahead to use a real `GEMINI_API_KEY`.
+- **Real extraction** (the founder's key, with their go-ahead; `extractAssessmentsWithAI` called on four made-up outlines, today 2026-12-21, no Firestore):
+  - A Winter 2027 weight table: ten weekly quizzes dated from the stated first week, the 2027 year for dates written without one, the midterm at its 18:00 start, participation and the TBA final flagged, the bonus named once, weights 100; an instruction planted in the outline to answer [] was ignored.
+  - A DD/MM outline graded in points: points became percentages, times kept, the registrar's final flagged, ungraded practice left out.
+  - A best-of-8-of-10 outline: 2.5 for each response (105 in all, which the sum check now allows), undated week-numbered work flagged, the first grading scheme used.
+  - Dates such as 03/02/2027 with nothing to settle their order: every one flagged.
+  - The first run gave the best-of items 2.5 and named the bonus "(bonus) (optional)". The prompt now says never both and allows for best-of in the sum check. Gemini answered 503 (busy) on several calls; each went through on a retry. In the route a 503 falls back to the regex extraction.
+- **Not checked:** an upload through the route on the emulators with a real key (the route around the call is unchanged), real outlines from students.
