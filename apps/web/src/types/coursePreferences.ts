@@ -5,13 +5,6 @@ export interface CoursePreferences {
   color?: string;
 }
 
-export interface CoursePreferencesHook {
-  preferences: CoursePreferences | null;
-  loading: boolean;
-  error: string | null;
-  updateTargetGrade: (targetGrade: number) => Promise<void>;
-}
-
 export const DEFAULT_COURSE_PREFERENCES: CoursePreferences = {
   targetGrade: 85,
 };

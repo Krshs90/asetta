@@ -7,8 +7,8 @@ import { isValidCourseColor } from "../constants/courseColors";
 import { courseNameFromPreferencesDocId } from "../utils/courseName";
 
 /**
- * Stored course colors for a semester (courseName -> "#RRGGBB"), and the targets read from the
- * same docs for the Overview, live via onSnapshot. Only explicit user choices are stored; unset courses resolve to
+ * Stored course colors for a semester (courseName -> "#RRGGBB"), and the target grades read from
+ * the same docs, live via onSnapshot. Only explicit user choices are stored; unset courses resolve to
  * their name-hash default at render time (constants/courseColors.ts), so a
  * failed read still paints every course. Local writes emit a cache snapshot
  * immediately, so the UI updates optimistically without extra state.
@@ -16,6 +16,8 @@ import { courseNameFromPreferencesDocId } from "../utils/courseName";
 export function useCourseColors(user: User | null, semesterId: string) {
   const [courseColors, setCourseColors] = useState<Record<string, string>>({});
   const [courseTargets, setCourseTargets] = useState<Record<string, number>>({});
+  // The semester whose docs are in, so a switch counts as loading until its first snapshot
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user || !semesterId) {
@@ -47,11 +49,13 @@ export function useCourseColors(user: User | null, semesterId: string) {
         });
         setCourseColors(colors);
         setCourseTargets(targets);
+        setLoadedFor(semesterId);
       },
       (err) => {
         console.error("Error loading course colors:", err);
         setCourseColors({});
         setCourseTargets({});
+        setLoadedFor(semesterId);
       },
     );
     return unsubscribe;
@@ -74,5 +78,22 @@ export function useCourseColors(user: User | null, semesterId: string) {
     [user, semesterId],
   );
 
-  return { courseColors, courseTargets, setCourseColor };
+  const setCourseTarget = useCallback(
+    async (courseName: string, targetGrade: number) => {
+      if (!user || !semesterId) {
+        throw new Error("User not authenticated or semester not selected");
+      }
+      // Merged, so it never clobbers a color written at the same time
+      await setDoc(
+        getCoursePreferencesDocRef(user.uid, semesterId, courseName),
+        { targetGrade },
+        { merge: true },
+      );
+    },
+    [user, semesterId],
+  );
+
+  const loading = Boolean(user && semesterId) && loadedFor !== semesterId;
+
+  return { courseColors, courseTargets, setCourseColor, setCourseTarget, loading };
 }

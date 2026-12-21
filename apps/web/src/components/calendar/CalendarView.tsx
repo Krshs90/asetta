@@ -57,7 +57,6 @@ const CalendarView = ({
   const dueThisMonth = assessments.filter((a) => a.dueDate.startsWith(monthKey));
   const toDo = dueThisMonth.filter((a) => !isCompletedStatus(a.status));
 
-  // The button is disabled when there is nothing to export
   const handleExport = () => {
     const blob = new Blob([generateICSFile(assessments, selectedSemester)], {
       type: "text/calendar",
@@ -87,16 +86,16 @@ const CalendarView = ({
             <Button type="button" variant="secondary" onClick={() => setCursor(new Date())}>
               Today
             </Button>
-            <ViewMenu filter={filter} onFilterChange={setFilter} className="max-sm:flex-1" />
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleExport}
-              disabled={assessments.length === 0}
-            >
-              <Download aria-hidden />
-              <span className="sr-only sm:not-sr-only">Export</span>
-            </Button>
+            {/* A semester with nothing in it has nothing to filter or export */}
+            {assessments.length > 0 && (
+              <>
+                <ViewMenu filter={filter} onFilterChange={setFilter} className="max-sm:flex-1" />
+                <Button type="button" variant="secondary" onClick={handleExport}>
+                  <Download aria-hidden />
+                  <span className="sr-only sm:not-sr-only">Export</span>
+                </Button>
+              </>
+            )}
           </>
         }
       />

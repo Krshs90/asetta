@@ -40,7 +40,13 @@ const DashboardLayout = ({
   const selectedSemesterId = activeSemester?.id ?? "";
   const { assessments, courses, availableCourses, isLoading, error, stats } =
     useSemesterAssessments(user, selectedSemesterId);
-  const { courseColors, courseTargets, setCourseColor } = useCourseColors(user, selectedSemesterId);
+  const {
+    courseColors,
+    courseTargets,
+    setCourseColor,
+    setCourseTarget,
+    loading: preferencesLoading,
+  } = useCourseColors(user, selectedSemesterId);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -62,6 +68,7 @@ const DashboardLayout = ({
       courseColors,
       setCourseColor,
       courseTargets,
+      setCourseTarget,
     }),
     [
       selectedSemester,
@@ -74,6 +81,7 @@ const DashboardLayout = ({
       courseColors,
       setCourseColor,
       courseTargets,
+      setCourseTarget,
     ],
   );
 
@@ -116,7 +124,9 @@ const DashboardLayout = ({
       </Head>
 
       <div className="panel bg-card shadow-soft">
-        {isLoading ? (
+        {/* The courses' colors and targets come with the assessments, so a page never shows a
+            default and then the student's own */}
+        {isLoading || preferencesLoading ? (
           <div className="flex justify-center py-16">
             <LoadingSpinner />
           </div>

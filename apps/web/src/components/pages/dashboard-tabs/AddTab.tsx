@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { GraduationCap } from "lucide-react";
 import { TabComponentProps } from "../../../types/dashboard";
 import AddAssessmentForm from "../../forms/AddAssessmentForm";
 import UploadForm from "../../forms/UploadForm";
@@ -46,7 +45,6 @@ const AddTab = memo(function AddTab({ data, urlSemesterId }: TabComponentProps) 
         </div>
       ) : (
         <EmptyState
-          icon={GraduationCap}
           title={urlSemesterId ? "Semester not found" : "No semester selected"}
           description={
             urlSemesterId

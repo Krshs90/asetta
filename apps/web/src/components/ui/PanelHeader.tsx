@@ -15,6 +15,8 @@ interface PanelHeaderProps {
    * and a course (the collapsed sidebar names only Courses).
    */
   titleVisible?: boolean;
+  /** False on a true-empty tab, whose empty state already leads to the Add tab. */
+  withAdd?: boolean;
 }
 
 /**
@@ -25,9 +27,15 @@ interface PanelHeaderProps {
  * line of their own when they don't fit beside the title; they never slide over it. min-h-10 keeps
  * the first line in one place on every tab.
  */
-const PanelHeader = ({ title, summary, actions, titleVisible = false }: PanelHeaderProps) => {
+const PanelHeader = ({
+  title,
+  summary,
+  actions,
+  titleVisible = false,
+  withAdd = true,
+}: PanelHeaderProps) => {
   const { activeTab, setActiveTab } = useTab();
-  const showAdd = activeTab !== "add";
+  const showAdd = withAdd && activeTab !== "add";
 
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
@@ -55,7 +63,7 @@ const PanelHeader = ({ title, summary, actions, titleVisible = false }: PanelHea
       <div
         className={cn(
           "max-w-full flex-wrap items-center gap-2 max-sm:w-full",
-          actions ? "flex" : "hidden lg:flex",
+          actions ? "flex" : showAdd ? "hidden lg:flex" : "hidden",
         )}
       >
         {actions}

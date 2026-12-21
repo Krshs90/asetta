@@ -37,19 +37,30 @@ function courseFromQuery(query: ParsedUrlQuery): string | null {
   }
 }
 
+/** Where the dashboard is: the open tab, and the course whose page is open inside Courses. */
+interface Place {
+  tab: TabType;
+  course: string | null;
+}
+
+function placeFromUrl(query: ParsedUrlQuery, pathname: string): Place {
+  const tab = tabFromUrl(query, pathname);
+  return { tab, course: tab === "courses" ? courseFromQuery(query) : null };
+}
+
 export const TabProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
-  const [activeTab, setActiveTabState] = useState<TabType>(() =>
-    tabFromUrl(router.query, router.pathname),
-  );
+  const [place, setPlace] = useState<Place>(() => placeFromUrl(router.query, router.pathname));
 
   useEffect(() => {
-    setActiveTabState(tabFromUrl(router.query, router.pathname));
+    setPlace(placeFromUrl(router.query, router.pathname));
   }, [router.query, router.pathname]);
 
+  // The tab and the course change together, before the shallow route lands: read from the URL
+  // alone, a course opened from another tab would show the list of courses until it did
   const go = useCallback(
     (tab: TabType, courseName: string | null) => {
-      setActiveTabState(tab);
+      setPlace({ tab, course: courseName });
       const query: ParsedUrlQuery = { ...router.query, tab };
       // Any move leaves a course's page, unless it opens one
       delete query.course;
@@ -63,7 +74,7 @@ export const TabProvider = ({ children }: { children: React.ReactNode }) => {
 
   const setActiveTab = useCallback((tab: TabType) => go(tab, null), [go]);
   const openCourse = useCallback((courseName: string) => go("courses", courseName), [go]);
-  const activeCourse = activeTab === "courses" ? courseFromQuery(router.query) : null;
+  const { tab: activeTab, course: activeCourse } = place;
 
   // Memoized so context consumers only re-render when what they read changes
   const value = useMemo(

@@ -1,5 +1,5 @@
 import { memo, useId, useState } from "react";
-import { CircleAlert, CloudUpload, LayoutList } from "lucide-react";
+import { CircleAlert, CloudUpload } from "lucide-react";
 import { useTab } from "../../../contexts/TabContext";
 import { useAssessmentWrites } from "../../../hooks/useAssessmentWrites";
 import { useNow } from "../../../hooks/useNow";
@@ -41,9 +41,8 @@ const OverviewTab = memo(function OverviewTab({ data }: { data: DashboardData })
   if (assessments.length === 0) {
     return (
       <div className="panel-body">
-        <PanelHeader title="Overview" />
+        <PanelHeader title="Overview" withAdd={false} />
         <EmptyState
-          icon={LayoutList}
           title="No assessments yet"
           description="Upload a course outline and this page shows what's next, week by week."
           action={
