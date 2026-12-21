@@ -11,24 +11,22 @@ interface LogoProps {
 export default function Logo({ href, className }: LogoProps) {
   const logo = (
     <span className={cn("flex items-center gap-2", className)}>
-      <span className="relative h-7 w-7 shrink-0">
-        <Image
-          src="/images/Asetta_Logo.svg"
-          alt="Asetta logo"
-          width={80}
-          height={80}
-          className="filter-primary h-full w-full object-contain"
-          priority
-        />
-      </span>
-      <span className="text-xl font-semibold tracking-tight text-stone-900">Asetta</span>
+      <Image
+        src="/images/Asetta_Logo.svg"
+        alt=""
+        width={28}
+        height={28}
+        className="filter-amber size-7 shrink-0"
+        priority
+      />
+      <span className="text-[19px] font-semibold tracking-tight text-ink">Asetta</span>
     </span>
   );
 
   if (!href) return logo;
 
   return (
-    <Link href={href} className="transition-opacity duration-150 hover:opacity-80">
+    <Link href={href} aria-label="Asetta home" className="-m-1 inline-flex rounded-control p-1">
       {logo}
     </Link>
   );

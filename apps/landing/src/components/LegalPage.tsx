@@ -1,7 +1,7 @@
 import Container from "./Container";
 import Layout from "./Layout";
-import Reveal from "./Reveal";
 import TextLink from "./TextLink";
+import { breadcrumbs } from "@/lib/structuredData";
 
 /** Anchor id for a section title, shared by LegalSection and the TOC. */
 function slugify(title: string) {
@@ -17,8 +17,8 @@ export function BulletList({ items }: { items: React.ReactNode[] }) {
     <ul className="space-y-3">
       {items.map((item, index) => (
         <li key={index} className="flex items-start gap-3">
-          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-stone-400" aria-hidden />
-          <span className="text-stone-700">{item}</span>
+          <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-muted" aria-hidden />
+          <span className="text-ink">{item}</span>
         </li>
       ))}
     </ul>
@@ -28,9 +28,9 @@ export function BulletList({ items }: { items: React.ReactNode[] }) {
 /** Neutral note box (e.g. AI accuracy notice, legal basis explanations). */
 export function Callout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mt-4 rounded-xl bg-stone-50 p-5">
-      <h4 className="mb-2 font-semibold text-stone-900">{title}</h4>
-      <div className="space-y-2 text-base leading-relaxed text-stone-600">{children}</div>
+    <div className="mt-4 rounded-card bg-surface p-5">
+      <p className="mb-2 font-semibold text-ink">{title}</p>
+      <div className="space-y-2 text-base leading-relaxed text-muted">{children}</div>
     </div>
   );
 }
@@ -43,11 +43,11 @@ export interface LegalSectionData {
 
 function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section id={slugify(title)} className="mb-12 scroll-mt-28 last:mb-0">
-      <h2 className="mb-4 text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">
+    <section id={slugify(title)} className="mb-12 last:mb-0">
+      <h2 className="mb-4 text-xl font-semibold tracking-[-0.02em] text-ink sm:text-2xl">
         {title}
       </h2>
-      <div className="space-y-4 text-base leading-relaxed text-stone-700">{children}</div>
+      <div className="space-y-4 text-[17px] leading-relaxed text-ink">{children}</div>
     </section>
   );
 }
@@ -63,15 +63,15 @@ export function QuickSummary({ entries }: { entries: SummaryEntry[] }) {
   const columns = [entries.slice(0, midpoint), entries.slice(midpoint)];
 
   return (
-    <div className="mb-12 rounded-xl bg-stone-50 p-6 md:p-8">
-      <h2 className="mb-4 text-xl font-semibold text-stone-900">Quick summary</h2>
-      <div className="grid gap-6 text-sm md:grid-cols-2">
+    <div className="mb-12 rounded-panel bg-surface p-6 md:p-8">
+      <h2 className="mb-4 text-xl font-semibold text-ink">Quick summary</h2>
+      <div className="grid gap-6 text-[15px] md:grid-cols-2">
         {columns.map((column, index) => (
           <div key={index} className="space-y-3">
             {column.map((entry) => (
               <div key={entry.heading}>
-                <h4 className="mb-1 font-semibold text-stone-900">{entry.heading}</h4>
-                <p className="text-stone-600">{entry.text}</p>
+                <h3 className="mb-1 font-semibold text-ink">{entry.heading}</h3>
+                <p className="text-muted">{entry.text}</p>
               </div>
             ))}
           </div>
@@ -84,9 +84,9 @@ export function QuickSummary({ entries }: { entries: SummaryEntry[] }) {
 /** Mailto card used in the contact sections of both legal pages. */
 export function EmailContactCard({ email, caption }: { email: string; caption: string }) {
   return (
-    <div className="rounded-xl bg-stone-50 p-5">
+    <div className="rounded-card bg-surface p-5">
       <TextLink href={`mailto:${email}`}>{email}</TextLink>
-      <p className="mt-1.5 text-sm text-stone-500">{caption}</p>
+      <p className="mt-1.5 text-[15px] text-muted">{caption}</p>
     </div>
   );
 }
@@ -94,6 +94,8 @@ export function EmailContactCard({ email, caption }: { email: string; caption: s
 interface LegalPageProps {
   metaTitle: string;
   metaDescription: string;
+  /** The page's path, for its canonical URL. */
+  path: string;
   title: string;
   subtitle: string;
   lastUpdated: string;
@@ -107,6 +109,7 @@ interface LegalPageProps {
 export default function LegalPage({
   metaTitle,
   metaDescription,
+  path,
   title,
   subtitle,
   lastUpdated,
@@ -114,31 +117,31 @@ export default function LegalPage({
   children,
 }: LegalPageProps) {
   return (
-    <Layout title={metaTitle} description={metaDescription}>
-      <Container className="pb-24 md:pb-32">
-        <Reveal>
-          <header className="max-w-3xl">
-            <h1 className="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
-              {title}
-            </h1>
-            <p className="mt-4 text-lg leading-relaxed text-stone-600">{subtitle}</p>
-            <p className="mt-4 text-sm text-stone-500">Last updated: {lastUpdated}</p>
-          </header>
-        </Reveal>
+    <Layout
+      title={metaTitle}
+      description={metaDescription}
+      path={path}
+      jsonLd={[breadcrumbs(title, path)]}
+    >
+      <Container className="pt-16 pb-24 md:pt-24 md:pb-32">
+        <header className="max-w-3xl">
+          <h1 className="text-[clamp(2.5rem,1.7rem+3vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-ink">
+            {title}
+          </h1>
+          <p className="mt-6 text-lg leading-relaxed text-pretty text-muted">{subtitle}</p>
+          <p className="mt-4 text-[15px] text-muted">Last updated: {lastUpdated}</p>
+        </header>
 
-        <Reveal
-          delay={0.1}
-          className="mt-12 md:mt-16 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16"
-        >
+        <div className="mt-12 md:mt-16 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
           <aside className="hidden lg:block">
-            <nav aria-label="On this page" className="sticky top-28">
-              <h2 className="text-sm font-semibold text-stone-900">On this page</h2>
+            <nav aria-label="On this page" className="sticky top-24">
+              <h2 className="text-[15px] font-semibold text-ink">On this page</h2>
               <ul className="mt-3 space-y-2.5">
                 {sections.map((section) => (
                   <li key={section.title}>
                     <a
                       href={`#${slugify(section.title)}`}
-                      className="text-sm leading-snug text-stone-500 transition-colors duration-150 hover:text-stone-900"
+                      className="text-[15px] leading-snug text-muted transition-colors duration-150 hover:text-ink"
                     >
                       {section.title}
                     </a>
@@ -148,7 +151,8 @@ export default function LegalPage({
             </nav>
           </aside>
 
-          <div className="max-w-3xl">
+          {/* About 70 characters a line at this size, a comfortable measure for long reading */}
+          <div className="max-w-[40rem]">
             {children}
             {sections.map((section) => (
               <LegalSection key={section.title} title={section.title}>
@@ -156,7 +160,7 @@ export default function LegalPage({
               </LegalSection>
             ))}
           </div>
-        </Reveal>
+        </div>
       </Container>
     </Layout>
   );

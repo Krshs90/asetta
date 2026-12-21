@@ -1,21 +1,53 @@
 @import "tailwindcss";
 
+/*
+  The marketing site wears the platform's own light theme (apps/web/src/styles/globals.css), so
+  the page a student reads about and the app they open are one product: the same neutrals, the
+  same amber, the same squircle corners. Values here are the platform's; change them together.
+*/
+/* Inline, so the face resolves where next/font defines --font-manrope (the app's wrapper), not on
+   :root, where the variable doesn't exist yet */
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
 @theme {
-  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-  --color-primary-50: #fefaf7;
-  --color-primary-100: #fef2e8;
-  --color-primary-200: #fde2c8;
-  --color-primary-300: #fbcb9e;
-  --color-primary-400: #f7aa67;
-  --color-primary-500: #f39441;
-  --color-primary-600: #d97706;
-  --color-primary-700: #b45309;
-  --color-primary-800: #92400e;
-  --color-primary-900: #78350f;
-  --color-primary-950: #451a03;
+  /* Text */
+  --color-ink: #1a1a1a;
+  --color-muted: #5f5f5b;
+  /* Grounds, from the page out: the page, a band or frame, a filled card or field, its hover */
+  --color-page: #ffffff;
+  --color-surface: #f7f7f6;
+  --color-fill: #f1f1ef;
+  --color-hover: #e7e7e4;
+  --color-line: #e4e4e1;
+  --color-ring: #737370;
+  /* The brand: amber fill, its hover, and the darker step that passes AA as text */
+  --color-amber: #bb5b01;
+  --color-amber-hover: #a14d03;
+  --color-amber-text: #9b4a03;
+  /* The platform's sidebar: 7% of the amber in the surface */
+  --color-amber-tint: color-mix(in srgb, #bb5b01 7%, #f7f7f6);
+  /* Meaning, never taste: a grade or status that is fine, close, or out of reach */
+  --color-success: #059669;
+  --color-success-text: #06704c;
+  --color-warning-text: #8f5503;
+  --color-destructive-text: #b91c1e;
 
-  --animate-fade-in: fade-in 0.25s ease-out both;
+  --radius-*: initial;
+  --shadow-*: initial;
+  /* A floating sheet: one soft, offset shadow */
+  --shadow-soft: 0 2px 15px -3px rgb(0 0 0 / 0.07), 0 10px 20px -2px rgb(0 0 0 / 0.04);
+  /* The product in a frame: a long, low shadow under the screenshot */
+  --shadow-frame: 0 1px 2px rgb(0 0 0 / 0.04), 0 30px 70px -30px rgb(26 26 26 / 0.3);
+
+  --animate-fade-in: fade-in 150ms ease-out both;
 
   @keyframes fade-in {
     from {
@@ -27,44 +59,121 @@
   }
 }
 
+/*
+  Corners, as on the platform: a role per thing, and squircles where the browser draws them. A
+  squircle cuts less off a corner than a circle of the same radius, so its radius is scaled up to
+  cut the same; the numbers below are circle terms.
+*/
+:root {
+  --corner-scale: 1;
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --corner-scale: 1.841;
+  }
+}
+
+@theme inline {
+  /* A button, a field, a tab */
+  --radius-control: calc(10px * var(--corner-scale));
+  /* A row or box inside a panel */
+  --radius-card: calc(14px * var(--corner-scale));
+  /* A panel, a band's content block, a product frame */
+  --radius-panel: calc(24px * var(--corner-scale));
+  /* Swatches and dots that are not circles */
+  --radius-mark: calc(4px * var(--corner-scale));
+  --radius-full: 9999px;
+}
+
 @layer base {
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
+  }
+
   html {
     scroll-behavior: smooth;
+    /* Anchors and focused fields stop below the fixed header (4rem), not under it */
+    scroll-padding-top: 5.5rem;
+  }
+
+  /* Lenis does the smoothing where it runs; the browser's own would fight it */
+  html.lenis {
+    scroll-behavior: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: var(--color-white);
-    color: var(--color-stone-900);
+    background-color: var(--color-page);
+    color: var(--color-ink);
   }
 
   ::selection {
-    background-color: var(--color-primary-100);
-    color: var(--color-primary-950);
+    background-color: color-mix(in srgb, var(--color-amber) 18%, white);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
 
   /* Prevent iOS Safari from zooming in when focusing form fields */
   input[type="text"],
   input[type="email"],
+  input[type="number"],
+  input[inputmode="decimal"],
   textarea {
     font-size: 16px;
   }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Circles and pills stay true circles; the squircle default would flatten them */
+@utility rounded-full {
+  border-radius: 9999px;
+  corner-shape: round;
 }
 
 /* Offsets page content below the fixed header, including notched devices.
-   7rem = the 4rem header bar (h-16 in Header.tsx) + 3rem breathing room;
-   keep in sync if the header height ever changes. */
+   4rem = the header bar (h-16 in Header.tsx); keep in sync if the header height changes. */
 @utility pt-page {
-  padding-top: calc(7rem + env(safe-area-inset-top, 0px));
+  padding-top: calc(4rem + env(safe-area-inset-top, 0px));
 }
 
 @utility pt-safe-only {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Tints the monochrome SVG logo to primary-600 */
-@utility filter-primary {
+/* Tints the monochrome SVG logo amber */
+@utility filter-amber {
   filter: brightness(0) saturate(100%) invert(60%) sepia(95%) saturate(1342%) hue-rotate(0deg)
     brightness(97%) contrast(95%);
 }
@@ -99,12 +208,12 @@
       border: 2px solid transparent;
       border-radius: 9999px;
       background-clip: padding-box;
-      background-color: color-mix(in oklab, var(--color-stone-500) 35%, transparent);
+      background-color: color-mix(in oklab, var(--color-muted) 35%, transparent);
     }
 
     ::-webkit-scrollbar-thumb:hover,
     ::-webkit-scrollbar-thumb:active {
-      background-color: color-mix(in oklab, var(--color-stone-500) 60%, transparent);
+      background-color: color-mix(in oklab, var(--color-muted) 60%, transparent);
     }
   }
 
@@ -112,7 +221,7 @@
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: color-mix(in oklab, var(--color-stone-500) 35%, transparent) transparent;
+      scrollbar-color: color-mix(in oklab, var(--color-muted) 35%, transparent) transparent;
     }
   }
 }

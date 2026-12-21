@@ -1,55 +1,38 @@
 import { REGISTER_URL } from "@/lib/site";
 import ButtonLink from "./Button";
 import Container from "./Container";
-import Reveal from "./Reveal";
 
 interface CTAPanelProps {
   title: string;
-  lead: string;
-  buttonLabel?: string;
-  buttonHref?: string;
-  trackLabel?: string;
-  /** Optional quiet text link rendered beside the primary button. */
-  secondaryLabel?: string;
-  secondaryHref?: string;
+  trackLabel: string;
 }
 
 /**
- * The standardized closing call-to-action: a plain centered statement in
- * whitespace, closed by the stone footer band beneath it, so every page
- * ends the same way. Place it directly under the page's content, outside
- * any content container.
+ * Every page's close: one amber-tinted panel, the platform's sidebar tone, with the page's last
+ * line and "Try Asetta". Place it directly under the page's content.
  */
-export default function CTAPanel({
-  title,
-  lead,
-  buttonLabel = "Get started",
-  buttonHref = REGISTER_URL,
-  trackLabel,
-  secondaryLabel,
-  secondaryHref,
-}: CTAPanelProps) {
+export default function CTAPanel({ title, trackLabel }: CTAPanelProps) {
   return (
-    <section className="mt-24 pb-24 md:mt-32 md:pb-32">
+    <section aria-labelledby="cta-title" className="pb-24 md:pb-32">
       <Container>
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl md:text-4xl">
+        <div className="rounded-panel bg-amber-tint px-6 py-16 text-center md:px-12 md:py-24">
+          <h2
+            id="cta-title"
+            className="mx-auto max-w-2xl text-[clamp(2rem,1.45rem+2.1vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.035em] text-balance text-ink"
+          >
             {title}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-stone-600 md:text-xl">
-            {lead}
-          </p>
-          <div className="mt-8 flex items-center justify-center gap-2">
-            <ButtonLink href={buttonHref} size="lg" withArrow trackLabel={trackLabel}>
-              {buttonLabel}
-            </ButtonLink>
-            {secondaryLabel && secondaryHref && (
-              <ButtonLink href={secondaryHref} variant="ghost" size="lg" withArrow>
-                {secondaryLabel}
-              </ButtonLink>
-            )}
-          </div>
-        </Reveal>
+          <ButtonLink
+            href={REGISTER_URL}
+            size="lg"
+            withArrow
+            trackLabel={trackLabel}
+            className="mt-9"
+          >
+            Try Asetta
+          </ButtonLink>
+          <p className="mt-4 text-[15px] text-muted">Free for students.</p>
+        </div>
       </Container>
     </section>
   );

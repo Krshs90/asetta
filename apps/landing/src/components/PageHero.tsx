@@ -1,20 +1,22 @@
-import Reveal from "./Reveal";
+import Container from "./Container";
 
 interface PageHeroProps {
   title: React.ReactNode;
-  subtitle: string;
+  subtitle: React.ReactNode;
+  children?: React.ReactNode;
 }
 
-/** Centered intro block used at the top of every inner page. */
-export default function PageHero({ title, subtitle }: PageHeroProps) {
+/** The top of an inner page: its one title and, in a line, what the page is for. */
+export default function PageHero({ title, subtitle, children }: PageHeroProps) {
   return (
-    <Reveal className="mx-auto mb-16 max-w-2xl text-center md:mb-24">
-      <h1 className="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
+    <Container className="pt-16 pb-16 text-center md:pt-28 md:pb-20">
+      <h1 className="mx-auto max-w-3xl text-[clamp(2.5rem,1.6rem+3.4vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-ink">
         {title}
       </h1>
-      <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-stone-600 md:text-xl">
+      <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-balance text-muted md:text-xl">
         {subtitle}
       </p>
-    </Reveal>
+      {children}
+    </Container>
   );
 }

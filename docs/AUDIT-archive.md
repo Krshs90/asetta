@@ -774,6 +774,53 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Found:**
     - [P2] Deleting one row asks "Are you sure ... cannot be undone"; an undo after the delete is quicker and safer.
 
+- [x] **A105 · UI/UX pass on the marketing site** · L · risk L (done 2026-12-21, PR #45)
+  - **Shipped:** the site was rebuilt on the platform's own look (Manrope, its tokens and squircle corners) around a new tagline, "Know what's due. Know what you need.", with a free final grade calculator and an FAQ added, and its SEO set up (canonical URLs, link previews, structured data, a sitemap and robots.txt). A124 to A128 below.
+- [x] **A124 · Marketing site: contrast, title case, headings, type** · S-M · risk L · theme · found in B23 (detector at 1440 and 375px)
+  - **Found:**
+    - [P1] Stone-400 (#a6a09b) at 2.4 to 2.6:1: the contact form's placeholders and some captions. White on amber (3.2:1) on "Get started".
+    - [P2] Title Case against the site's own sentence-case rule: the six feature titles, the four challenge titles, the legal section titles ("Our Liability Limits"), the "About Us" and "Contact Us" page titles.
+    - [P2] Headings skip levels: features h1 to h3, contact h1 to h4, privacy and terms h2 to h4.
+    - [P2] Inter here and Manrope on the platform: two typefaces for one brand (the detector also lists Inter among faces too common to read as a brand). Decide here, with the founder.
+    - [P2] Banned words: "effortlessly" (features), "academic journey" (about; the contact placeholder).
+    - [P3] `Reveal` keeps each section hidden until it scrolls into view even with reduced motion on (a capture with `prefers-reduced-motion: reduce` showed blank sections until scrolled).
+  - **Touches:** `src/styles/globals.css`, `src/lib/features.ts`, `components/Reveal.tsx`, `components/LegalPage.tsx`, the page titles.
+  - **Shipped (2026-12-21):** muted text is the platform's `#5F5F5B` (6.4:1 on white) and the amber button's white text 4.6:1; every title in sentence case; headings in order on every page; Manrope on both apps (the founder left the choice open; the platform's face won); the banned words are gone; `Reveal` and the Motion library are gone, so nothing waits on a scroll to show.
+- [x] **A125 · Home page: an old product screenshot and a stock layout** · M · risk L · screen L01 · found in B23
+  - **Found:**
+    - [P1] The hero's light and dark slider shows an old dashboard: "Good Morning, Eleazar!", a row of semester pills, Title Case labels, 40 assessments all "Not Started" at 0%. It isn't the product a visitor gets, and it shows a term with nothing done. Use current screenshots of a full term (the B23 seed works).
+    - [P2] Hero, four numbered problem cards ("01 Scattered Information"), three feature tiles, CTA: the stock SaaS page. What sets Asetta apart, an outline going in and a tracked term coming out, is never shown.
+    - [P2] At 375px the hero preview is too small to read.
+    - [P2] "You're not alone. These challenges are universal, but they don't have to be permanent." and "turning chaos into structure".
+  - **Fix:** `/impeccable critique` then `/impeccable shape` on the home page, built around the outline-to-tracker step with real screenshots.
+  - **Shipped (2026-12-21):** new screenshots of a full sample term from the emulators, in a hero whose tabs are a student's questions (this week, a grade, the month), with phone screens below 640px; the outline going in and the assessments coming out are drawn on the page, and the grade summary works on it. The problem cards and their copy are gone.
+- [x] **A126 · The features page claims what the product doesn't do** · S · risk L · screen L02 · found in B23
+  - **Found:**
+    - [P1] "drag-and-drop scheduling" (Calendar & Deadlines): the calendar has no drag and drop. "filtering, search, and bulk actions" (Assessment Tracking): the assessments list has no search; only the calendar does. `PRODUCT.md`: never claim what isn't there.
+    - [P2] GIF tiles of the old UI, unreadable at tile size, 9.3 MB in all (A27).
+  - **Shipped (2026-12-21):** every claim on the Features page is checked against the platform (search and filters exist now; no drag and drop or bulk actions claimed); the GIFs are replaced by screenshots.
+- [x] **A127 · About and contact pages** · S · risk L · screens L03, L04 · found in B23
+  - **Found:**
+    - [P2] About is five "we" sections; the founder's note, the most specific part, comes third. Lead with it.
+    - [P2] Contact needs a required "Email Communication Consent (CASL Compliance)" checkbox (a bare native box) before a message can go. The founder's call (2026-10-30): drop it; sending a message is consent to a reply. The route requires it too: remove the `emailConsent` check and its 400 in `pages/api/contact.ts`, the field in `lib/contact.ts`, and the "CASL compliant" lines in the email it sends.
+    - [P2] Errors on an empty submit are the browser's own bubbles; no inline messages.
+    - The contact address stays the founder's Gmail (the founder's call, 2026-10-30).
+  - **Shipped (2026-12-21):** About opens on the founder's note; the consent box is gone from the form, the contract (`lib/contact.ts`), the route and the email; an empty or malformed submit shows a message under each field and moves the focus to the first.
+- [x] **A128 · Legal pages are hard to read** · S · risk L · screens L05, L06 · found in B23
+  - **Found:**
+    - [P2] Lines run about 93 to 109 characters on desktop (aim under 80).
+    - [P2] Headings jump h2 to h4, and the section titles are Title Case (A124).
+  - **Shipped (2026-12-21):** the reading column is 40rem (about 75 characters); the boxes' titles are no longer headings, so h2 to h3; section titles in sentence case (their anchors changed with them; nothing links to the old ones).
+- [x] **A27 · Landing feature GIFs** · S-M · risk L
+  - About 9.3 MB of GIFs in `apps/landing/public/images/features`. Convert to MP4/WebM (autoplay, muted, loop, playsinline).
+  - **Done differently (2026-12-21):** the GIFs are deleted, replaced by still screenshots of the current platform and a working grade demo, not video. Video stays possible later with the same captures.
+
+- [x] **A90 · Lenis smooth scroll on the marketing site** · S · risk L (done 2026-12-21, PR #45)
+  - **Where:** `apps/landing` (`_app.tsx`, `hooks/useScrollLock.ts`, the in-page anchors: the legal pages' "On this page" links and the Features page's jump links); new dependency `lenis` (`npm install lenis -w apps/landing`).
+  - **Fix:** one Lenis instance for the landing, started in `_app`. Things to handle: off under `prefers-reduced-motion`; `lenis.stop()` and `start()` while `useScrollLock` holds the page (the mobile menu), or the page scrolls under the overlay; in-page anchor links and focused form fields stopping below the fixed header (today `scroll-padding-top` on `html` does it); the scrollbar recipe and `scrollbar-gutter` unchanged. Platform scrolling stays native (it is an app, not a page to read).
+  - **Done when:** scrolling feels smooth with a mouse wheel and trackpad, an open overlay still locks the page, reduced motion turns it off, and the legal TOC jumps to each section below the header.
+  - **Shipped:** one Lenis instance (`lib/smoothScroll.ts`), started in `_app`, off under reduced motion; anchors through Lenis's own handling, landing below the header by `scroll-padding-top` (an offset of Lenis's own on top of it doubled the gap); paused while the mobile menu holds the page.
+
 ## Baselines as recorded
 
 The first baseline (2026-10-10) and every update after it, as each session wrote them. The latest numbers are in `docs/AUDIT.md`.
@@ -1916,3 +1963,20 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - Dates such as 03/02/2027 with nothing to settle their order: every one flagged.
   - The first run gave the best-of items 2.5 and named the bonus "(bonus) (optional)". The prompt now says never both and allows for best-of in the sum check. Gemini answered 503 (busy) on several calls; each went through on a retry. In the route a 503 falls back to the regex extraction.
 - **Not checked:** an upload through the route on the emulators with a real key (the route around the call is unchanged), real outlines from students.
+
+### 2026-12-21 · the founder's request: the marketing site, rebuilt (A105, A124 to A128, A27, A90) (`feat/landing-overhaul`, PR #45)
+
+- **Done:** A105 with A124 to A128, A27 and A90. Left in B29: A68 (tests).
+- **What changed:**
+  - The site wears the platform's light theme: Manrope, its neutrals and amber, its squircle corners. Tailwind's palette and radii are turned off in favor of named tokens and roles; the Motion library and every scroll reveal are gone.
+  - A new tagline, the founder's pick from a brainstorm: "Know what's due. Know what you need." It replaces "Always ahead, never behind." on the site and on the platform's sign-in panel; "Know what you need on your final." heads the grade section.
+  - Home: a hero whose tabs are a student's questions, each answered by a real screen (phone screens below 640px); the outline going in and the assessments coming out, drawn; a working grade summary; the week on a phone; the everyday details; four questions; one closing panel.
+  - New pages: a free final grade calculator (no account) and an FAQ. Features is a section per feature with jump links; About opens on the founder's note; Contact lost its consent box (form, contract, route and email) and gained inline errors.
+  - SEO: per-page titles and descriptions, canonical URLs on www.asetta.me, link previews with a rendered `og.png`, schema.org data (organization, website, the app, FAQ, breadcrumbs), `/sitemap.xml` and `robots.txt`, a `noindex` 404.
+  - Screenshots: ten captures of a sample term from the dev build on the emulators, at 2x and 3x, with the clock fixed to a mid-October Monday; the recipe is in `docs/ops.md`, "Marketing screenshots". The old previews and 9.3 MB of GIFs are deleted.
+- **Calls made:** both apps share Manrope (A124 left it open); the hero leads with the screens, not a split layout; the calculator is the one new tool page, and per-feature pages were left out as too thin to rank; a page's structured data says only what is true (free, a web app), never ratings or counts.
+- **Checks:** lint, format, copy, types, tests (2,324) and both builds; the platform's First Load JS unchanged. The design skill's detector found nothing. Every page at 1440 and 390px in dev and production builds; the hero tabs by mouse and keyboard; the contact form's empty submit; the mobile menu and Escape; the sitemap, robots, canonical tags and each page's structured data parsed.
+- **Not checked:** Firefox, WebKit and a real phone; Google's own Rich Results test (it needs the live URL); a contact form send (it needs the mail credentials).
+- **For the founder:** submit `https://www.asetta.me/sitemap.xml` in Google Search Console once this is live. Which pages Google lists under a search for "Asetta" (sitelinks) is Google's call; the site now gives it the structure it reads.
+- **Second round, the founder's review:** "Try Asetta" is the one action, in the header too (Log in moved to the footer); the footer has three groups and one bottom line; the home page is a single centered axis (hero, then heading, one line and one visual per section) with the everyday list and the FAQ teaser cut; Features lost its bullet lists; About is the founder's note alone, since the two sections before it retold it; upload limits and file sizes are gone from the copy. Lenis added (A90). The privacy policy now lists what the account holds, the time zone and the contact form's IP logging, and the terms no longer say an account can be deleted from Settings (A129 is still open), with grades named as estimates; both dated December 21, 2026.
+- **Gotcha:** next/font's variable lives on the app's wrapper, so a `--font-sans` in plain `@theme` resolved on `:root` and fell back to the system font; `@theme inline` fixes it. Turbopack also missed one edit to `globals.css` until the dev server restarted.

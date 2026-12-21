@@ -856,7 +856,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
   at 35%, 60% on hover) on a clear track, no arrow buttons. Chromium and Safari draw it from
   `::-webkit-scrollbar` (under `pointer: fine`); Firefox gets `scrollbar-width: thin` in the same
   color. Touch screens keep their native overlay scrollbars. No scrollbar libraries and no
-  per-component scrollbar CSS. The landing site uses the same recipe in its own palette (stone-500);
+  per-component scrollbar CSS. The landing site uses the same recipe in its muted text color;
   keep the two in step.
 - **Never set `scrollbar-width` or `scrollbar-color` where `::-webkit-scrollbar` applies**: Chrome
   ignores every `::-webkit-scrollbar` rule on an element that has either. The Firefox rule sits

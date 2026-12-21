@@ -4,7 +4,6 @@ export interface ContactFormPayload {
   name: string;
   email: string;
   message: string;
-  emailConsent: boolean;
   /** The honeypot: hidden from people, so only a bot fills it. Always empty from the page. */
   website: string;
 }
