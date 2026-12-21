@@ -86,12 +86,15 @@ export const uploadQuotaFromPayload = (
   };
 };
 
-/** "Resets at 8:00 PM", or "Resets tomorrow at 5:30 AM": midnight UTC in the student's own time. */
-export const uploadLimitResetText = (resetsAt: Date | null, now: Date): string => {
+/**
+ * "Resets at 8:00 PM", or "Resets tomorrow at 5:30 AM": midnight UTC in the student's own time,
+ * written as their `locale` writes a time (the browser's when left out).
+ */
+export const uploadLimitResetText = (resetsAt: Date | null, now: Date, locale?: string): string => {
   if (!resetsAt) return "Resets at midnight UTC";
   // Some ICU versions put a narrow no-break space before AM/PM
   const time = resetsAt
-    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    .toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
     .replace(/ /g, " ");
   return resetsAt.toDateString() === now.toDateString()
     ? `Resets at ${time}`

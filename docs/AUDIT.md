@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A146, D15**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A147, D18**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -37,6 +37,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | --- | --- | --- | --- |
 | D12 | Students whose onboarding saved `emailNotifications: true` with `hasConsentedToNotifications: false` before B20 (A48): leave them, or set `emailNotifications: false` on those docs once? | Nothing (B20 fixed new saves) | Open. **Who:** everyone who finished onboarding (not "Skip setup") without switching email notifications on, since the switch starts off and `false || true` saved it on. **What they get today:** no reminders (the cron needs consent), but Settings shows the switch on, and the next save of the Notifications card (a timing or address change) turns reminders on without the student choosing it. **Options:** (a) leave them; (b) first count them with a read-only admin query (`emailNotifications == true` and `hasConsentedToNotifications == false`; the Settings save always writes both the same, so such a doc comes from onboarding or code older than that save), then set `emailNotifications: false` on each once, a script the founder runs or a one-time cron step like D11's: no one's reminders change, and Settings then shows what they get. **Recommended: (b), after the count.** B20 changed no existing data. |
 
+
 ## Batches
 
 **Done:** B1 to B24 (PRs #5 to #32): security, tests, reminders, data layer, rules, bundle size, rate limits, cron throughput, the dashboard and grades bugs, the onboarding and notification settings, the writing rules and docs (B21), the UI/UX audit of both apps (B23, findings A105 to A129), and the cleanup sweep (B24: dead code, test names, comments). What each shipped is in the archive.
@@ -45,22 +46,17 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 
 | Order | Batch | Items | Theme | Why here |
 | --- | --- | --- | --- | --- |
-| any | | A129 | Self-serve account deletion | The privacy policy already promises it. Server code and a Settings section, so it can go before or with A121. |
-| 1 | B26 | A106 first; then A108, A109, A112; then what is left of each screen, in this order: A116, A118, A114, A119, A120, A121, A122, A123, A113; A110 and A111 alongside; A69 with A120 | UI/UX implementation | One screen or theme per PR, from B23's findings, each checked in both themes, at 320 to 390px and with the detector re-run. A106 rewrites the rules once (the founder's call: the old rules don't bind), so each screen is restyled once against them. Screens go by how often a student uses them. |
+| any | | A129 | Self-serve account deletion | The privacy policy already promises it. Server code and a Settings section in the Account group; the founder will schedule it. |
+| 1 | B26 | A146, then A99 on a real Mac and phone | UI/UX implementation | B26 shipped in PRs #35 to #41 and `feat/ui-sweep` (the archive has each item): what is left is onboarding's upload and the checks only real devices can make. Each change checked in both themes, at 320 to 390px, in Chromium, Firefox and WebKit. |
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
-| any | B29 | A105 (A124 to A128), A27, A68, then A90 | Marketing site: the B23 fixes, GIFs to video, tests, then Lenis | The landing shares no code with the platform, so this runs beside any batch. A126's false claims and A125's old screenshot first; A27 goes with A125 and A126 (new screenshots and video replace the GIFs); Lenis last, once the layout has settled. If A106 picks one typeface for both apps, A124 follows it. |
-| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A57, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A85, A131 | Remaining items | As time allows. Founder calls first: D12, A73, A80, A81 and A85. A64 once the D11 marker has `finishedAt`; A71 only if spam arrives. |
+| any | B29 | A105 (A124 to A128), A27, A68, then A90 | Marketing site: the B23 fixes, GIFs to video, tests, then Lenis | The landing shares no code with the platform, so this runs beside any batch. A126's false claims and A125's old screenshot first; A27 goes with A125 and A126 (new screenshots and video replace the GIFs); Lenis last, once the layout has settled. A124 decides whether both apps share one typeface. |
+| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A131 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A71 only if spam arrives. |
 
 ## Open items
 
 ### Bugs
-
-- [ ] **A135 · Custom timing can close itself and change the reminder days** · S · risk L · found during B25 (`/code-review`) (Settings done 2026-12-19, A139; left: onboarding)
-  - **Where:** `handleDaysChange` and the effect on `notificationDaysBefore` in `apps/web/src/components/onboarding/steps/NotificationsStep.tsx`, the same code Settings had.
-  - **Problem:** choosing Custom timing writes `customDays` as the new value; if that is a preset other than the current value, the effect sees a preset and turns custom mode off. Reproduced in Settings, not checked in onboarding.
-  - **Fix:** as Settings does now (`RemindersSection.tsx`): custom mode is one piece of state, and `utils/reminderTiming.ts` holds the choices and the 1 to 30 rule. A114 rewrites this step.
 
 - [ ] **A136 · A case-only edit to an unconfirmed address sends another confirm link** · S · risk L · found during B25 (`/simplify`)
   - **Where:** `emailIsSaved` in `apps/web/src/components/settings/UserSettings.tsx`; `sameAddress` in `utils/notificationEmail.ts`.
@@ -69,27 +65,15 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 
 ### UI/UX
 
-- [ ] **A89 · UI/UX pass with Impeccable** · L · risk M · audit done in B23 (findings A106 to A123); left: the fixes in B26
-  - **Where:** every platform screen: auth pages, onboarding, the dashboard tabs (Assessments, Courses, Calendar, Grades, Upload), the notes editor, Settings and the overlays.
-  - **Tool:** Impeccable, vendored in `.claude/skills/impeccable` (source, pinned commit and how to update: `docs/ops.md`, "Impeccable"). Product context for it is the root `PRODUCT.md`.
-  - **Audit (B23, done):** its detector on every rendered screen and its audit and critique, at 1440 and 375px in both themes, plus Firefox, Edge and WebKit on Windows. The screenshots and the scores are in the B23 gallery (the archive's B23 log has the link); each finding names its screen IDs. The founder's call (2026-10-30): `standards.md` Part 2 does not bind the findings; A106 rewrites it from them before the screen fixes.
-  - **Fixes (B26):** A106 first, then one screen or theme per PR, checked in both themes, at mobile width, with the detector re-run on the screen.
-  - **Done when:** the fix items A106 to A123 are done or dropped with a reason.
-
 - [ ] **A90 · Lenis smooth scroll on the marketing site** · S · risk L
   - **Where:** `apps/landing` (`_app.tsx`, `hooks/useScrollLock.ts`, `components/LegalPage.tsx`'s "On this page" links); new dependency `lenis` (`npm install lenis -w apps/landing`).
   - **Fix:** one Lenis instance for the landing, started in `_app`. Things to handle: off under `prefers-reduced-motion` (the landing's Motion rule); `lenis.stop()` and `start()` while `useScrollLock` holds the page (the image lightbox and the mobile menu), or the page scrolls under the overlay; in-page anchor links (the legal pages' table of contents, the fixed header's offset); Motion's `whileInView` reveals still firing; the scrollbar recipe and `scrollbar-gutter` unchanged. Platform scrolling stays native (it is an app, not a page to read).
   - **Done when:** scrolling feels smooth with a mouse wheel and trackpad, an open overlay still locks the page, reduced motion turns it off, and the legal TOC jumps to each section below the header.
 
-- [ ] **A99 · Works the same on Windows and macOS** · M · risk L · Windows run and checklist done in B23 (findings in A111); left: a run on a real Mac, and A111's fixes
+- [ ] **A99 · Works the same on Windows, macOS and a phone** · M · risk L · Windows run and checklist done in B23, A111's fixes done 2026-12-20; left: a real Mac, a real phone (A100), 125% and 150% display scaling, and the file picker and drag and drop from Explorer and Finder
   - **Problem:** the founder works on Windows; students are split across both. Known Windows gaps so far: the date picker (A88, done); scrollbars were one (A65, done). Not yet checked: font rendering of the stack on Windows (ClearType, fallback fonts), native controls (date, time, select, checkbox) in dark mode, any keyboard shortcut hint that says Cmd or Ctrl, focus rings and hover states on touch laptops, and file pickers and drag and drop on upload.
   - **Fix:** a checklist run per screen on Windows (Chrome, Edge, Firefox) and macOS (Safari, Chrome) during B23; each problem becomes its own item. The checklist is in "Quality bar for every screen" in `standards.md` (B23).
   - **Done when:** every screen passes the checklist on both systems.
-
-- [ ] **A100 · Mobile pass** · M-L · risk M · audit done in B23 at 320, 375 and 390px (the phone findings are in A109 and A113 to A123); left: the fixes in B26 and a check on a real phone
-  - **Problem:** screens are checked at 375px for overflow (`apps/web/CLAUDE.md`, "Verifying"), but they were designed desktop first. Not yet checked as a phone user would: the assessments table and its edit row, the calendar grid and day view, the grade breakdown's inputs, the notes editor's toolbar, overlays with the on-screen keyboard open, hover-only controls, touch targets (44px is the rule in `components/ui/input.tsx`), iOS Safari's viewport height and safe areas, and Android Chrome.
-  - **Fix:** audit each screen on a real phone or the browser's device mode at 375 and 390px during B23; file findings per screen; fix in B26.
-  - **Done when:** every main flow (sign up, onboarding upload, add and edit an assessment, check grades, write a note, change settings) works one-handed on a phone without zooming or sideways scroll.
 
 - [ ] **A105 · UI/UX pass on the marketing site** · L · risk L · audit done in B23 (findings A124 to A128); left: the fixes in B29
   - **Where:** every page of `apps/landing`: home, features, about, contact, privacy, terms, the header's mobile menu, the image lightbox and the 404.
@@ -101,112 +85,12 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 
 Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 AA, P2 is a workaround-able annoyance, P3 is polish. Screen IDs (P01 to P21, L01 to L08) are the B23 gallery's; "Touches" lists the files a fix changes, for B25.
 
-- [ ] **A106 · Rewrite the UI rules in `standards.md` from B23's findings** · M · risk M · before the rest of B26 (type roles, focus rings, the Settings recipe, the tab panel, the course card and the assessments table done 2026-12-19, A139 and A140; colors, motion and where the app's color goes done the same day, A141; corners and the shell, A143)
-  - **Where:** `apps/web/standards.md` Part 2 and its token table; `apps/web/src/styles/globals.css`; `apps/landing/CLAUDE.md` ("Design system") where the two apps change together.
-  - **Why:** the founder's call (2026-10-30): Part 2 carries patterns the audit flags as generic (six stat tiles on every tab, rows as cards inside a card, tinted chips that fail contrast, amber icon tiles), and it does not bind B23's findings. Amber and the light and dark themes stay; token values and where amber goes may change. One rewrite, so B26 restyles each screen once.
-  - **Decide in it:** the surface model (A109); one typeface across both apps or not (A124); whether the UI rules move to Impeccable's `DESIGN.md` (`/impeccable document`), which Impeccable reads on every run, with `standards.md` keeping Part 1 and a pointer.
-  - **Rules B23 found in the way that still stand:** the amber tint as the selection state ("Theme tokens", "Icons"); "Rows are tonal cards" ("Assessments table").
-  - **Done when:** Part 2 states the new rules, `globals.css` matches the token table, and A107 to A109 can be built from it.
-
-- [ ] **A108 · Amber used as decoration** · S · risk L · theme · found in B23 (onboarding's icon tiles and the calendar's badges done 2026-12-19, A140)
-  - **Left:** onboarding's filled step circles and bar, and the four icon tiles on its last step.
-  - **Settled (A141):** "In progress" and due dates use `warning`, so the app's color never carries meaning. The avatar, meters and what is selected keep it on purpose: they are where a student sees the color they picked.
-  - **Done when:** onboarding uses the app's color as "Surface language" in `standards.md` says.
-
-- [ ] **A109 · Statistics on every tab, and rows as cards inside a card** · M · risk M · theme · found in B23 (critique; detector `nested-cards`) (the six tiles are one quiet strip since 2026-12-19, A140; "1 overdue, 3 due this week" on Assessments, and no boxes of cards in dialogs: A143)
-  - **Where:** the strip (`showStatsBar`, off unless Settings turns it on) in `DashboardLayout.tsx`; the `ui/PanelHeader` panels; assessment rows, grade breakdown rows, course cards, the day detail's card.
-  - **Left:** the strip still repeats on Courses, Grades, Calendar and Add, where none of its counts answers that tab's question. Each row is a tinted card inside a white card on a grey page: three surfaces before any content.
-  - **Fix:** the strip on Assessments only, or gone now that its line answers "what's next"; rows as one list on one surface, separated by space or a divider. The surface model is A106's call.
-  - **Done when:** the strip is on one tab at most, and the detector reports no `nested-cards`.
-
-- [ ] **A110 · Copy that reads as generic AI copy** · S-M · risk L · theme · found in B23 (critique, checked against the root `CLAUDE.md` "Writing")
-  - **Found:**
-    - [P2] "Join Asetta to streamline your academic journey" (register; "streamline" is on the banned list). "Welcome to Asetta, Sam Rivera!" (onboarding; an exclamation mark and the full name). "Your academic planning assistant is ready to help you stay organized" and the four "What's next?" tiles (onboarding's last step).
-    - [P2] Onboarding's upload step says what it does twice, and its box lists four kinds of file that are one ("Course syllabi with assignment schedules").
-    - [P2] Lines that reassure without informing: "Your email is secure and will only be used for assessment notifications" (with a lock icon), "Reminder: Notifications might end up in your spam folder".
-    - [P2] One thing, three names: "assessments", "tasks" ("All tasks"), "assignments".
-  - **Fix:** one pass over every string with `/impeccable clarify`, against the Writing rules.
-  - **Done when:** no banned word or exclamation mark in UI copy, one name for an assessment, and each line says something the student needs.
-
-- [ ] **A111 · Dates ignore the viewer's locale, and a Mac is still unchecked** · S · risk L · theme · A99's Windows run (B23)
-  - **Found:**
-    - Fixed 2026-12-19 (A141): the edit row's date and time show whole in Firefox (stacked in their column). Dark native pickers were never broken: next-themes sets `color-scheme`.
-    - [P2] Dates and times are formatted in a hard-coded `en-US` (the .ics export's names aside, fixed on the calendar 2026-12-20, A145; check what is left), while date and time inputs follow the OS locale: on a day-first or 24-hour system, the edit fields and the text beside them disagree. Format with the viewer's locale.
-    - [P2] The drop zones say "Drop your course files here, or click to browse your computer" on phones.
-    - Fine: Manrope loads in Chrome, Edge, Firefox and WebKit on Windows; no shortcut hints exist; scrollbars follow the recipe.
-  - **Not checked:** a real Mac (Safari) and a real phone (WebKit on Windows stood in); 125% and 150% display scaling; the file picker and drag and drop from Explorer (the browser pane can't pick local files).
-  - **Done when:** every screen passes the checklist in `standards.md` ("Quality bar for every screen") in each listed browser, a Mac included.
-
-- [ ] **A112 · Keyboard and screen reader gaps** · S-M · risk L · theme · found in B23 (audit, code) (calendar days, the course card's actions and status beyond color done 2026-12-20, A145)
-  - **Left:**
-    - [P2] Only `DayDialog` keeps the keyboard inside (`useDialogFocus`); the other dialogs have no Escape and let Tab leave.
-    - [P2] Headings skip levels: Settings goes h1 to h3 ("Profile information"); the Add tab h2 to h4 ("Drop PDFs or click to browse").
-    - [P3] Row actions and close buttons are 32px (`icon-sm`): AA's 24px passes, the 44px touch rule doesn't.
-  - **Done when:** every action works from the keyboard with a visible focus ring, and the detector reports no `skipped-heading`.
-
 #### B23 findings: the platform, by screen
 
-- [ ] **A113 · Auth pages** · S · risk L · screens P01 to P05 · found in B23
-  - **Where:** `pages/login.tsx`, `register.tsx`, `reset-password.tsx`, `confirm-email.tsx`, `404.tsx`; `components/auth/`.
-  - **Working:** a clear split layout, errors in plain words, autofill and the password toggle.
-  - **Found:**
-    - [P2] Register checks five password rules (8 characters, upper, lower, number, special). NIST's current guidance asks for length only; each extra rule is friction at sign-up.
-    - [P2] Desktop: the form and the brand panel's tagline sit at the same height and compete. Phones open on the theme toggle and a large wordmark before the form.
-    - [P3] The subheads say nothing ("Sign in to your academic dashboard"; register's, A110).
-  - **Touches (B25):** `components/auth/AuthShell.tsx`; the password criteria in `register.tsx`.
-
-- [ ] **A114 · Onboarding: six steps, and the upload is the fourth** · M · risk M · screens P06 to P11 · found in B23
-  - **Where:** `components/onboarding/` (`OnboardingFlow`, `steps/*`, `ui/*`); `contexts/OnboardingContext.tsx`.
-  - **Found:**
-    - [P1] Welcome, Profile (institution), Semester, Upload, Notifications, Completion: the upload, the reason to sign up, is step 4 of 6, and Welcome and Completion have nothing to do.
-    - [P1] On the upload step the amber button is "Continue without upload"; the drop zone, the thing to do, has none. The primary style rewards skipping.
-    - [P2] Progress shown three ways at once: numbered circles, a bar, and "Step 1 of 6 (0% complete)".
-    - [P2] An icon tile over every heading, a sparkle icon on the tips box, a second upload icon in the drop zone, a check medallion and four icon tiles at the end (A108).
-    - [P2] "Skip setup" stays on the last step; "Skip setup" and "Skip for now" mean different things (A85).
-    - [P2] Phones: "Drop your course files here / or click to browse your computer".
-  - **Fix (suggested):** three steps (name the semester; upload outlines, with Upload as the primary and Skip beside it; reminders on or off), then the assessments list showing what was extracted. The institution moves to Settings or goes. `/impeccable onboard`.
-  - **Touches (B25):** `OnboardingContext.tsx` (309 lines, A22), `OnboardingUploadForm.tsx` (A21), every step.
-
-- [ ] **A116 · The assessments list** · S-M · risk M · screens P12, P13, P20 · found in B23 (open work first, the name leading each row, no repeated year or course, shorter phone cards: done 2026-12-19, A140; the course in its own column, even spacing, the Overdue and Due this week filters: A141; one menu for filter and sort: A143; a labeled edit form: A144; search, and a dash for no weight: A145)
-  - **Where:** `components/tables/AssessmentsTable.tsx`, `tables/assessments/*`.
-  - **Left:**
-    - [P2] Phones: a checkbox sits on every card and "Select all" above the list all the time; selection belongs behind a "Select" action.
-    - [P2] Finished work stays open in the list; chronological order (the founder's call) puts it on top as the term goes on; consider folding what is done and past.
-
-- [ ] **A118 · The calendar on a phone** · M · risk M · screen P15 · found in B23 (the month as the title, names in place of times, dots on phones and a two-row toolbar done 2026-12-19, A140; the month as a list on phones, days by keyboard, and adding and changing a status from a day: A145)
-  - **Where:** `components/calendar/CalendarView.tsx`, `CalendarGrid.tsx`, `DayDialog.tsx`.
-  - **Left:**
-    - [P2] A day's assessment can't be edited there; only its status changes.
-
-- [ ] **A119 · Grades: one course at a time, and labels that need decoding** · M · risk M · screen P16 · found in B23 (one line in place of three tiles, the weights added up in the list, a dash for no points, each course's grade on its card: done 2026-12-20, A145)
-  - **Where:** `components/assessment/GradeCalculator.tsx`, `grade-calculator/*`, `utils/gradeCalculations.ts`.
-  - **Left:**
-    - [P2] A letter and "GPA: 3" from one fixed scale (A+ from 90); scales differ by school and country. Drop them or let the student choose a scale.
-    - [P3] Weights are editable here and in the list's edit form.
-  - **Touches (B25):** `GradeCalculator.tsx`, `GradeSummary.tsx`, `AssessmentBreakdown.tsx`.
-
-- [ ] **A120 · Add tab: uploading takes two steps** · S-M · risk M · screen P17 · found in B23 (the copy above the drop zone and the disabled button done 2026-12-19, A140)
-  - **Where:** `forms/UploadForm.tsx`, `forms/AddAssessmentForm.tsx`.
-  - **Left:**
-    - [P2] Drop the files, then press "Extract assessments". Start on drop or pick.
-    - [P3] The date starts at today and saves if unnoticed (the weight starts empty since A145).
-
-- [ ] **A121 · Settings** · S · risk L · screen P18 · found in B23 (layout, copy, saving, password link and log out done 2026-12-19, A139)
-  - **Where:** `components/settings/*`.
-  - **Left:**
-    - [P2] No way to delete the account (A129); it goes in the Account group.
-    - [P2] Four switches (statistics, days until due, weight, notes) hide core information; decide which still earn a switch after A109 and A116.
-
-- [ ] **A122 · Overlays** · S · risk L · screen P19 · found in B23
-  - **Where:** `common/ConfirmationModal.tsx`, `calendar/DayDialog.tsx`, `assessment/semester-tabs/ManageSemestersModal.tsx`.
-  - **Found:**
-    - [P2] Deleting one row asks "Are you sure ... cannot be undone"; an undo after the delete is quicker and safer.
-
-- [ ] **A123 · Empty states point to typing, not uploading** · S · risk L · screen P21 · found in B23
-  - **Where:** `ui/EmptyState`, the dashboard tabs.
-  - **Found:**
-    - [P2] A new account sees six zero tiles (A109) and "Add assessment" on every tab; the first action should be uploading outlines.
-    - [P3] Grades with no courses shows a disabled "Select a course" above its empty state.
+- [ ] **A146 · Onboarding's upload still takes a button press** · S · risk L · found 2026-12-20 (A120)
+  - **Where:** `components/onboarding/OnboardingUploadForm.tsx`; the Add tab's `forms/UploadForm.tsx` for the pattern.
+  - **Problem:** the Add tab reads picked files as soon as the consent box is ticked; onboarding's upload step still asks for its "Upload" button after the pick, so the same action works two ways.
+  - **Fix:** the consent box above the drop zone and the start on pick, as `UploadForm` does. Both forms use `useSyllabusUpload` (A21), so only the onboarding form's markup and its start change.
 
 #### B23 findings: the marketing site (A105)
 
@@ -215,7 +99,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
     - [P1] Stone-400 (#a6a09b) at 2.4 to 2.6:1: the contact form's placeholders and some captions. White on amber (3.2:1) on "Get started".
     - [P2] Title Case against the site's own sentence-case rule: the six feature titles, the four challenge titles, the legal section titles ("Our Liability Limits"), the "About Us" and "Contact Us" page titles.
     - [P2] Headings skip levels: features h1 to h3, contact h1 to h4, privacy and terms h2 to h4.
-    - [P2] Inter here and Manrope on the platform: two typefaces for one brand (the detector also lists Inter among faces too common to read as a brand). A106 decides.
+    - [P2] Inter here and Manrope on the platform: two typefaces for one brand (the detector also lists Inter among faces too common to read as a brand). Decide here, with the founder.
     - [P2] Banned words: "effortlessly" (features), "academic journey" (about; the contact placeholder).
     - [P3] `Reveal` keeps each section hidden until it scrolls into view even with reduced motion on (a capture with `prefers-reduced-motion: reduce` showed blank sections until scrolled).
   - **Touches:** `src/styles/globals.css`, `src/lib/features.ts`, `components/Reveal.tsx`, `components/LegalPage.tsx`, the page titles.
@@ -298,13 +182,12 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Tests:** `utils/icsGenerator.test.ts` covers the 23:59 end, DTSTAMP, SUMMARY escaping and 75-octet folding, and keeps the UID on `asetta.app` (D9); all plain passing tests since PR #12, none left as `it.fails` or `it.todo`.
   - **Done when:** tests cover 23:59 and names with commas and semicolons; the file imports cleanly into Google Calendar.
 
-- [ ] **A22 · Split files over the 300-line limit** · M · risk M (B25: the upload forms and `pages/api/upload.ts` done; `UnifiedDashboardPage.tsx` (146) and `OnboardingContext.tsx` (234) are already under; left: `AssessmentsTable.tsx` 376, `lib/notifications.ts` 573)
+- [ ] **A22 · Split files over the 300-line limit** · M · risk M (B25: the upload forms and `pages/api/upload.ts` done; `UnifiedDashboardPage.tsx` (146) and `OnboardingContext.tsx` (234) are already under; left: `AssessmentsTable.tsx` 425, `lib/notifications.ts` 573)
   - Use the folder pattern from `standards.md`.
 
 - [ ] **A23 · Standards drift in components** · S-M each · risk L (B25: `UserSettings.tsx` and `OnboardingContext.tsx` done; left: everything below, PR 3 in `docs/superpowers/b25-plan.md`)
-  - Firestore calls outside hooks: `SemesterTabs.tsx`, `AssessmentsTable.tsx` (its deletes and bulk status; the rest is `useAssessmentWrites`), `onboarding/steps/SemesterStep.tsx`, `pages/dashboard.tsx`.
+  - Firestore calls outside hooks: `SemesterTabs.tsx`, `AssessmentsTable.tsx` (its bulk status; deletes are `useUndoableDelete` and the rest `useAssessmentWrites`), `onboarding/steps/SemesterStep.tsx`, `pages/dashboard.tsx`.
   - Five `alert()` calls in `SemesterTabs.tsx` (:60, :80, :123, :136, :146); use inline alerts.
-  - Bulk delete is a sequential, non-atomic loop that fails silently (`AssessmentsTable.tsx:146-162`); use `writeBatch` and show an error.
   - Deleting a semester leaves its `coursePreferences` subcollection behind (`SemesterTabs.tsx:94-112`).
 
 - [ ] **A25 · Outdated dependencies (not security)** · M each · risk M · one major per PR
@@ -375,11 +258,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Problem:** each write ack and each connectivity change sets new state, so the whole dashboard re-renders two or three times per user-doc write (a settings toggle, the daily `lastLogin`).
   - **Fix:** after the first server answer, skip the state update when only the metadata changed.
 
-- [ ] **A57 · A course rename fails silently, and each Enter runs it twice** · S · risk L · found during B11
-  - **Where:** `CoursesOverviewTable.tsx` (`useCourseRename`'s `onError`, and the editor's `onBlur`); `hooks/useCourseRename.ts`.
-  - **Problem:** `onError` only logs and closes the editor, so a validation message (empty, over 100 characters) or a Firestore failure never reaches the student, who just sees the old name. One Enter calls `renameCourse` twice: Enter submits, `isRenaming` disables the input, the input loses focus, and `onBlur` submits again. The B11 baseline logged two "Course rename failed" errors for one Enter. A successful second run repeats the same writes, so it does no harm today. The rename also swallows a failed read of the old preferences doc (`console.warn`) and commits without moving it, so the renamed course shows the default color and target.
-  - **Fix:** show the error inline, as the color picker's `colorError` already does. Ignore a submit while a rename is running. Fail the rename when the preferences read fails.
-
 - [ ] **A59 · Renaming a course onto another course's name replaces that course's preferences** · S · risk L · found during B11 (`/code-review`)
   - **Where:** `hooks/useCourseRename.ts` (`batch.set(newPrefsRef, prefsData)`).
   - **Problem:** renaming "MATH 2050" to an existing "MATH/STAT 2050" merges the two courses' assessments. When the renamed course has a preferences doc, it overwrites the other course's color and target grade. Read from the code, not reproduced. A13 made cross-listed names reachable here; the behavior itself is older.
@@ -395,7 +273,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Problem:** A17 makes a chosen address prove itself, but the account email of a password sign-up is never verified, so someone can register with another person's address, turn reminders on and have Asetta email that address assessment names they typed (escaped, plain text). Bounded by account creation and one address per account.
   - **Fix (decide with A30's follow-up):** send reminders to the account email only when Auth says it is verified (Google sign-ups), and offer password users Firebase's own verification email (`sendEmailVerification`), or treat their account email like a chosen address and use the A17 link.
 
-- [ ] **A62 · Two development console errors on every dashboard load** · S · risk L · found during B12
+- [ ] **A62 · Two development console errors on every dashboard load** · S · risk L · found during B12 (Tiptap's `immediatelyRender: false` done 2026-12-20; left: next-themes, not re-checked)
   - **Where:** `components/editor/RichTextEditor.tsx` (Tiptap), and next-themes' theme script in `_app` through `ThemeProvider`.
   - **Problem:** in development, Tiptap warns "SSR has been detected, please set `immediatelyRender` explicitly to `false`", and React logs "Encountered a script tag while rendering React component" after a client-side navigation (next-themes' inline script). Neither breaks a page, but they bury real errors when checking the console.
   - **Fix:** pass `immediatelyRender: false` to `useEditor`; check whether a next-themes release renders its script without the React 19 warning.
@@ -414,11 +292,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Where:** `apps/landing` (no test runner); the root `npm test` and CI run `apps/web` only.
   - **Problem:** A20's limiter (`src/lib/rateLimit.ts`) is pure logic with no test in the repo; B14 checked it with a scratch script (`node_modules/.cache/b14/ratelimit-check.mts`, 7 checks, Node's own TypeScript stripping).
   - **Fix:** Vitest in `apps/landing` (the same version as web's, so the lockfile only gains the landing's entry), `npm test` at the root running both apps, and the scratch checks as `rateLimit.test.ts`. Read `docs/ops.md` on workspace installs first.
-
-- [ ] **A69 · The extraction summary shows a stray "0" and never names failed files** · S · risk L · found during B14
-  - **Where:** `apps/web/src/components/modals/ExtractionSuccessModal.tsx` (`{result.processingTime && (`).
-  - **Problem:** an extraction that takes under a second (the regex fallback) has `processingTime: 0`, and React renders the 0 under the course list. The modal also never shows `failedFiles` or the route's `errors`, so a file that couldn't be read just goes missing from the summary.
-  - **Fix:** `processingTime > 0 &&` (or drop the line); show failed files with the route's reason.
 
 - [ ] **A70 · Upload quota edge cases** · S · risk L · found during B14 (`/code-review`)
   - **Where:** `apps/web/src/pages/api/upload.ts`.
@@ -457,18 +330,13 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Problem:** a doc still holding a legacy status is listed under To do, while the same row shows no days left as if done. Predates B19; the To do label makes it read as work left. Whether such docs still exist in production is unknown.
   - **Fix:** count the legacy statuses with Submitted in one place (`constants/assessment.ts`), or migrate them, and type the stored status as possibly legacy.
 
-- [ ] **A85 · Onboarding's "Skip for now" on the notifications step keeps what was already changed** · S · risk L · found during B20 (second `/code-review`)
-  - **Where:** `NotificationsStep` (`components/onboarding/steps/NotificationsStep.tsx`): every change goes to `updateUserData` at once, and `StepNavigation`'s Skip calls `nextStep` without Continue's check (`canContinue`).
-  - **Problem:** a student who switches notifications on, types part of an address and presses Skip for now finishes onboarding with `emailNotifications` and consent true and the unfinished address (reminders then go to the account email). Read from the code, not reproduced in the UI. Predates B20.
-  - **Fix (decide):** Skip for now saves notifications off (the step's default), or Skip is hidden once the switch is on. A small product call.
-
 ## Baseline
 
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
-- `apps/web` build (Next 15.5.27, after B25's user doc PR, 2026-11-04; the same sizes after A145, 2026-12-20, but the shared JS at 156, `/dashboard/*` at 274 and `/settings` at 277): First Load JS shared by every page 154 kB; `/login` 167 kB, `/register` 167, `/reset-password` 165, `/confirm-email` 162, `/404` 157, `/dashboard` 146, `/dashboard/*` 272, `/dashboard/[semester]/*` 272, `/settings` 273, `/onboarding` 272 (288 before B25's upload PR: its upload step now loads as its own chunk). `/login` and `/dashboard` moved up 1 by rounding only: 222 and 85 bytes gzipped. A dashboard fetches the other tabs after first paint (about 37 kB in all) and the semester drag list when its menu opens (about 17 kB).
-- Tests (after A145, 2026-12-20): 38 suites, 1,152 tests per zone, all passing (2,304 across the two zones). The rules suite (`npm run test:rules`): 44 cases.
+- `apps/web` build (Next 15.5.27, after `feat/ui-sweep`'s Overview and course pages, 2026-12-20): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 278, `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
+- Tests (after `feat/ui-sweep`'s Overview and course pages, 2026-12-20): 41 suites, 1,137 tests per zone, all passing (2,274 across the two zones; the letter and GPA tests went with them). The rules suite (`npm run test:rules`): 46 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.

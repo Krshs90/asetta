@@ -15,7 +15,7 @@ import { ExtractionResult } from "../types/upload";
 
 const initialState: OnboardingState = {
   currentStep: 1,
-  totalSteps: 6,
+  totalSteps: 3,
   // Only what the student changes here; the provider lays it over the user doc's choices
   userData: {},
   semesterData: { name: "" },

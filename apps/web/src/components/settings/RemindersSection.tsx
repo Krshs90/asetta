@@ -51,7 +51,7 @@ const RemindersSection = ({
   const showEmailError = leftEmail && emailIsInvalid;
 
   return (
-    <SettingsSection title="Email reminders" error={error}>
+    <SettingsSection id="reminders" title="Email reminders" error={error}>
       <ToggleRow
         label="Remind me by email"
         description="One email before each assessment is due"

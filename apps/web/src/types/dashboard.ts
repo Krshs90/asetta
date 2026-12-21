@@ -13,15 +13,11 @@ export interface DashboardData {
   /** Explicitly stored "#RRGGBB" colors only; resolve with resolveCourseColor(map[name], name). */
   courseColors: Record<string, string>;
   setCourseColor: (courseName: string, color: string) => Promise<void>;
+  /** Each course's target grade, as stored; resolve with resolveTargetGrade. */
+  courseTargets: Record<string, number>;
 }
 
 export interface TabComponentProps {
   data: DashboardData;
   urlSemesterId?: string;
-}
-
-export interface CoursesTabProps {
-  data: DashboardData;
-  onSelectCourse: (courseName: string) => void;
-  onViewGrades: (courseName: string) => void;
 }

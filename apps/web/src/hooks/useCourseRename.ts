@@ -73,20 +73,16 @@ export const useCourseRename = (
         const oldPrefsRef = getCoursePreferencesDocRef(user.uid, semesterId, trimmedOldName);
         const newPrefsRef = getCoursePreferencesDocRef(user.uid, semesterId, trimmedNewName);
 
-        try {
-          const oldPrefsDoc = await getDoc(oldPrefsRef);
-          if (oldPrefsDoc.exists()) {
-            // Only the values the rules accept move: one bad stored value would fail the batch
-            const { color, targetGrade } = oldPrefsDoc.data();
-            batch.set(newPrefsRef, {
-              ...(isValidCourseColor(color) ? { color: color.toUpperCase() } : {}),
-              ...(typeof targetGrade === "number" ? { targetGrade } : {}),
-            });
-            batch.delete(oldPrefsRef);
-          }
-        } catch (prefsError) {
-          console.warn("Error handling course preferences during rename:", prefsError);
-          // Don't fail the entire operation if preferences update fails
+        // A failed read fails the rename, or the course would lose its color and target
+        const oldPrefsDoc = await getDoc(oldPrefsRef);
+        if (oldPrefsDoc.exists()) {
+          // Only the values the rules accept move: one bad stored value would fail the batch
+          const { color, targetGrade } = oldPrefsDoc.data();
+          batch.set(newPrefsRef, {
+            ...(isValidCourseColor(color) ? { color: color.toUpperCase() } : {}),
+            ...(typeof targetGrade === "number" ? { targetGrade } : {}),
+          });
+          batch.delete(oldPrefsRef);
         }
 
         await batch.commit();
@@ -94,7 +90,7 @@ export const useCourseRename = (
         onSuccess?.(trimmedOldName, trimmedNewName);
       } catch (err) {
         console.error("Error renaming course:", err);
-        const errorMsg = err instanceof Error ? err.message : "Failed to rename course";
+        const errorMsg = "Couldn't rename the course. Try again.";
         setError(errorMsg);
         onError?.(errorMsg);
       } finally {

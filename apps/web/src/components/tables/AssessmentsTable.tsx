@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
-import { FileText, ListFilter } from "lucide-react";
+import { updateDoc, serverTimestamp } from "firebase/firestore";
+import { ChevronDown, CloudUpload, FileText, ListFilter } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getAssessmentDocRef } from "../../lib/firebaseUtils";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTab } from "../../contexts/TabContext";
@@ -14,9 +15,11 @@ import {
   arrangeAssessments,
   matchesAssessmentFilter,
   matchesSearch,
+  isFinishedEarlier,
 } from "../../utils/semesterAssessments";
 import { resolveCourseColor } from "../../constants/courseColors";
-import ConfirmationModal from "../common/ConfirmationModal";
+import UndoNotice from "../ui/UndoNotice";
+import { useUndoableDelete } from "../../hooks/useUndoableDelete";
 import { Button } from "../ui/button";
 import EmptyState from "../ui/EmptyState";
 import PanelHeader from "../ui/PanelHeader";
@@ -28,13 +31,14 @@ import ViewMenu from "./assessments/ViewMenu";
 import AssessmentRow from "./assessments/AssessmentRow";
 import AssessmentEditForm from "./assessments/AssessmentEditForm";
 
+// Fewer finished assessments than this stay in the list
+const FOLD_AT = 3;
+
 const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   assessments,
   semesterId,
   courses,
-  title = "Assessments",
   summary,
-  isOneCourse = false,
   courseColors,
 }) => {
   const { user, displayPreferences } = useAuth();
@@ -47,14 +51,15 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   const { saveEdit, saveStatus } = useAssessmentWrites(semesterId);
   const { filter, setFilter, sort, setSort } = useTableSettings();
   const [search, setSearch] = useState("");
+  // Phones show a checkbox on each card only once the student asks to select
+  const [isSelecting, setIsSelecting] = useState(false);
+  const [showEarlier, setShowEarlier] = useState(false);
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const { showDaysTillDue, showWeight, showNotes } = displayPreferences;
   const now = useNow();
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [assessmentToDelete, setAssessmentToDelete] = useState<Assessment | null>(null);
-  const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
+  const { notice: deleteNotice, remove, undo, dismiss } = useUndoableDelete(semesterId);
   const [showBulkStatusUpdate, setShowBulkStatusUpdate] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<string>("");
 
@@ -67,11 +72,11 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   };
 
   // No sort by what the rows don't show
-  const hiddenSorts = [...(isOneCourse ? ["course"] : []), ...(showWeight ? [] : ["weight"])];
+  const hiddenSorts = showWeight ? [] : ["weight"];
   const activeSort = hiddenSorts.includes(sort) ? "due" : sort;
 
   // Under a heading that names the course, or in one course's view, the rows don't repeat it
-  const columns = { showCourse: !isOneCourse && activeSort !== "course", showWeight };
+  const columns = { showCourse: activeSort !== "course", showWeight };
   const colorOf = (courseName: string) => resolveCourseColor(courseColors[courseName], courseName);
 
   const groups = useMemo(
@@ -85,11 +90,25 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
       ),
     [localAssessments, filter, search, now, activeSort],
   );
-  const visibleIds = groups.flatMap(({ assessments: rows }) =>
+  // Chronological order puts finished work on top as the term goes on, so it folds there
+  const earlier =
+    activeSort === "due" && filter === "all" && !search.trim()
+      ? groups.flatMap((group) => group.assessments).filter((a) => isFinishedEarlier(a, now))
+      : [];
+  const folds = earlier.length >= FOLD_AT;
+  const shownGroups =
+    folds && !showEarlier
+      ? groups.map((group) => ({
+          ...group,
+          assessments: group.assessments.filter((a) => !earlier.includes(a)),
+        }))
+      : groups;
+  const visibleIds = shownGroups.flatMap(({ assessments: rows }) =>
     rows.map(({ id }) => id ?? "").filter(Boolean),
   );
   // Only what is on screen: a row a search or filter hides must not be deleted along
   const selected = selectedRows.filter((id) => visibleIds.includes(id));
+  const showCheckboxes = isSelecting || selected.length > 0;
   const allSelected = visibleIds.length > 0 && selected.length === visibleIds.length;
 
   const handleStatusChange = async (assessmentId: string, newStatus: AssessmentStatus) => {
@@ -109,34 +128,12 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     }
   };
 
-  const handleDeleteAssessment = async (assessment: Assessment) => {
-    if (!user || !assessment.id) return;
-
-    try {
-      const assessmentRef = getAssessmentDocRef(user.uid, semesterId, assessment.id);
-      await deleteDoc(assessmentRef);
-      setLocalAssessments((prev) => prev.filter((a) => a.id !== assessment.id));
-      setShowDeleteModal(false);
-      setAssessmentToDelete(null);
-    } catch (error) {
-      console.error("Error deleting assessment:", error);
-    }
-  };
-
-  const handleConfirmBulkDelete = async () => {
-    if (!user || selected.length === 0) return;
-
-    try {
-      for (const id of selected) {
-        const assessmentRef = getAssessmentDocRef(user.uid, semesterId, id);
-        await deleteDoc(assessmentRef);
-      }
-      setLocalAssessments((prev) => prev.filter((a) => !selected.includes(a.id || "")));
-      setSelectedRows([]);
-      setShowBulkDeleteModal(false);
-    } catch (error) {
-      console.error("Error performing bulk delete:", error);
-    }
+  // Gone at once, with an undo in place of "Are you sure"
+  const handleDelete = async (toDelete: Assessment[]) => {
+    const ids = toDelete.map((assessment) => assessment.id);
+    setLocalAssessments((prev) => prev.filter((a) => !ids.includes(a.id)));
+    setSelectedRows((rows) => rows.filter((id) => !ids.includes(id)));
+    await remove(toDelete);
   };
 
   const toggleSelectAll = () => setSelectedRows(allSelected ? [] : visibleIds);
@@ -170,11 +167,6 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   const handleNoteClose = (assessmentId: string | undefined, notes: string) => {
     setLocalAssessments((prev) => prev.map((a) => (a.id === assessmentId ? { ...a, notes } : a)));
     setOpenNoteId(null);
-  };
-
-  const handleDeleteClick = (assessment: Assessment) => {
-    setAssessmentToDelete(assessment);
-    setShowDeleteModal(true);
   };
 
   const handleBulkStatusUpdate = async (newStatus: AssessmentStatus) => {
@@ -216,7 +208,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
   return (
     <div className="panel-body">
       <PanelHeader
-        title={title}
+        title="Assessments"
         summary={summary}
         actions={
           <>
@@ -246,8 +238,13 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
             onStatusSelect={handleStatusSelect}
             onConfirmStatusUpdate={() => handleBulkStatusUpdate(selectedStatus as AssessmentStatus)}
             onCancelStatusUpdate={handleCancelStatusUpdate}
-            onDeleteSelected={() => setShowBulkDeleteModal(true)}
-            onClearSelection={() => setSelectedRows([])}
+            onDeleteSelected={() =>
+              handleDelete(localAssessments.filter((a) => selected.includes(a.id ?? "")))
+            }
+            onClearSelection={() => {
+              setSelectedRows([]);
+              setIsSelecting(false);
+            }}
           />
         )}
 
@@ -256,10 +253,11 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
             <EmptyState
               icon={FileText}
               title="No assessments yet"
-              description="Upload a course outline or add assessments manually to get started."
+              description="Upload a course outline and every assessment in it is added for you."
               action={
                 <Button type="button" onClick={() => setActiveTab("add")}>
-                  Add assessment
+                  <CloudUpload aria-hidden />
+                  Upload an outline
                 </Button>
               }
             />
@@ -288,7 +286,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
           )
         ) : (
           <div className="space-y-8">
-            {groups.map(({ title: groupTitle, assessments: rows }, groupIndex) => (
+            {shownGroups.map(({ title: groupTitle, assessments: rows }, groupIndex) => (
               <section key={groupTitle ?? "all"} className="space-y-2">
                 <GroupHeader
                   title={groupTitle}
@@ -297,10 +295,32 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                   columns={columns}
                   selectAll={
                     groupIndex === 0
-                      ? { checked: allSelected, onToggle: toggleSelectAll }
+                      ? {
+                          checked: allSelected,
+                          onToggle: toggleSelectAll,
+                          isSelecting: showCheckboxes,
+                          onSelecting: setIsSelecting,
+                          onClear: () => setSelectedRows([]),
+                        }
                       : undefined
                   }
                 />
+                {groupIndex === 0 && folds && (
+                  <button
+                    type="button"
+                    aria-expanded={showEarlier}
+                    onClick={() => setShowEarlier(!showEarlier)}
+                    className="flex w-full items-center justify-between gap-3 rounded-card card-p-4 py-3 text-left text-muted-foreground outline-hidden transition-colors hover:bg-secondary/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {showEarlier
+                      ? "Hide the work finished before today"
+                      : `${earlier.length} finished before today`}
+                    <ChevronDown
+                      className={cn("size-4 shrink-0", showEarlier && "rotate-180")}
+                      aria-hidden
+                    />
+                  </button>
+                )}
                 {rows.map((assessment) => {
                   const daysTillDue = getDaysTillDue(
                     assessment.dueDate,
@@ -327,6 +347,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                       daysTillDue={daysTillDue}
                       isSelected={selected.includes(assessment.id || "")}
                       onToggleSelect={() => toggleRowSelection(assessment.id || "")}
+                      showPhoneCheckbox={showCheckboxes}
                       columns={columns}
                       showDaysTillDue={showDaysTillDue}
                       showNotes={showNotes}
@@ -337,7 +358,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
                       onNoteOpen={() => setOpenNoteId(assessment.id ?? null)}
                       onNoteClose={(notes) => handleNoteClose(assessment.id, notes)}
                       onEditClick={() => handleEditClick(assessment)}
-                      onDeleteClick={() => handleDeleteClick(assessment)}
+                      onDeleteClick={() => handleDelete([assessment])}
                     />
                   );
                 })}
@@ -346,29 +367,7 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
           </div>
         )}
       </div>
-      <ConfirmationModal
-        isOpen={showDeleteModal}
-        onClose={() => {
-          setShowDeleteModal(false);
-          setAssessmentToDelete(null);
-        }}
-        onConfirm={() => assessmentToDelete && handleDeleteAssessment(assessmentToDelete)}
-        title="Delete assessment"
-        message={`Are you sure you want to delete "${assessmentToDelete?.assignmentName}"? This action cannot be undone.`}
-        confirmText="Delete"
-        variant="danger"
-      />
-      <ConfirmationModal
-        isOpen={showBulkDeleteModal}
-        onClose={() => setShowBulkDeleteModal(false)}
-        onConfirm={handleConfirmBulkDelete}
-        title="Delete assessments"
-        message={`Are you sure you want to delete ${selected.length} selected assessment${
-          selected.length === 1 ? "" : "s"
-        }? This action cannot be undone.`}
-        confirmText="Delete"
-        variant="danger"
-      />
+      <UndoNotice notice={deleteNotice} onUndo={undo} onDismiss={dismiss} />
     </div>
   );
 };

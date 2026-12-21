@@ -99,9 +99,16 @@ describe("displayPreferencesFromUserDoc", () => {
         showDaysTillDue: false,
         showWeight: false,
         showNotes: false,
-        showStatsBar: true,
       }),
-    ).toEqual({ showDaysTillDue: false, showWeight: false, showNotes: false, showStatsBar: true });
+    ).toEqual({ showDaysTillDue: false, showWeight: false, showNotes: false });
+  });
+
+  it("ignores the statistics choice older docs still carry", () => {
+    expect(displayPreferencesFromUserDoc({ showStatsBar: true })).toEqual({
+      showDaysTillDue: true,
+      showWeight: true,
+      showNotes: true,
+    });
   });
 });
 

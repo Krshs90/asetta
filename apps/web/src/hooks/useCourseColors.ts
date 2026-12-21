@@ -7,18 +7,20 @@ import { isValidCourseColor } from "../constants/courseColors";
 import { courseNameFromPreferencesDocId } from "../utils/courseName";
 
 /**
- * Stored course colors for a semester (courseName -> "#RRGGBB"), live via
- * onSnapshot. Only explicit user choices are stored; unset courses resolve to
+ * Stored course colors for a semester (courseName -> "#RRGGBB"), and the targets read from the
+ * same docs for the Overview, live via onSnapshot. Only explicit user choices are stored; unset courses resolve to
  * their name-hash default at render time (constants/courseColors.ts), so a
  * failed read still paints every course. Local writes emit a cache snapshot
  * immediately, so the UI updates optimistically without extra state.
  */
 export function useCourseColors(user: User | null, semesterId: string) {
   const [courseColors, setCourseColors] = useState<Record<string, string>>({});
+  const [courseTargets, setCourseTargets] = useState<Record<string, number>>({});
 
   useEffect(() => {
     if (!user || !semesterId) {
       setCourseColors({});
+      setCourseTargets({});
       return;
     }
 
@@ -34,19 +36,22 @@ export function useCourseColors(user: User | null, semesterId: string) {
       prefsRef,
       (snapshot) => {
         const colors: Record<string, string> = {};
+        const targets: Record<string, number> = {};
         snapshot.forEach((docSnap) => {
-          const color = docSnap.data().color;
+          const { color, targetGrade } = docSnap.data();
           const courseName = courseNameFromPreferencesDocId(docSnap.id);
-          // Malformed values are dropped: resolveCourseColor falls back to the default
-          if (courseName !== null && isValidCourseColor(color)) {
-            colors[courseName] = color.toUpperCase();
-          }
+          if (courseName === null) return;
+          // Malformed values are dropped: resolveCourseColor and resolveTargetGrade fall back
+          if (isValidCourseColor(color)) colors[courseName] = color.toUpperCase();
+          if (typeof targetGrade === "number") targets[courseName] = targetGrade;
         });
         setCourseColors(colors);
+        setCourseTargets(targets);
       },
       (err) => {
         console.error("Error loading course colors:", err);
         setCourseColors({});
+        setCourseTargets({});
       },
     );
     return unsubscribe;
@@ -69,5 +74,5 @@ export function useCourseColors(user: User | null, semesterId: string) {
     [user, semesterId],
   );
 
-  return { courseColors, setCourseColor };
+  return { courseColors, courseTargets, setCourseColor };
 }

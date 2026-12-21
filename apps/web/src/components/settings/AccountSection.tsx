@@ -35,7 +35,7 @@ const AccountSection = ({ user, onLogout }: { user: User; onLogout: () => void }
   };
 
   return (
-    <SettingsSection title="Account" error={error}>
+    <SettingsSection id="account" title="Account" error={error}>
       {hasPassword && (
         <SettingsRow
           label="Password"

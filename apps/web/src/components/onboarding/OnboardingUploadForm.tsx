@@ -1,17 +1,9 @@
 import { useEffect } from "react";
-import {
-  CircleAlert,
-  CircleCheck,
-  CircleX,
-  CloudUpload,
-  FileText,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
+import { CircleAlert, CircleCheck, CircleX, CloudUpload, FileText, Loader2 } from "lucide-react";
 import { ExtractionResult } from "../../types/upload";
 import { cn } from "@/lib/utils";
 import { useSyllabusUpload } from "../../hooks/useSyllabusUpload";
-import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import ApiLimitReachedModal from "../modals/ApiLimitReachedModal";
 import CopyrightAgreement from "../forms/CopyrightAgreement";
@@ -21,14 +13,12 @@ interface OnboardingUploadFormProps {
   semesterId: string;
   onUploadSuccess: (results: ExtractionResult) => void;
   onBusyChange?: (busy: boolean) => void;
-  showGuidance?: boolean;
 }
 
 export function OnboardingUploadForm({
   semesterId,
   onUploadSuccess,
   onBusyChange,
-  showGuidance = false,
 }: OnboardingUploadFormProps) {
   const {
     files,
@@ -68,21 +58,6 @@ export function OnboardingUploadForm({
 
   return (
     <div className="w-full">
-      {showGuidance && uploadStatus === "idle" && (
-        <Alert className="mb-6">
-          <Sparkles aria-hidden />
-          <AlertTitle>What types of files work best?</AlertTitle>
-          <AlertDescription>
-            <ul className="mt-1 list-disc space-y-1 pl-4 text-meta">
-              <li>Course syllabi with assignment schedules</li>
-              <li>Course outlines with assessment information</li>
-              <li>Assignment calendars or timetables</li>
-              <li>Any document containing due dates and weights</li>
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
-
       <div
         className={cn(
           "relative surface-20 border-2 border-dashed p-8 text-center transition-colors",
@@ -117,15 +92,17 @@ export function OnboardingUploadForm({
                 aria-hidden
               />
             </div>
-            <p className="text-item text-foreground">Drop your course files here</p>
-            <p className="mt-1 text-body text-muted-foreground">or click to browse your computer</p>
+            <p className="text-item text-foreground">
+              <span className="pointer-coarse:hidden">Drop PDFs or click to browse</span>
+              <span className="hidden pointer-coarse:inline">Tap to choose PDFs</span>
+            </p>
             <p className="mt-3 text-meta text-muted-foreground">
               Supports PDF files up to {formatBytes(MAX_FILE_BYTES)} each
             </p>
           </div>
         ) : (
           <div>
-            <h4 className="mb-3 text-item text-foreground">Selected files ({files.length})</h4>
+            <h3 className="mb-3 text-item text-foreground">Selected files ({files.length})</h3>
             <div className="space-y-2">
               {files.map((file, index) => (
                 <div

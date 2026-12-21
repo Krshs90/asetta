@@ -49,9 +49,9 @@ const Login = () => {
   return (
     <AuthShell
       title="Asetta - Sign In"
-      description="Sign in to Asetta to manage your academic tasks."
+      description="Sign in to Asetta to see your courses, deadlines and grades."
       heading="Welcome back"
-      subheading="Sign in to your academic dashboard"
+      subheading="Sign in to see what is due next."
     >
       {error && <AuthMessageBanner type="error" title="Couldn't sign you in" text={error} />}
 

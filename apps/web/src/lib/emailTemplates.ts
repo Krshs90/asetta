@@ -179,7 +179,8 @@ export function reminderEmail(details: ReminderDetails, appUrl = DEFAULT_APP_URL
   const heading = `Due ${dueIn}`;
   const subject = course ? `${title} for ${course} is due ${dueIn}` : `${title} is due ${dueIn}`;
   const dashboardUrl = `${appUrl}/dashboard`;
-  const settingsUrl = `${appUrl}/settings`;
+  // Straight to the reminders group
+  const settingsUrl = `${appUrl}/settings#reminders`;
   const footerText = "You're getting this because email reminders are on for your Asetta account.";
 
   const content = `<tr><td style="padding-bottom:16px;"><h1 class="fg" style="${HEADING}">${heading}</h1></td></tr>

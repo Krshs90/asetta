@@ -11,6 +11,7 @@ import LoadingSpinner from "../ui/LoadingSpinner";
 import { useSemesters } from "../../hooks/useSemesters";
 import { useSemesterAssessments } from "../../hooks/useSemesterAssessments";
 import { useCourseColors } from "../../hooks/useCourseColors";
+import { resolveCourseColor } from "../../constants/courseColors";
 
 interface DashboardLayoutProps {
   children: (props: DashboardData) => React.ReactNode;
@@ -25,10 +26,9 @@ const DashboardLayout = ({
   description = "Manage your semesters, track assessments, and stay organized with Asetta.",
   forceSemesterId,
 }: DashboardLayoutProps) => {
-  const { user, loading, userDocError, displayPreferences } = useAuth();
+  const { user, loading, userDocError } = useAuth();
   const router = useRouter();
-  const { activeTab, setActiveTab } = useTab();
-  const { showStatsBar } = displayPreferences;
+  const { activeTab, setActiveTab, activeCourse, openCourse } = useTab();
 
   const {
     semesters,
@@ -40,7 +40,7 @@ const DashboardLayout = ({
   const selectedSemesterId = activeSemester?.id ?? "";
   const { assessments, courses, availableCourses, isLoading, error, stats } =
     useSemesterAssessments(user, selectedSemesterId);
-  const { courseColors, setCourseColor } = useCourseColors(user, selectedSemesterId);
+  const { courseColors, courseTargets, setCourseColor } = useCourseColors(user, selectedSemesterId);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -61,6 +61,7 @@ const DashboardLayout = ({
       stats,
       courseColors,
       setCourseColor,
+      courseTargets,
     }),
     [
       selectedSemester,
@@ -72,7 +73,21 @@ const DashboardLayout = ({
       stats,
       courseColors,
       setCourseColor,
+      courseTargets,
     ],
+  );
+
+  const sidebarCourses = useMemo(
+    () => ({
+      list: courses.map((course) => ({
+        name: course.courseName,
+        color: resolveCourseColor(courseColors[course.courseName], course.courseName),
+        overdue: course.overdueAssessments,
+      })),
+      active: activeCourse,
+      onSelect: openCourse,
+    }),
+    [courses, courseColors, activeCourse, openCourse],
   );
 
   if (loading) {
@@ -82,22 +97,11 @@ const DashboardLayout = ({
     return <LoadErrorScreen error={userDocError} />;
   }
 
-  // One course's assessments are a page inside Courses, as their breadcrumb says
-  const place = activeTab === "assessments" && router.query.course ? "courses" : activeTab;
-
-  const counts = [
-    { label: "Total", value: stats.total },
-    { label: "Complete", value: `${stats.completionRate}%` },
-    { label: "Due this week", value: stats.upcomingDeadlines },
-    { label: "Submitted", value: stats.submitted },
-    { label: "In progress", value: stats.inProgress },
-    { label: "Not started", value: stats.notStarted },
-  ];
-
   return (
     <AppShell
-      activeTab={place}
+      activeTab={activeTab}
       onSelectTab={setActiveTab}
+      courses={sidebarCourses}
       semester={{
         semesters,
         setSemesters,
@@ -110,18 +114,6 @@ const DashboardLayout = ({
         <title>{title}</title>
         <meta name="description" content={description} />
       </Head>
-
-      {showStatsBar && (
-        // One quiet strip: these counts support the tab, so they never outrank its title
-        <dl className="mb-4 grid grid-cols-3 gap-y-4 surface-20 bg-card px-4 py-4 shadow-soft sm:px-5 lg:grid-cols-6">
-          {counts.map(({ label, value }) => (
-            <div key={label}>
-              <dt className="text-meta text-muted-foreground">{label}</dt>
-              <dd className="mt-0.5 text-item tabular-nums text-foreground">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
 
       <div className="panel bg-card shadow-soft">
         {isLoading ? (

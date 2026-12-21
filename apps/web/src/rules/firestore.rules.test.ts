@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { restorableAssessment } from "../utils/restoreAssessment";
 import { deleteApp, initializeApp, type FirebaseApp } from "firebase/app";
 import {
   addDoc,
@@ -502,6 +503,46 @@ describe("users/{uid}/semesters/{semesterId}/assessments/{assessmentId}", () => 
     const semesterId = await seedSemester(uid);
     const id = await seedAssessment(uid, semesterId);
     await expectDenied(updateDoc(assessmentRef(db, uid, semesterId, id), { id }));
+  });
+
+  it("allows undoing a delete with the doc as it was (useUndoableDelete)", async () => {
+    const { uid, db } = newUser();
+    const semesterId = await seedSemester(uid);
+    const id = await seedAssessment(uid, semesterId, {
+      sourceFile: "outline.pdf",
+      notes: "Chapters 1 to 4",
+      mark: null,
+    });
+    const ref = assessmentRef(db, uid, semesterId, id);
+    const deleted = (await getDoc(ref)).data();
+    const batch = writeBatch(db);
+    batch.delete(ref);
+    await batch.commit();
+    const undo = writeBatch(db);
+    undo.set(ref, restorableAssessment(deleted ?? {}));
+    await undo.commit();
+    const restored = await admin
+      .doc(`users/${uid}/semesters/${semesterId}/assessments/${id}`)
+      .get();
+    expect(restored.get("needsReview")).toBe(true);
+    expect(restored.get("notes")).toBe("Chapters 1 to 4");
+    expect(restored.get("sourceFile")).toBeUndefined();
+  });
+
+  it("denies a new doc with the review flag off, or with the upload's own fields", async () => {
+    const { uid, db } = newUser();
+    const semesterId = await seedSemester(uid);
+    const fields = {
+      courseName: "CIS 3760",
+      assignmentName: "Lab 1",
+      dueDate: "2026-11-02",
+      dueTime: "23:59",
+      weight: 5,
+      status: "Not started",
+    };
+    const ref = assessmentRef(db, uid, semesterId, "new");
+    await expectDenied(setDoc(ref, { ...fields, needsReview: false }));
+    await expectDenied(setDoc(ref, { ...fields, sourceFile: "outline.pdf" }));
   });
 
   it("denies the review flag set by the client (only the upload sets it)", async () => {

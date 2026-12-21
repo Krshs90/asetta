@@ -11,16 +11,23 @@ interface DueItemProps {
   courseColors: Record<string, string>;
   /** Its status, to read or to change. */
   status: ReactNode;
+  /** Name the day too, for a list that isn't one day's (the Overview's overdue work). */
+  showDate?: boolean;
 }
 
 /**
- * One assessment where its day is already known: its name, then its course, time and weight, as a
- * row of the assessments list reads.
+ * One assessment where its day is already known (or named with `showDate`): its name, then its
+ * course, time and weight, as a row of the assessments list reads.
  */
-const DueItem = ({ assessment, courseColors, status }: DueItemProps) => {
+const DueItem = ({ assessment, courseColors, status, showDate = false }: DueItemProps) => {
   const { assignmentName, courseName, dueDate, dueTime, weight, needsReview } = assessment;
   // Nearly every assessment is due at the end of its day, so only another time is news
   const details = [
+    showDate &&
+      parseLocalDateTime(dueDate, dueTime).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+      }),
     dueTime !== END_OF_DAY &&
       parseLocalDateTime(dueDate, dueTime).toLocaleTimeString(undefined, {
         hour: "numeric",

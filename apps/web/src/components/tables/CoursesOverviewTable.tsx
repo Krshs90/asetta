@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useRouter } from "next/router";
-import { BookOpen, CircleAlert } from "lucide-react";
+import { BookOpen, CircleAlert, CloudUpload } from "lucide-react";
 import { formatDue, getDaysUntil } from "../../utils/dateUtils";
 import { currentGradeView } from "../../utils/gradeCalculations";
 import { countOf } from "../../utils/text";
@@ -23,42 +22,35 @@ import CourseMenu from "./CourseMenu";
 const CoursesOverviewTable = ({
   courses,
   onSelectCourse,
-  onViewGrades,
   semesterId,
   courseColors,
   setCourseColor,
 }: CoursesOverviewTableProps) => {
-  const router = useRouter();
   const { setActiveTab } = useTab();
   const now = useNow();
   const [editingCourse, setEditingCourse] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>("");
   const [colorError, setColorError] = useState<string | null>(null);
+  const [renameError, setRenameError] = useState<string | null>(null);
 
   const { renameCourse, isRenaming } = useCourseRename(semesterId, {
-    onSuccess: (oldName, newName) => {
-      setEditingCourse(null);
-
-      if (router.query.course === oldName) {
-        const newQuery = { ...router.query };
-        newQuery.course = newName;
-        router.replace({ pathname: router.pathname, query: newQuery }, undefined, {
-          shallow: true,
-        });
-      }
-    },
+    onSuccess: () => setEditingCourse(null),
     onError: (error) => {
       console.error("Course rename failed:", error);
-      setEditingCourse(null);
+      setRenameError(error);
     },
   });
 
   const handleEditStart = (courseName: string) => {
+    setRenameError(null);
     setEditingCourse(courseName);
     setEditValue(courseName);
   };
 
   const handleEditSubmit = async (oldName: string) => {
+    // Enter submits, then the field disables and blurs, which would submit again
+    if (isRenaming) return;
+    setRenameError(null);
     const newName = editValue.trim();
     if (newName === oldName.trim() || !newName) {
       setEditingCourse(null);
@@ -99,10 +91,11 @@ const CoursesOverviewTable = ({
         <EmptyState
           icon={BookOpen}
           title="No courses yet"
-          description="Add an assessment and its course will appear here."
+          description="Upload a course outline and its course appears here."
           action={
             <Button type="button" onClick={() => setActiveTab("add")}>
-              Add assessment
+              <CloudUpload aria-hidden />
+              Upload an outline
             </Button>
           }
         />
@@ -117,10 +110,10 @@ const CoursesOverviewTable = ({
         summary={`${countOf(courses.length, "course")}, ${sumOf("completedAssessments")} of ${countOf(sumOf("totalAssessments"), "assessment")} done`}
       />
 
-      {colorError && (
+      {(renameError ?? colorError) && (
         <Alert variant="destructive" className="mb-4">
           <CircleAlert aria-hidden />
-          <AlertDescription>{colorError}</AlertDescription>
+          <AlertDescription>{renameError ?? colorError}</AlertDescription>
         </Alert>
       )}
 
@@ -152,7 +145,7 @@ const CoursesOverviewTable = ({
                   onSelectCourse(course.courseName);
                 }
               }}
-              aria-label={`View ${course.courseName} assessments`}
+              aria-label={`Open ${course.courseName}`}
               className="flex max-w-2xl flex-col rounded-card card-p-5 bg-secondary/50 outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               {/* Course name is the card's single emphasized element */}
@@ -215,7 +208,6 @@ const CoursesOverviewTable = ({
                       courseName={course.courseName}
                       disabled={isRenaming}
                       onEdit={() => handleEditStart(course.courseName)}
-                      onViewGrades={() => onViewGrades(course.courseName)}
                     />
                   </div>
                 </div>

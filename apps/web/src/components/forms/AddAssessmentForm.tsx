@@ -8,7 +8,6 @@ import {
   type EditErrors,
   type EditValues,
 } from "../../utils/assessmentEdit";
-import { getTodayDateString } from "../../utils/dateUtils";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import AssessmentFields, { fieldId } from "./AssessmentFields";
@@ -18,7 +17,10 @@ interface AddAssessmentFormProps {
   /** The semester's course names, offered in the course field. */
   courses: string[];
   courseColors: Record<string, string>;
-  /** The calendar's day (YYYY-MM-DD). The form then asks only for what the day doesn't say. */
+  /**
+   * The calendar's day (YYYY-MM-DD). The form then asks only for what the day doesn't say. Without
+   * one the date starts empty, so nobody saves today's date without having picked it.
+   */
   day?: string;
   /** Called once it is saved, in place of the form's own message. */
   onAdded?: () => void;
@@ -36,7 +38,7 @@ const AddAssessmentForm = ({
 }: AddAssessmentFormProps) => {
   const id = useId();
   const { add } = useAssessmentWrites(semesterId);
-  const [values, setValues] = useState(() => emptyValues(day ?? getTodayDateString()));
+  const [values, setValues] = useState(() => emptyValues(day ?? ""));
   const [errors, setErrors] = useState<EditErrors>({});
   const [isSaving, setIsSaving] = useState(false);
   const [result, setResult] = useState<"added" | "failed" | null>(null);
@@ -65,7 +67,7 @@ const AddAssessmentForm = ({
     setResult(null);
     try {
       await add(checked.fields);
-      setValues(emptyValues(day ?? getTodayDateString()));
+      setValues(emptyValues(day ?? ""));
       if (onAdded) onAdded();
       else setResult("added");
     } catch (error) {

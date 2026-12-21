@@ -7,11 +7,6 @@ import ToggleRow from "./ToggleRow";
 
 const TOGGLES: { field: keyof DisplayPreferences; label: string; description: string }[] = [
   {
-    field: "showStatsBar",
-    label: "Statistics",
-    description: "Totals and progress above every tab",
-  },
-  {
     field: "showDaysTillDue",
     label: "Days until due",
     description: "A countdown with each due date",
@@ -35,7 +30,7 @@ interface DisplaySectionProps {
 }
 
 const DisplaySection = ({ prefs, onPrefChange, error }: DisplaySectionProps) => (
-  <SettingsSection title="Display" error={error}>
+  <SettingsSection id="display" title="Display" error={error}>
     <SettingsRow label="Theme" labelId="theme-label" wide>
       <ThemePicker labelledBy="theme-label" />
     </SettingsRow>

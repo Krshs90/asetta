@@ -1,4 +1,4 @@
-import { ChartColumn, Ellipsis, Pencil } from "lucide-react";
+import { Ellipsis, Pencil } from "lucide-react";
 import { Button } from "../ui/button";
 import {
   DropdownMenu,
@@ -11,11 +11,10 @@ interface CourseMenuProps {
   courseName: string;
   disabled: boolean;
   onEdit: () => void;
-  onViewGrades: () => void;
 }
 
 /** A course card's actions, in the same menu an assessment's row has. */
-const CourseMenu = ({ courseName, disabled, onEdit, onViewGrades }: CourseMenuProps) => (
+const CourseMenu = ({ courseName, disabled, onEdit }: CourseMenuProps) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <Button
@@ -30,10 +29,6 @@ const CourseMenu = ({ courseName, disabled, onEdit, onViewGrades }: CourseMenuPr
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
-      <DropdownMenuItem onSelect={onViewGrades}>
-        <ChartColumn aria-hidden />
-        View grades
-      </DropdownMenuItem>
       <DropdownMenuItem onSelect={onEdit}>
         <Pencil aria-hidden />
         Edit name and color

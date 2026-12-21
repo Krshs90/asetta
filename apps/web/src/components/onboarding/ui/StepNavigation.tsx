@@ -14,6 +14,8 @@ interface StepNavigationProps {
   onBack?: () => void;
   onSkip?: () => void;
   isLoading?: boolean;
+  /** Secondary when moving on skips the step's point, as on the upload step before an upload. */
+  nextVariant?: "default" | "secondary";
 }
 
 export function StepNavigation({
@@ -27,6 +29,7 @@ export function StepNavigation({
   onBack,
   onSkip,
   isLoading = false,
+  nextVariant = "default",
 }: StepNavigationProps) {
   const { state, nextStep, prevStep } = useOnboarding();
 
@@ -81,7 +84,12 @@ export function StepNavigation({
       </div>
 
       <div>
-        <Button type="button" onClick={handleNext} disabled={!canGoNext || isLoading}>
+        <Button
+          type="button"
+          variant={nextVariant}
+          onClick={handleNext}
+          disabled={!canGoNext || isLoading}
+        >
           {isLoading ? (
             <>
               <Loader2 className="motion-safe:animate-spin" aria-hidden />

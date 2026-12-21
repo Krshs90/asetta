@@ -85,12 +85,14 @@ service cloud.firestore {
         && text(data, keys, 'endDate', 32);
     }
 
-    // `needsReview` is only ever set by the upload (the admin SDK); a client only removes it
+    // `needsReview` is set by the upload (the admin SDK). A client removes it, or writes it back
+    // while creating the doc again, which is how a delete is undone; it never flags an existing one
     function validAssessment(data, keys) {
       return keys.hasOnly([
           'courseName', 'assignmentName', 'dueDate', 'dueTime', 'weight', 'status',
-          'notes', 'mark', 'createdAt', 'updatedAt'
+          'notes', 'mark', 'createdAt', 'updatedAt', 'needsReview'
         ])
+        && (!('needsReview' in keys) || (request.method == 'create' && data.needsReview == true))
         && text(data, keys, 'courseName', 500)
         && text(data, keys, 'assignmentName', 500)
         && text(data, keys, 'dueDate', 32)

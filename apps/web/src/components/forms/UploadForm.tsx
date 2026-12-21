@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { CircleAlert, CircleCheck, CloudUpload, FileText, Loader2, Zap } from "lucide-react";
 import { UploadFormProps } from "../../types/upload";
 import { cn } from "@/lib/utils";
@@ -34,10 +35,26 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
   } = useSyllabusUpload(semesterId);
   // Uploaded files leave the list; the next pick starts a new one
   const files = uploadStatus === "success" ? [] : picked;
+  // Picked files are read as soon as the terms are agreed to: one start per pick
+  const started = useRef<File[] | null>(null);
+  useEffect(() => {
+    if (picked.length === 0 || !copyrightAgreed || uploadStatus !== "idle") return;
+    if (started.current === picked) return;
+    started.current = picked;
+    upload();
+  }, [picked, copyrightAgreed, uploadStatus, upload]);
 
   return (
     <div>
       <div className="space-y-6">
+        {uploadStatus !== "uploading" && (
+          <CopyrightAgreement
+            id="upload-copyright-agreement"
+            checked={copyrightAgreed}
+            onChange={setCopyrightAgreed}
+          />
+        )}
+
         <div
           {...dropZoneProps}
           className={cn(
@@ -83,7 +100,14 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
                   isDragActive ? "text-primary" : "text-foreground",
                 )}
               >
-                {isDragActive ? "Drop your PDFs here" : "Drop PDFs or click to browse"}
+                {isDragActive ? (
+                  "Drop your PDFs here"
+                ) : (
+                  <>
+                    <span className="pointer-coarse:hidden">Drop PDFs or click to browse</span>
+                    <span className="hidden pointer-coarse:inline">Tap to choose PDFs</span>
+                  </>
+                )}
               </p>
               <p className="mt-1 text-body text-muted-foreground">
                 {uploadStatus === "uploading"
@@ -148,16 +172,13 @@ const UploadForm = ({ semesterId }: UploadFormProps) => {
           )
         )}
 
-        {files.length > 0 && uploadStatus === "idle" && (
-          <CopyrightAgreement
-            id="upload-copyright-agreement"
-            checked={copyrightAgreed}
-            onChange={setCopyrightAgreed}
-          />
+        {files.length > 0 && uploadStatus === "idle" && !copyrightAgreed && (
+          <p className="text-muted-foreground">Tick the box above and they&apos;re read at once.</p>
         )}
 
-        {/* Nothing to extract until a file is picked, so no button asks for it */}
-        {files.length > 0 && (
+        {/* Extraction starts as files are picked; the button is there to show it working, and to try
+            again after a refusal */}
+        {files.length > 0 && (uploadStatus !== "idle" || !copyrightAgreed) && (
           <div className="flex flex-wrap gap-3">
             <Button
               type="button"

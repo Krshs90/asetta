@@ -253,6 +253,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         totalAssessments: saved.length,
         courseBreakdown: courseBreakdown(saved),
         processingTime,
+        failedFiles,
       },
     });
   } catch (error) {

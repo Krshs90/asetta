@@ -99,7 +99,7 @@ All new code follows these.
 - Default a stored or chosen boolean with `??`, never `||` toward `true`: `false || true` is
   `true`, which once saved switched-off reminders as on.
 - Comments explain constraints the code can't express (see the adjust-state-during-render note in
-  `components/pages/dashboard-tabs/GradesTab.tsx`), never narrate what the next line does.
+  `components/layout/Sidebar.tsx`), never narrate what the next line does.
 
 ### API routes and server code
 
@@ -253,7 +253,9 @@ are what make Asetta look like Asetta and not a default shadcn app:
   show nothing at all.
 - **One-shot actions get a success state, not an emptied form** (see reset-password's
   "Check your inbox" view).
-- Inline requirement feedback (password criteria) is compact: small type, two-column grid,
+- **A new password's one rule is its length**, 8 characters or more, counted as a person counts them
+  (founder call, after NIST: `isLongEnough`). No rules about kinds of character.
+- Inline requirement feedback (the password's length) is compact: small type,
   checks animate in as rules are met.
 - **Native number spinners are hidden at the `Input` primitive**: they never
   match the filled-input language; don't re-add per-field spinner CSS.
@@ -507,7 +509,9 @@ variables in `globals.css`.
   them, and 1px on text fields, where a click does too. An open menu marks its trigger with the
   hover fill, never a ring.
 - Existing `aria-label`s and form semantics are preserved or improved, never dropped.
-- Touch targets at least 44px on mobile.
+- Touch targets at least 44px on mobile. An `icon-sm` button draws at 32px for dense rows and takes
+  taps over 44px on a touch screen (the variant's `after:` hit area), so nothing moves; never resize
+  it at the call site.
 - Motion is subtle and respects `prefers-reduced-motion`.
 - Contrast meets WCAG 2.2 AA in both themes: 4.5:1 for text under 18px (placeholders and text
   on tinted chips included), 3:1 for large text and the edges of controls.
@@ -534,7 +538,8 @@ for Safari, and the PR says so.
 ### Theme control and context switchers
 
 **Placement rule for the theme control** (founder decision): the light/dark
-`ThemeToggle` is on auth pages only; inside the app, theme lives ONLY in Settings, Display
+`ThemeToggle` is on auth pages only (top right, but after the form in reading order, so the
+keyboard and a screen reader reach the form first); inside the app, theme lives ONLY in Settings, Display
 (the Light/Dark/System selector, the color under it), not in the header or user menu. Both are
 set-and-forget preferences, not daily controls.
 
@@ -549,7 +554,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
 ### The chrome
 
 - **The sidebar frames the app from `lg` up** (founder call; `layout/Sidebar`): the semester switcher,
-  the four places (Assessments first, since the app opens there), and the student's menu at the
+  the four places (Overview first, since the app opens there), and the student's menu at the
   bottom. No greeting and no in-app branding: the wordmark lives on auth pages only (founder
   decision; the marketing site owns the brand).
 - **The sidebar is its own surface, tinted with the student's color** (founder call; `sidebar-tint`):
@@ -563,21 +568,27 @@ never duplicated into component state (duplicating it caused a flicker on switch
   the sidebar (the save bar) uses that, never a number.
 - **Pages use the whole width** (founder call): no max width on the content. A tab fills a wide screen
   by changing its layout, never by stretching one column: the list shares the width between its
-  columns, course cards fit as many as there is room for, and the Add tab and Settings go to two
-  columns. Nothing a student reads across (a label and its control) sits more than a column apart.
+  columns, course cards fit as many as there is room for, and the Add tab goes to two columns.
+  Settings stays one centered column of groups. Nothing a student reads
+  across (a label and its control) sits more than a column apart.
 - **Below `lg`** (`AppShell`), a bar with the semester, "+" and the avatar, and a fixed bottom bar with
-  the same four places (`BottomNav`: `size-5` icon over a `text-meta` label, `bg-card shadow-soft`,
+  the same four places, on every signed-in page (`BottomNav`: `size-5` icon over a `text-meta` label, `bg-card shadow-soft`,
   `pb-safe`, z-40, below the overlays' z-150). Content keeps `pb-24` so nothing hides behind it.
 - **Both navigations are a `nav` of buttons** from one list (`layout/navigation.ts`), the open one
   marked `aria-current="page"`: in the sidebar a raised `bg-card` item, semibold, its icon in the app's
-  color. One course's
-  assessments count as Courses, as their breadcrumb says.
+  color.
+- **Courses opens to list the semester's courses** in the sidebar (founder call): a chevron beside
+  Courses shows or hides them, kept in this browser (`sidebarCoursesOpen`, closed at first), and a
+  course's page opens the list. Each course has its dot and, in `text-destructive`, its overdue
+  count. On a course's page the course is the raised choice and Courses only keeps its colored icon.
+  The rail lists none; on a phone the course cards lead to each page.
 - **"Add" is the panel's primary action, not a place.** `PanelHeader` puts it in the same corner of
   every tab, except the Add tab itself.
 - **Every signed-in page uses `AppShell`.** Settings gets its semester from `?semester=` (`UserMenu`
   adds it), so the sidebar keeps showing it and leads back to it.
-- **The statistics are one quiet strip** (Settings turns them on): six counts on one card, the label
-  in `text-meta`, the number in `text-item`, so they never outrank the tab's title.
+- **The dashboard opens on the Overview** (founder call; `OverviewTab`), which took the place of the
+  statistics strip: what is overdue, the week ahead, each course against its target, and the term's
+  weight by week. Statuses change there in place, and a course opens its page.
 
 ### Assessments table
 
@@ -585,7 +596,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
   it is due, then its weight, status and actions. The due column leads with what the date means ("Due
   tomorrow", tinted by `urgencyTextClass`) and puts the date under it. Finished work is muted.
 - **One menu holds both what the list shows and its order** (founder call; `ViewMenu`, kept by
-  `useTableSettings`): "Show" (all tasks, to do, overdue, due this week, done) and "Sort by" (due date,
+  `useTableSettings`): "Show" (all assessments, to do, overdue, due this week, done) and "Sort by" (due date,
   course, weight). Its button names the filter, and the sort when it isn't the due date ("To do, by
   course"). Chronological is the default and the order inside every other sort
   (`arrangeAssessments`). A sort by something the rows don't show isn't offered.
@@ -593,6 +604,12 @@ never duplicated into component state (duplicating it caused a flicker on switch
   name or the course (`matchesSearch`). It isn't kept, so nobody comes back to a half-empty list.
 - **Bulk actions touch only the rows on screen.** A selected row that a search or the filter hides is
   left alone, and is selected again once it shows.
+- **Phones select on request**: a card shows its checkbox only after "Select" over the list, which
+  turns into "Select all" and "Done". A wide screen keeps its checkbox column.
+- **Finished work folds away** (`isFinishedEarlier`): with the list in date order, showing everything
+  and nothing searched, three or more assessments that are done and due before today sit behind one
+  row at the top ("5 finished before today"), which opens them in place. Any other filter, sort or
+  search shows them as usual.
 - **The line under the title says what needs the student now**: "1 overdue, 3 due this week"
   (`PanelHeader`'s `summary`), from the same rules as the filters of those names.
 - **One grid template, two consumers.** The desktop column tracks live in
@@ -626,11 +643,10 @@ never duplicated into component state (duplicating it caused a flicker on switch
   for clickable *cards* that navigate (course cards).
 - **The filter asks what is left to do** (the founder's call): "To do" is Not started and In progress,
   "Done" is Submitted and Missed, so a missed assessment never clutters the to-do list and no filter
-  called "Submitted" lists a Missed one (the stats bar's Submitted counts Submitted only). "Overdue"
-  and "Due this week" split the dated part of To do, and "Due this week" counts what the stats bar
-  does. The rule is `matchesAssessmentFilter` (`utils/semesterAssessments.ts`); the stored keys
+  called "Submitted" lists a Missed one. "Overdue" and "Due this week" split the dated part of To
+  do, and the tab's summary line counts by the same rules. The rule is `matchesAssessmentFilter` (`utils/semesterAssessments.ts`); the stored keys
   (`not_submitted`, `submitted`) are older than the labels and stay, so a saved filter carries over.
-- **The course-filtered view titles the panel with a breadcrumb**: "Courses / {course}" as the
+- **A course's page titles the panel with a breadcrumb**: "Courses / {course}" as the
   `PanelHeader` title; the parent crumb is a muted text button (`text-muted-foreground
   hover:text-foreground`) that navigates back, the current name truncates. No separate back
   row; `PanelHeader.title` accepts a ReactNode for exactly this.
@@ -720,13 +736,16 @@ never duplicated into component state (duplicating it caused a flicker on switch
 
 ### Tab panels & empty states
 
-- **The four tabs are four views of one thing, so they share one anatomy** (founder call). Top to
+- **The tabs are views of one thing, so they share one anatomy** (founder call). Top to
   bottom, in a `panel` with `panel-body`:
   1. `ui/PanelHeader`: the tab's name as the sidebar has it, on a fixed 40px line; under it the
      `summary`, one fact that answers the tab's question ("1 overdue, 3 due this week", "4 courses, 6
      of 12 assessments done"), never a description of the tab; on the right the tab's controls, the
-     one that says what is on screen first (search and `ViewMenu`, the course menu, `MonthStepper`),
-     and "Add" last, in the same corner of every tab.
+     one that says what is on screen first (search and `ViewMenu`, `MonthStepper`), and "Add" last,
+     in the same corner of every tab. From `lg` up the sidebar already names the tab (founder call),
+     so the name is the page's heading for screen readers only and the summary leads, in
+     `text-item`, level with the controls. A page the sidebar doesn't name keeps its title on screen
+     (`titleVisible`): the Add tab, and a course's page, since the rail names only Courses.
   2. Cards of one kind: `rounded-card bg-secondary/50` rows, course cards and calendar days, 10px
      corners, `hover:bg-accent/50`. Columns have `text-meta` labels, are left-aligned and share one
      gap. No borders, no boxes around the cards.
@@ -738,32 +757,54 @@ never duplicated into component state (duplicating it caused a flicker on switch
   next one. A title that could shrink under them once left the calendar's arrows unclickable from 640
   to 848px and 1024 to 1192px.
 - **The calendar is a grid of day cards, and every day is a button** (`CalendarGrid`): it opens
-  `DayDialog`, with what is due that day, its statuses to change, and a form to add to it; an empty day
-  opens on the form (founder call). One day has the tab stop; the arrow keys, Home, End, Page Up and
+  `DayDialog`, with what is due that day, its statuses to change, a pencil to edit each (the list's
+  own form, shown alone in the dialog while it is open; Escape closes the form, not the day), and a
+  form to add to it; an empty day opens on the form (founder call). One day has the tab stop; the arrow keys, Home, End, Page Up and
   Page Down move it, across months too (`utils/calendar.ts`). A day's entry is the assessment's name
   under its status icon, with a time only when it isn't 11:59 PM. A phone's cell has dots, and the
   month follows as a list (`MonthAgenda`).
-- **The Grades tab opens with one line, not three tiles** (founder call; `GradeSummary`): the grade, a
-  meter with the target marked on it, and the target to change. What the weights and points add up to
-  is the list's last row, under their columns. The save status sits on the summary's line, where
-  showing it moves nothing.
+- **A course's page is its grade and its assessments** (founder call; `CoursePage`, inside Courses as
+  `?course=`, which old Grades links open too): one line (`GradeSummary`) with the grade, a meter in
+  the app's color with the target marked on it, and the target to change; then each assessment with
+  its status, weight, mark and points. What the weights and points add up to is the list's last row.
+  The save status sits on the summary's line, where showing it moves nothing.
+- **A grade is a percentage** (founder call): no letter and no GPA, since scales differ by school
+  and country.
+- **The Overview** (`OverviewTab`, `components/overview/`) is two columns on a wide panel
+  (`list-lg`): overdue work (with its date, `DueItem`'s `showDate`) and the week ahead on the left,
+  the courses and the workload on the right. The week ahead is seven day buttons from today, each
+  with a dot per assessment in its course's color, and the chosen day's list under them; it opens on
+  the first day with something due. Each course shows its grade on a meter with its target marked.
+- **The workload chart** (`WorkloadChart`) is one series in the app's color: a column per week, at
+  most 24px wide with a 4px rounded top, and only the heaviest week labeled. Each column is a button
+  whose accessible name gives its week, weight and count, with the same in a tooltip on hover and
+  focus; the chart is one tab stop, and the arrow keys, Home and End move between weeks. A dot under
+  the baseline marks this week.
 - **An assessment is added and edited with the same fields** (`forms/AssessmentFields`, checked by
   `checkEdit`): the Add tab has them all, a calendar day leaves out what it already says. Writes go
   through `hooks/useAssessmentWrites.ts`.
-- **The Add tab names its two ways in** ("From a course outline", "One at a time") as headings, and
-  shows "Extract assessments" only once a file is picked.
+- **The Add tab names its two ways in** ("From a course outline", "One at a time") as headings.
+  The consent box sits above the drop zone, and once it is ticked, picked files are read at once:
+  no button to press. "Extract assessments" shows only while picked files wait for the box, or to
+  try again after a refusal. A new assessment's date starts empty unless a calendar day gives it,
+  so nobody saves today's date without picking it.
 - **Empty states are `ui/EmptyState`, never hand-rolled**: a `size-5` lucide icon (passed as the
   component, sized by the recipe) centered in a `size-10` `bg-secondary` circle with
   `text-muted-foreground`, a `text-item` title, one supporting sentence (`max-w-md`),
   optional single action, `py-12` (callers pass no padding overrides).
+- **A true-empty state leads to uploading** (founder call): its one action is "Upload an outline",
+  which opens the Add tab, since an outline is how a new student's term arrives. A control with
+  nothing to act on yet isn't shown.
 - **Empty-state copy formula**: "No {things} yet" for true-empty (or a state description like
   "No semester selected"); "No {things} found" ONLY when items exist but a filter matched
   nothing; sentence case, one supporting sentence, at most one action.
 
 ### Settings page
 
-- One `max-w-2xl` column (two side by side on a wide screen) of titled groups (Profile, Display, Email reminders, Account) on a single
-  scroll. No tab bar. A group is an `h2` over one card (`SettingsSection`) whose rows are divided by
+- One centered `max-w-2xl` column of titled groups (Profile, Display, Email reminders, Account) on a
+  single scroll, as settings pages usually are (founder call): never two groups side by side, and no
+  list of the groups beside them, since the sidebar is already there. No tab bar. Each group has an
+  `id`, so a link can open on it (the reminder email links to `#reminders`). A group is an `h2` over one card (`SettingsSection`) whose rows are divided by
   hairlines (`SettingsRow`: label and description on the left, control on the right; a field or menu
   drops under its label on phones). Never a tinted card inside that card, and no explainer under a
   group's title: the rows explain themselves.
@@ -780,8 +821,19 @@ never duplicated into component state (duplicating it caused a flicker on switch
   9:30 AM in your time zone". The menu's trigger is `aria-describedby` that line; the custom-days
   row adds only its range ("Choose between 1 and 30 days").
 - A page outside the dashboard (Settings) keeps the sidebar, with no place marked, and its own
-  in-page `text-title` ("Settings"). On phones it has the top bar without the semester and "+", a way
-  back, and no bottom bar, whose place the save bar takes.
+  in-page `text-title` ("Settings"). On phones it has the top bar without the semester and "+", and
+  the bottom bar with no place marked, which is the way back; the save bar floats above it.
+
+### Onboarding
+
+- **Three steps, each one thing to do** (founder call): the semester, under the welcome ("Welcome,
+  Jo"); the outlines; reminders. No step only to greet or to say it's done, and nothing asked that
+  Settings holds (the institution).
+- **Uploading is the step's action**: the drop zone leads, and moving on is "Skip for now" in the
+  `secondary` style until something is uploaded, then "Continue" in the primary one.
+- **Progress is one bar and "Step 2 of 3"**, no numbered circles or percentage. "Skip setup" is on
+  every step but the last, whose "Finish" saves exactly what it shows and stays disabled while a
+  reminder address is half typed.
 
 ### Scrollbars
 
@@ -823,17 +875,25 @@ never duplicated into component state (duplicating it caused a flicker on switch
   item, never two menu entries opening the same surface). Auto-focus the create input only when
   the list is empty.
 - **A dialog keeps the keyboard** (`hooks/useDialogFocus.ts`): it opens with the focus inside, Tab goes
-  around, Escape closes, and the focus goes back to what opened it. `DayDialog` has it; give it to any
-  new dialog.
+  around, Escape closes, and the focus goes back to what opened it, or to the menu's button when a
+  menu item opened it (the item is gone by then). Every dialog has it; pass `isOpen` when the dialog
+  stays mounted while closed, which also keeps it from reading `document` on the server.
+- A dialog that can grow past the window (a form in `DayDialog`) scrolls inside itself
+  (`max-h-[calc(100dvh-2rem)] overflow-y-auto`), so its buttons are never out of reach.
 - Menus are above dialogs (`z-200` over `z-150`), since a dialog can hold one.
 - Lists inside overlays are cards on the dialog itself (`rounded-card card-p-3 bg-secondary/50`,
   `gap-1.5`), never a tinted box of cards, with the shared row-hover recipe (`hover:bg-accent/50`)
   with ghost icon actions (pencil/trash), "Current"/status
   chips as `bg-primary/10 text-primary` pills. Read-only status chips reuse `statusTintClasses`
   exported from `StatusSelect`; never re-derive the tint mapping.
-- Confirmation dialogs are `common/ConfirmationModal` (recipe panel, ghost Cancel + filled
-  confirm; `variant="danger"` maps to the destructive button). No decorative icons in
-  confirmations.
+- **Deleting an assessment never asks first** (founder call): it is gone at once, and a notice offers
+  Undo (`useUndoableDelete`, `ui/UndoNotice`), which writes the docs back as they were
+  (`restorableAssessment`). Each delete and each undo is one batch. The notice takes the focus, since
+  the row is gone, and leaves after 8 seconds, except while the pointer rests on it or the keyboard
+  brought the student there (then it waits for them, and Escape closes it).
+- Confirmation dialogs, where a step can't be undone (leaving onboarding, deleting a semester), are
+  `common/ConfirmationModal` (recipe panel, ghost Cancel + filled confirm; `variant="danger"` maps to
+  the destructive button). No decorative icons in confirmations.
 - Modals that must escape a legacy stacking context (`ExtractionSuccessModal`,
   `ApiLimitReachedModal`) portal to `document.body`; recipe `z-150` still applies.
 - Content-listing overlays (e.g. `DayDialog`) may widen to `max-w-lg`; `max-w-sm` is the

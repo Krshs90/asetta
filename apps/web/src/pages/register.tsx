@@ -8,7 +8,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useRedirectAfterAuth } from "../hooks/useRedirectAfterAuth";
 import LoadingScreen from "../components/ui/LoadingScreen";
 import { getAuthErrorMessage } from "../utils/authErrors";
-import { passwordCriteria } from "../utils/passwordCriteria";
+import { isLongEnough, MIN_PASSWORD_LENGTH } from "../utils/passwordCriteria";
 import AuthShell from "../components/auth/AuthShell";
 import AuthMessageBanner from "../components/auth/AuthMessageBanner";
 import GoogleSignInButton from "../components/auth/GoogleSignInButton";
@@ -17,7 +17,7 @@ import { Input } from "../components/ui/input";
 import { PasswordInput } from "../components/ui/password-input";
 import { Label } from "../components/ui/label";
 
-/** One password requirement; the check animates in as the rule is met. */
+/** The password's one requirement; the check animates in as it is met. */
 const CriteriaRow = ({ met, label }: { met: boolean; label: string }) => (
   <div className="flex items-center gap-1.5 text-meta">
     {met ? (
@@ -41,15 +41,15 @@ const Register = () => {
   const { user, loading } = useAuth();
   // A signed-in visitor skips the form, and a successful submit moves on the same way
   useRedirectAfterAuth();
-  const criteria = passwordCriteria(password);
+  const longEnough = isLongEnough(password);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    // The visibility toggle replaces a confirm-password field; criteria still gate submission
-    if (!Object.values(criteria).every(Boolean)) {
-      setError("Please meet all password requirements");
+    // The visibility toggle replaces a confirm-password field; the length still gates submission
+    if (!longEnough) {
+      setError(`Use at least ${MIN_PASSWORD_LENGTH} characters for your password`);
       return;
     }
 
@@ -74,9 +74,9 @@ const Register = () => {
   return (
     <AuthShell
       title="Asetta - Sign Up"
-      description="Create your Asetta account to start managing your academic tasks."
+      description="Create an Asetta account to track your courses, deadlines and grades."
       heading="Create your account"
-      subheading="Join Asetta to streamline your academic journey"
+      subheading="Upload a course outline and every deadline in it is tracked for you."
     >
       {error && (
         <AuthMessageBanner type="error" title="Couldn't create your account" text={error} />
@@ -109,15 +109,11 @@ const Register = () => {
             onBlur={() => setPasswordFocused(false)}
             required
             disabled={isSubmitting}
-            minLength={8}
+            minLength={MIN_PASSWORD_LENGTH}
           />
           {(passwordFocused || password) && (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1">
-              <CriteriaRow met={criteria.minLength} label="8+ characters" />
-              <CriteriaRow met={criteria.hasUppercase} label="Uppercase letter" />
-              <CriteriaRow met={criteria.hasLowercase} label="Lowercase letter" />
-              <CriteriaRow met={criteria.hasNumber} label="Number" />
-              <CriteriaRow met={criteria.hasSpecialChar} label="Special character" />
+            <div className="pt-1">
+              <CriteriaRow met={longEnough} label={`At least ${MIN_PASSWORD_LENGTH} characters`} />
             </div>
           )}
         </div>

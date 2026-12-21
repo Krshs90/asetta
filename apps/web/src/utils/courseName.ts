@@ -33,10 +33,10 @@ export const courseNameFromPreferencesDocId = (docId: string): string | null => 
 /** Why a course can't be renamed to `name`, or null when it can. Any character is allowed. */
 export const validateCourseName = (name: string): string | null => {
   if (!name || name.trim().length === 0) {
-    return "Course name cannot be empty";
+    return "Enter a course name";
   }
   if (name.trim().length > MAX_COURSE_NAME_LENGTH) {
-    return `Course name must be ${MAX_COURSE_NAME_LENGTH} characters or less`;
+    return `Use ${MAX_COURSE_NAME_LENGTH} characters or fewer`;
   }
   return null;
 };

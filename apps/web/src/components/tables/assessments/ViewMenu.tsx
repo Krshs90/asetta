@@ -14,7 +14,7 @@ import {
 // Done holds Missed too, so it isn't called Submitted. The keys are older than the labels
 // and stay, so a filter stored by useTableSettings carries over.
 const FILTERS = [
-  { value: "all", label: "All tasks" },
+  { value: "all", label: "All assessments" },
   { value: "not_submitted", label: "To do" },
   { value: "overdue", label: "Overdue" },
   { value: "due_week", label: "Due this week" },

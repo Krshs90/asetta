@@ -21,6 +21,8 @@ interface AssessmentRowProps {
   daysTillDue: number | null;
   isSelected: boolean;
   onToggleSelect: () => void;
+  /** Phones: the card's checkbox, shown once the student asks to select. */
+  showPhoneCheckbox: boolean;
   columns: TableColumns;
   showDaysTillDue: boolean;
   showNotes: boolean;
@@ -45,6 +47,7 @@ const AssessmentRow = ({
   daysTillDue,
   isSelected,
   onToggleSelect,
+  showPhoneCheckbox,
   columns,
   showDaysTillDue,
   showNotes,
@@ -106,12 +109,14 @@ const AssessmentRow = ({
             )}
           </div>
           {/* Beside the menu, so the name and everything under it share the card's left edge */}
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onToggleSelect}
-            aria-label={`Select ${assessment.assignmentName}`}
-            className="mt-0.5"
-          />
+          {showPhoneCheckbox && (
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={onToggleSelect}
+              aria-label={`Select ${assessment.assignmentName}`}
+              className="mt-0.5"
+            />
+          )}
           <div className="-my-2.5 -mr-3 -ml-2 shrink-0">
             <RowMenu
               assessment={assessment}

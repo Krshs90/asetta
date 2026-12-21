@@ -3,6 +3,8 @@ import { CircleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "../ui/alert";
 
 interface SettingsSectionProps {
+  /** Its anchor, which the page's list of sections links to. */
+  id: string;
   title: string;
   /** Why the last change in this section wasn't saved. */
   error?: string | null;
@@ -10,11 +12,11 @@ interface SettingsSectionProps {
 }
 
 /** A titled group of SettingsRows on one card, with a hairline between rows. */
-const SettingsSection = ({ title, error, children }: SettingsSectionProps) => {
+const SettingsSection = ({ id, title, error, children }: SettingsSectionProps) => {
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId}>
+    <section id={id} aria-labelledby={titleId} className="scroll-mt-6">
       <h2 id={titleId} className="mb-3 text-heading text-foreground">
         {title}
       </h2>

@@ -1,6 +1,7 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode, useRef } from "react";
 import { X } from "lucide-react";
 import { Button } from "../ui/button";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useScrollLock } from "../../hooks/useScrollLock";
 
 interface ConfirmationModalProps {
@@ -26,6 +27,8 @@ const ConfirmationModal = ({
   variant = "primary",
 }: ConfirmationModalProps) => {
   useScrollLock(isOpen);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose, isOpen);
 
   if (!isOpen) return null;
 
@@ -35,7 +38,9 @@ const ConfirmationModal = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg"
+        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg outline-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}

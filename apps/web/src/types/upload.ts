@@ -13,4 +13,6 @@ export interface ExtractionResult {
     assessmentCount: number;
   }>;
   processingTime?: number;
+  /** Files that couldn't be read, and so added nothing. */
+  failedFiles?: number;
 }

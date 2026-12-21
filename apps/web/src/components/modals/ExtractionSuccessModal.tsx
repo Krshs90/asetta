@@ -1,12 +1,13 @@
-import React from "react";
+import React, { useRef } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/router";
-import { CalendarDays, Clock, Info, ListChecks, Plus, X } from "lucide-react";
+import { CalendarDays, CircleAlert, Info, ListChecks, Plus, X } from "lucide-react";
 import { ExtractionResult } from "../../types/upload";
 import { resolveCourseColor } from "../../constants/courseColors";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
 import CourseColorDot from "../ui/CourseColorDot";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useScrollLock } from "../../hooks/useScrollLock";
 
 interface ExtractionSuccessModalProps {
@@ -27,6 +28,8 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
   const router = useRouter();
 
   useScrollLock(isOpen);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose, isOpen);
 
   if (!isOpen) return null;
 
@@ -48,7 +51,9 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-sm overflow-y-auto surface-30 surface-inset-5 bg-card shadow-lg"
+        className="max-h-[85vh] w-full max-w-sm overflow-y-auto surface-30 surface-inset-5 bg-card shadow-lg outline-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Extraction complete"
@@ -115,19 +120,23 @@ const ExtractionSuccessModal: React.FC<ExtractionSuccessModalProps> = ({
             </div>
           )}
 
-          {result.processingTime && (
-            <div className="mt-3 flex items-center justify-center gap-1.5 text-meta text-muted-foreground">
-              <Clock className="size-3" aria-hidden />
-              <span>Processed in {result.processingTime}s</span>
-            </div>
+          {(result.failedFiles ?? 0) > 0 && (
+            <Alert variant="destructive" className="mt-4">
+              <CircleAlert aria-hidden />
+              <AlertDescription>
+                {result.failedFiles === 1
+                  ? "1 file couldn't be read, so nothing from it was added."
+                  : `${result.failedFiles} files couldn't be read, so nothing from them was added.`}
+              </AlertDescription>
+            </Alert>
           )}
 
           <Alert className="mt-4">
             <Info aria-hidden />
             <AlertTitle>Review your data</AlertTitle>
             <AlertDescription className="text-muted-foreground">
-              AI extraction may not be 100% accurate. Check your assessments and edit any incorrect
-              details.
+              Dates and weights read from a PDF can be wrong. Check each assessment against your
+              outline.
             </AlertDescription>
           </Alert>
 

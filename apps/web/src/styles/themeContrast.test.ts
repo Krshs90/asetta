@@ -100,6 +100,12 @@ describe.each(themes)("contrast in $name (WCAG 2.2 AA)", ({ tokens }) => {
     );
     expect(lowest(color("muted-foreground"), fills)).toBeGreaterThanOrEqual(4.5);
     expect(lowest(color("foreground"), fills)).toBeGreaterThanOrEqual(4.5);
+    // A course's overdue count in the sidebar's list
+    expect(lowest(color("destructive-text"), fills)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("shows the Overview's workload bars at 3:1 on the card", () => {
+    expect(contrast(color("primary"), color("card"))).toBeGreaterThanOrEqual(3);
   });
 
   it.each(["control", "ring"])("shows the %s edge at 3:1 on every surface", (name) => {

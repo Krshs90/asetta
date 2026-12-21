@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Bell, ChevronDown, Info, Lock } from "lucide-react";
+import React, { useState } from "react";
+import { ChevronDown, Info } from "lucide-react";
 import { useOnboarding } from "../../../contexts/OnboardingContext";
 import { useAuth } from "../../../contexts/AuthContext";
 import { notificationEmailStatus } from "../../../utils/notificationEmail";
@@ -15,7 +15,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../ui/dropdown-menu";
-import EmptyState from "../../ui/EmptyState";
 
 const timingOptions = [
   { value: "1", label: "1 day before due date" },
@@ -25,23 +24,18 @@ const timingOptions = [
 ];
 
 export function NotificationsStep() {
-  const { state, updateUserData } = useOnboarding();
+  const { state, updateUserData, completeOnboarding } = useOnboarding();
   const { user, verifiedEmail } = useAuth();
   const [formData, setFormData] = useState({
     emailNotifications: state.userData.emailNotifications || false,
     notificationDaysBefore: state.userData.notificationDaysBefore || 1,
     email: state.userData.email || "",
   });
-  const [isCustomDays, setIsCustomDays] = useState(false);
+  // Custom mode is the student's choice, never read back from the number: a custom 3 is still custom
+  const [isCustomDays, setIsCustomDays] = useState(
+    () => ![1, 2, 3, 7].includes(formData.notificationDaysBefore),
+  );
   const [customDays, setCustomDays] = useState(formData.notificationDaysBefore);
-
-  useEffect(() => {
-    const isCustom = ![1, 2, 3, 7].includes(formData.notificationDaysBefore);
-    setIsCustomDays(isCustom);
-    if (isCustom) {
-      setCustomDays(formData.notificationDaysBefore);
-    }
-  }, [formData.notificationDaysBefore]);
 
   const handleInputChange = (field: string, value: string | boolean | number) => {
     const newFormData = { ...formData, [field]: value };
@@ -106,56 +100,40 @@ export function NotificationsStep() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-8 text-center">
-        <h2 className="mb-2 text-title text-foreground">Never miss a deadline</h2>
-        <p className="text-muted-foreground">
-          Set up email notifications to stay on top of your assessments.
-        </p>
+        <h2 className="mb-2 text-title text-foreground">Reminders by email</h2>
+        <p className="text-muted-foreground">One email before each assessment is due.</p>
       </div>
 
       <div className="mb-6 flex items-center justify-between gap-4 surface-30 surface-p-5 bg-secondary/50">
         <div className="flex-1">
-          <h3 className="text-item text-foreground">Email notifications</h3>
+          <h3 className="text-item text-foreground">Remind me by email</h3>
           <p className="mt-1 text-body text-muted-foreground">
-            Receive automated email reminders about upcoming assessment deadlines to help you stay
-            organized and never miss important due dates.
-          </p>
-          <p className="mt-3 flex items-center gap-2 text-meta text-muted-foreground">
-            <Lock className="size-3.5 shrink-0" aria-hidden />
-            Your email is secure and will only be used for assessment notifications
+            You can change this any time in Settings.
           </p>
         </div>
         <Switch
           checked={formData.emailNotifications}
           onCheckedChange={(checked) => handleInputChange("emailNotifications", checked)}
-          aria-label="Email notifications"
+          aria-label="Remind me by email"
         />
       </div>
 
       {formData.emailNotifications && (
         <div className="space-y-6">
           <div className="space-y-1.5">
-            <Label htmlFor="email">
-              Notification email address <span className="text-destructive">*</span>
-            </Label>
+            <Label htmlFor="email">Send reminders to</Label>
             <Input
               type="email"
               id="email"
               autoComplete="email"
               value={formData.email}
               onChange={(e) => handleInputChange("email", e.target.value)}
-              placeholder="Enter your preferred email address"
+              placeholder="you@example.com"
               required
             />
 
             {formData.email && !isValidEmail(formData.email) && (
-              <p className="text-body text-destructive">Please enter a valid email address</p>
-            )}
-
-            {formData.email && isValidEmail(formData.email) && (
-              <p className="flex items-center gap-2 text-meta text-muted-foreground">
-                <Info className="size-3.5 shrink-0" aria-hidden />
-                Reminder: Notifications might end up in your spam folder
-              </p>
+              <p className="text-body text-destructive">Enter a full email address</p>
             )}
 
             {unconfirmed && (
@@ -168,7 +146,7 @@ export function NotificationsStep() {
           </div>
 
           <div className="space-y-1.5">
-            <Label id="notification-days-label">Send notifications before due date</Label>
+            <Label id="notification-days-label">How long before it is due</Label>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -228,19 +206,11 @@ export function NotificationsStep() {
         </div>
       )}
 
-      {!formData.emailNotifications && (
-        <EmptyState
-          icon={Bell}
-          title="Stay organized with reminders"
-          description="Enable notifications above to receive reminders about upcoming assessment deadlines. You can always change this later in your settings."
-        />
-      )}
-
       <StepNavigation
         canGoNext={canContinue}
-        nextLabel="Continue"
-        showSkip={true}
-        skipLabel="Skip for now"
+        nextLabel="Finish"
+        onNext={completeOnboarding}
+        isLoading={state.isLoading}
       />
     </div>
   );

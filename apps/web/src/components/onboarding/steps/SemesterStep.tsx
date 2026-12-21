@@ -8,7 +8,8 @@ import { db } from "../../../lib/firestore";
 import { collection, addDoc, query, orderBy, limit, getDocs } from "firebase/firestore";
 
 export function SemesterStep() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const firstName = (profile.displayName || user?.displayName || "").trim().split(/\s+/)[0];
   const { state, updateSemesterData, setCreatedSemesterId, setError, nextStep } = useOnboarding();
   const [formData, setFormData] = useState({
     name: state.semesterData.name || "",
@@ -78,21 +79,21 @@ export function SemesterStep() {
   return (
     <div className="mx-auto max-w-lg">
       <div className="mb-8 text-center">
-        <h2 className="mb-2 text-title text-foreground">Create your first semester</h2>
-        <p className="text-muted-foreground">Give your semester a name to get started.</p>
+        <h1 className="mb-2 text-title text-foreground">
+          {firstName ? `Welcome, ${firstName}` : "Welcome to Asetta"}
+        </h1>
+        <p className="text-muted-foreground">Start with the semester you&apos;re in.</p>
       </div>
 
       <div className="space-y-6">
         <div className="space-y-1.5">
-          <Label htmlFor="semesterName">
-            Semester name <span className="text-destructive">*</span>
-          </Label>
+          <Label htmlFor="semesterName">Semester name</Label>
           <Input
             id="semesterName"
             type="text"
             value={formData.name}
             onChange={(e) => handleInputChange("name", e.target.value)}
-            placeholder="e.g., Fall 2025, Winter 2024, Spring Term"
+            placeholder="Fall 2026"
             required
           />
         </div>

@@ -8,6 +8,7 @@ import { StepNavigation } from "../ui/StepNavigation";
 import { OnboardingUploadForm } from "../OnboardingUploadForm";
 import { Alert, AlertDescription, AlertTitle } from "../../ui/alert";
 import CourseColorPicker from "../../ui/CourseColorPicker";
+import { countOf } from "../../../utils/text";
 
 export function UploadStep() {
   const { user } = useAuth();
@@ -35,7 +36,7 @@ export function UploadStep() {
       <div className="mb-8 text-center">
         <h2 className="mb-2 text-title text-foreground">Upload your course outlines</h2>
         <p className="mx-auto max-w-2xl text-muted-foreground">
-          Upload your course files and we&apos;ll automatically extract your assessments.
+          Every due date and weight in them is added for you to check.
         </p>
       </div>
 
@@ -45,7 +46,6 @@ export function UploadStep() {
             semesterId={state.createdSemesterId}
             onUploadSuccess={setUploadComplete}
             onBusyChange={setIsUploading}
-            showGuidance={true}
           />
         </div>
       )}
@@ -55,8 +55,8 @@ export function UploadStep() {
           <CircleCheck aria-hidden />
           <AlertTitle>Upload successful</AlertTitle>
           <AlertDescription>
-            Found {state.extractionResults.totalAssessments} assessment(s) from{" "}
-            {state.extractionResults.processedFiles} file(s).
+            Found {countOf(state.extractionResults.totalAssessments, "assessment")} in{" "}
+            {countOf(state.extractionResults.processedFiles, "file")}.
           </AlertDescription>
         </Alert>
       )}
@@ -100,7 +100,8 @@ export function UploadStep() {
 
       <StepNavigation
         canGoNext={!isUploading}
-        nextLabel={state.hasCompletedUpload ? "Complete setup" : "Continue without upload"}
+        nextLabel={state.hasCompletedUpload ? "Continue" : "Skip for now"}
+        nextVariant={state.hasCompletedUpload ? "default" : "secondary"}
       />
     </div>
   );
