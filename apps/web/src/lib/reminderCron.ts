@@ -17,7 +17,7 @@ export const USERS_AT_ONCE = 10;
 
 /** A rejected address fails every time, so a reminder gets this many sends at most. */
 export const MAX_SEND_ATTEMPTS = 3;
-/** The least time between two attempts at one reminder (runs are 30 minutes apart). */
+/** The least time between two attempts at one reminder (scheduled runs are 15 to 45 minutes apart). */
 export const RETRY_DELAY_MS = 20 * 60 * 1000;
 /**
  * How long a claim holds before another run may take it over. Longer than a run can last (the

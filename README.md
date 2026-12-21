@@ -33,7 +33,7 @@ Other files at the root:
 - `docs/ops.md`: deploys, the reminder cron, environment variables, Firestore rules, dependency notes.
 - `firestore.rules`, `firebase.json`, `.firebaserc`: Firestore security rules and the Firebase CLI config.
 - `.github/workflows/ci.yml`: the CI job for both apps.
-- `.github/workflows/reminders.yml`: calls the reminder endpoint every 30 minutes.
+- `.github/workflows/reminders.yml`: a backstop for the Vercel schedule that sends reminders.
 - `CLAUDE.md` and each app's `CLAUDE.md`: rules for AI coding agents, including the writing rules (`apps/web/standards.md` holds the platform's code and design standards). `AGENTS.md` points other agent tools there.
 - `scripts/check-copy.mjs`: the copy check (`npm run check:copy`).
 
@@ -75,7 +75,7 @@ The full command list and the verification loop (lint, format, copy check, typec
 
 - **Deploys**: two Vercel projects, `asetta` (`apps/web`) and `asetta-landing` (`apps/landing`), both connected to this repository. A push to `main` deploys both to production; other branches get preview deployments with their own URLs. Details in `docs/ops.md`.
 - **CI**: GitHub Actions (`.github/workflows/ci.yml`) runs one job, `verify`, on every push to `main` and every pull request: install, then the verification loop from `CLAUDE.md`. The build uses harmless placeholder Firebase values; real credentials stay in Vercel.
-- **Reminders**: GitHub Actions (`.github/workflows/reminders.yml`) calls `/api/cron/notifications` every 30 minutes with the `CRON_SECRET` repository secret, so reminders go out at 9:30 in each user's time zone; the daily Vercel cron in `apps/web/vercel.json` is the backstop. Details in `docs/ops.md`.
+- **Reminders**: a Vercel schedule (`apps/web/vercel.json`) calls `/api/cron/notifications` every 30 minutes, so reminders go out shortly after 9:30 in each user's time zone. A daily Vercel cron and GitHub Actions (`.github/workflows/reminders.yml`) are the backstops. Details in `docs/ops.md`.
 - **Recommended**: protect `main` (GitHub, Settings, Branches) by requiring the "CI / verify" check, so nothing broken can be merged and auto-deployed.
 
 ## Let's connect

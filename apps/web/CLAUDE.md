@@ -12,7 +12,7 @@ Students upload course outlines, Gemini extracts the assessments, and they track
 - `utils/`: pure functions; `constants/`, `contexts/`, `types/`; `styles/globals.css`: theme tokens and Tailwind config
 - `contexts/AuthContext.tsx`: the signed-in user and the live user doc (`hooks/useUserDoc.ts`, which loads `hooks/userDocListener.ts` on sign-in); the dashboard's assessments are one live listener (`hooks/useSemesterAssessments.ts`); its tabs are `next/dynamic` chunks (`components/pages/dashboard-tabs/`)
 - Tests: `*.test.ts` next to the module they cover; shared fixtures in `test/`; the Firestore rules suite in `rules/`
-- Outside `src/`: `vercel.json` (the daily backstop cron, function limits); `vitest.config.ts`; `firestore.rules` and `.github/workflows/reminders.yml` (the 30-minute reminder schedule) at the repo root
+- Outside `src/`: `vercel.json` (the 30-minute reminder schedule, the daily backstop cron, function limits); `vitest.config.ts`; `firestore.rules` and `.github/workflows/reminders.yml` (the other reminder backstop) at the repo root
 
 ## Verifying
 

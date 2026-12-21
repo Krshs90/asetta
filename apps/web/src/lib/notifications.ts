@@ -431,7 +431,7 @@ async function sendReminder(
   }
 
   // Claim the send before sending: the transaction lets only one run move the record to
-  // "sending", so overlapping runs (GitHub Actions and the Vercel backstop) can't both send it.
+  // "sending", so overlapping runs (the schedule and a backstop) can't both send it.
   const decision: ClaimDecision = await db.runTransaction(async (transaction) => {
     const claim = claimDecision(toRecord(await transaction.get(recordRef)), now);
     if (claim.claim) {

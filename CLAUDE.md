@@ -38,7 +38,7 @@ Each fact has one home. Link to it; don't restate it.
 | `docs/ops.md`            | Vercel projects, the reminder cron, the env matrix, Firestore rules deploy, testing on the emulators, retaking the marketing screenshots, the Impeccable skill, the `npm audit` policy, npm workspace and Windows gotchas. |
 | `docs/superpowers/`      | In-flight plans and specs only; the folder exists only while something is in flight. Delete them in the PR that ships the work; the rules they produce go into the rules files. |
 | `.github/workflows/ci.yml` | One CI job covering both apps: the verification loop.                                     |
-| `.github/workflows/reminders.yml` | Calls the reminder endpoint every 30 minutes (needs the `CRON_SECRET` Actions secret; `docs/ops.md`). |
+| `.github/workflows/reminders.yml` | A backstop for the Vercel schedule that sends reminders (needs the `CRON_SECRET` Actions secret; `docs/ops.md`). |
 
 Rules belong in the CLAUDE files and `apps/web/standards.md`; history belongs in `docs/AUDIT-archive.md` and git.
 

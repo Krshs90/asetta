@@ -2,8 +2,9 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { checkAndSendNotifications } from "../../../lib/notifications";
 import { isCronAuthorized } from "../../../lib/reminderCron";
 
-// Called every 30 minutes by GitHub Actions (.github/workflows/reminders.yml) and once a day by
-// the Vercel cron (the backstop, vercel.json); both send `Authorization: Bearer <CRON_SECRET>`.
+// Called every 30 minutes by a Vercel schedule, once a day by a Vercel cron job (both in
+// vercel.json) and by GitHub Actions when it runs (.github/workflows/reminders.yml), the last two
+// as backstops. All three send `Authorization: Bearer <CRON_SECRET>`.
 // Safe to call twice: a user is read only once their nextReminderAt has come, and every send is
 // claimed before it goes out.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
