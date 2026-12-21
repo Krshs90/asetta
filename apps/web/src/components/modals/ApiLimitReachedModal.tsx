@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useRef } from "react";
 import { createPortal } from "react-dom";
 import { Clock, X } from "lucide-react";
 import { Button } from "../ui/button";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useScrollLock } from "../../hooks/useScrollLock";
 import { MAX_FILES_PER_DAY } from "../../lib/upload/constants";
 import { uploadLimitResetText, type UploadQuota } from "../../lib/uploadClient";
@@ -15,6 +16,8 @@ interface ApiLimitReachedModalProps {
 
 const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onClose, quota }) => {
   useScrollLock(isOpen);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose, isOpen);
 
   if (!isOpen) return null;
 
@@ -26,7 +29,9 @@ const ApiLimitReachedModal: React.FC<ApiLimitReachedModalProps> = ({ isOpen, onC
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg"
+        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg outline-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}

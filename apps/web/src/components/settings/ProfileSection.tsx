@@ -13,7 +13,7 @@ interface ProfileSectionProps {
 }
 
 const ProfileSection = ({ name, accountEmail, form, onChange }: ProfileSectionProps) => (
-  <SettingsSection title="Profile">
+  <SettingsSection id="profile" title="Profile">
     <div className="flex items-center gap-4 py-5">
       <Avatar size="lg" name={name || accountEmail || undefined} />
       <div className="min-w-0">

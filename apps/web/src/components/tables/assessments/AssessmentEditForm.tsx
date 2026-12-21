@@ -71,7 +71,9 @@ const AssessmentEditForm = ({
     <form
       onSubmit={handleSubmit}
       onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
+        if (e.key !== "Escape") return;
+        e.stopPropagation();
+        onClose();
       }}
       noValidate
       aria-label={`Edit ${assessment.assignmentName}`}

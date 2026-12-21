@@ -8,20 +8,22 @@ import { getFromLocalStorage, setToLocalStorage } from "../../utils/localStorage
 import SemesterTabs from "../assessment/SemesterTabs";
 import { Button } from "../ui/button";
 import BottomNav from "./BottomNav";
-import type { NavigationProps } from "./navigation";
+import type { NavigationProps, SidebarCourses } from "./navigation";
 import Sidebar from "./Sidebar";
 import UserMenu from "./UserMenu";
 
 interface AppShellProps extends NavigationProps {
   semester: SemesterTabsProps;
+  /** The semester's courses for the sidebar, inside the dashboard. */
+  courses?: SidebarCourses;
   children: ReactNode;
 }
 
 /**
- * Every signed-in page's frame. From `lg` up, the sidebar; below it, a bar with the semester, "Add"
- * and the account, and (inside the dashboard) the bottom bar.
+ * Every signed-in page's frame. From `lg` up, the sidebar; below it, a bar with the account (and,
+ * inside the dashboard, the semester and "Add") and the bottom bar, which is the way between pages.
  */
-const AppShell = ({ activeTab, onSelectTab, semester, children }: AppShellProps) => {
+const AppShell = ({ activeTab, onSelectTab, semester, courses, children }: AppShellProps) => {
   const { logout } = useAuth();
   const router = useRouter();
   const inDashboard = activeTab !== null;
@@ -52,6 +54,7 @@ const AppShell = ({ activeTab, onSelectTab, semester, children }: AppShellProps)
         activeTab={activeTab}
         onSelectTab={onSelectTab}
         semester={semester}
+        courses={courses}
         onLogout={handleLogout}
         isCollapsed={isCollapsed}
         onToggle={handleToggleSidebar}
@@ -76,7 +79,7 @@ const AppShell = ({ activeTab, onSelectTab, semester, children }: AppShellProps)
 
       <div className="pl-safe pr-safe min-w-0 flex-1 pt-4 pb-24 lg:p-4">{children}</div>
 
-      {inDashboard && <BottomNav activeTab={activeTab} onSelectTab={onSelectTab} />}
+      <BottomNav activeTab={activeTab} onSelectTab={onSelectTab} />
     </div>
   );
 };

@@ -15,14 +15,12 @@ export interface DisplayPreferences {
   showDaysTillDue: boolean;
   showWeight: boolean;
   showNotes: boolean;
-  showStatsBar: boolean;
 }
 
 export const DEFAULT_DISPLAY_PREFERENCES: DisplayPreferences = {
   showDaysTillDue: true,
   showWeight: true,
   showNotes: true,
-  showStatsBar: false,
 };
 
 /** Why the signed-in user's doc couldn't be loaded: no connection, or anything else. */
@@ -83,7 +81,6 @@ export function displayPreferencesFromUserDoc(data: DocumentData | undefined): D
     showDaysTillDue: data.showDaysTillDue ?? true,
     showWeight: data.showWeight ?? true,
     showNotes: data.showNotes ?? true,
-    showStatsBar: data.showStatsBar ?? false,
   };
 }
 

@@ -75,7 +75,7 @@ const SemesterTabs = ({
         order: currentHighestOrder + 1,
       });
 
-      router.push(`/dashboard/${docRef.id}/assessments`);
+      router.push(`/dashboard/${docRef.id}/overview`);
       setNewSemester("");
       setShowManageModal(false);
     } catch (error) {

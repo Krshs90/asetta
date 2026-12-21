@@ -35,14 +35,14 @@ const Dashboard = () => {
           const semesterId = await firstSemesterId(user.uid);
 
           if (semesterId) {
-            router.push(`/dashboard/${semesterId}/assessments`);
+            router.push(`/dashboard/${semesterId}/overview`);
           } else {
-            // No semesters found, redirect to assessments page to create one
-            router.push("/dashboard/assessments");
+            // No semester yet: the dashboard offers to make one
+            router.push("/dashboard/overview");
           }
         } catch (error) {
           console.error("Error fetching first semester:", error);
-          router.push("/dashboard/assessments");
+          router.push("/dashboard/overview");
         }
       }
     };

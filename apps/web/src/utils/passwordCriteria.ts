@@ -1,8 +1,9 @@
-/** The rules a new password must meet: the sign-up form lists them and checks them on submit. */
-export const passwordCriteria = (password: string) => ({
-  minLength: password.length >= 8,
-  hasUppercase: /[A-Z]/.test(password),
-  hasLowercase: /[a-z]/.test(password),
-  hasNumber: /[0-9]/.test(password),
-  hasSpecialChar: /[!@#$%^&*(),.?":{}|<>]/.test(password),
-});
+export const MIN_PASSWORD_LENGTH = 8;
+
+/**
+ * The one rule a new password meets: its length, in characters as a person counts them (an emoji
+ * is one). Current NIST guidance asks for length and nothing else: rules about kinds of character
+ * make passwords harder to remember, not harder to guess.
+ */
+export const isLongEnough = (password: string): boolean =>
+  [...password].length >= MIN_PASSWORD_LENGTH;

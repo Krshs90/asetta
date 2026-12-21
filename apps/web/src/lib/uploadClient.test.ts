@@ -144,15 +144,15 @@ describe("uploadLimitResetText", () => {
   // Local wall-clock times: midnight UTC is the same evening in Toronto and the next morning in
   // Kolkata, so each case is built in the zone the run uses
   it("names the time when the reset falls later today", () => {
-    expect(uploadLimitResetText(new Date(2026, 9, 19, 20, 0), new Date(2026, 9, 19, 11, 0))).toBe(
-      "Resets at 8:00 PM",
-    );
+    expect(
+      uploadLimitResetText(new Date(2026, 9, 19, 20, 0), new Date(2026, 9, 19, 11, 0), "en-US"),
+    ).toBe("Resets at 8:00 PM");
   });
 
   it("says tomorrow when the reset falls on the next local day", () => {
-    expect(uploadLimitResetText(new Date(2026, 9, 20, 5, 30), new Date(2026, 9, 19, 21, 0))).toBe(
-      "Resets tomorrow at 5:30 AM",
-    );
+    expect(
+      uploadLimitResetText(new Date(2026, 9, 20, 5, 30), new Date(2026, 9, 19, 21, 0), "en-US"),
+    ).toBe("Resets tomorrow at 5:30 AM");
   });
 
   it("falls back to midnight UTC without a reset time", () => {

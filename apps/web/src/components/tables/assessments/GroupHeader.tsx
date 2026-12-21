@@ -1,3 +1,4 @@
+import { Button } from "../../ui/button";
 import { Checkbox } from "../../ui/checkbox";
 import CourseColorDot from "../../ui/CourseColorDot";
 import { assessmentGridClass, type TableColumns } from "./tableGrid";
@@ -10,7 +11,14 @@ interface GroupHeaderProps {
   count: number;
   columns: TableColumns;
   /** The first group's header names the columns and selects every row on the page. */
-  selectAll?: { checked: boolean; onToggle: () => void };
+  selectAll?: {
+    checked: boolean;
+    onToggle: () => void;
+    /** Phones: whether the cards show their checkboxes, which "Select" turns on. */
+    isSelecting: boolean;
+    onSelecting: (isSelecting: boolean) => void;
+    onClear: () => void;
+  };
 }
 
 const columnClass = "text-meta text-muted-foreground";
@@ -51,19 +59,45 @@ const GroupHeader = ({ title, courseColor, count, columns, selectAll }: GroupHea
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 list-md:hidden">
-        {heading || (
-          <span className={columnClass}>
-            {count} {count === 1 ? "assessment" : "assessments"}
-          </span>
-        )}
-        {selectAll && (
-          <label className="flex min-h-11 items-center gap-2 text-body text-muted-foreground">
-            Select all
+      {/* Phones: "Select" shows a checkbox on each card, and this row to pick them all */}
+      {selectAll?.isSelecting && (
+        <div className="flex items-center justify-between gap-3 list-md:hidden">
+          <label className="flex min-h-11 items-center gap-3 whitespace-nowrap text-body text-foreground">
             <Checkbox checked={selectAll.checked} onCheckedChange={selectAll.onToggle} />
+            Select all
           </label>
-        )}
-      </div>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              selectAll.onSelecting(false);
+              selectAll.onClear();
+            }}
+            className="-mr-3"
+          >
+            Done
+          </Button>
+        </div>
+      )}
+      {(heading || !selectAll?.isSelecting) && (
+        <div className="flex items-center justify-between gap-3 list-md:hidden">
+          {heading || (
+            <span className={columnClass}>
+              {count} {count === 1 ? "assessment" : "assessments"}
+            </span>
+          )}
+          {selectAll && !selectAll.isSelecting && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => selectAll.onSelecting(true)}
+              className="-mr-3 text-muted-foreground"
+            >
+              Select
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

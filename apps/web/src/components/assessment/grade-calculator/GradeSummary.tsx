@@ -4,7 +4,6 @@ import {
   parsePercentInput,
   requiredGradeView,
 } from "../../../utils/gradeCalculations";
-import { cn } from "@/lib/utils";
 import { Label } from "../../ui/label";
 import NumberField from "../../ui/NumberField";
 
@@ -68,31 +67,17 @@ const GradeSummary = ({
   return (
     <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-card card-p-4 bg-secondary/50">
       <div>
-        <p className="flex items-center gap-2">
-          <span className="text-figure tabular-nums text-foreground">
-            {current ? `${current.text}%` : "No grade yet"}
-          </span>
-          {current && (
-            <span
-              className={cn(
-                "rounded-part px-2 py-0.5 text-meta font-medium",
-                current.info.tintClass,
-              )}
-            >
-              {current.info.letter}
-            </span>
-          )}
+        <p className="text-figure tabular-nums text-foreground">
+          {current ? `${current.text}%` : "No grade yet"}
         </p>
-        <p className="text-meta text-muted-foreground">
-          {current ? `Current grade, ${current.info.gpa} GPA` : "Current grade"}
-        </p>
+        <p className="text-meta text-muted-foreground">Current grade</p>
       </div>
 
       <div className="min-w-0 basis-full sm:flex-1 sm:basis-48">
         <div className="relative h-1.5 rounded-full bg-foreground/10">
           {current && (
             <div
-              className={cn("h-full rounded-full", current.barColor)}
+              className="h-full rounded-full bg-primary"
               style={{ width: `${Math.min(current.value, 100)}%` }}
             />
           )}

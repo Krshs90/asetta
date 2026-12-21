@@ -25,8 +25,10 @@ const buttonVariants = cva(
         sm: "h-9 px-3",
         lg: "h-11 px-6 text-body",
         icon: "size-10",
-        // Dense table rows / 44px mobile touch targets (standards.md quality bar)
-        "icon-sm": "size-8",
+        // 32px in dense rows; on a touch screen the hit area reaches 44px (standards.md quality bar)
+        // without moving anything
+        "icon-sm":
+          "relative size-8 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']",
         "icon-lg": "size-11",
       },
     },

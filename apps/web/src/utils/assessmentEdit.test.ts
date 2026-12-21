@@ -62,7 +62,7 @@ describe("checkEdit", () => {
     ).toEqual({
       errors: {
         assignmentName: "Enter a name",
-        courseName: "Course name cannot be empty",
+        courseName: "Enter a course name",
         dueDate: "Pick a date",
         dueTime: "Pick a time",
         weight: "Enter a weight from 0 to 100",
@@ -89,7 +89,7 @@ describe("a new assessment", () => {
 
   it("needs a name and a course", () => {
     expect(checkEdit(emptyValues("2026-12-20"), null, [])).toEqual({
-      errors: { assignmentName: "Enter a name", courseName: "Course name cannot be empty" },
+      errors: { assignmentName: "Enter a name", courseName: "Enter a course name" },
     });
   });
 });

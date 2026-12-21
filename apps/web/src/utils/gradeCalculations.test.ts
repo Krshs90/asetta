@@ -10,8 +10,6 @@ import {
   currentGradeView,
   earnedPoints,
   formatPercent,
-  getGradeInfo,
-  getProgressBarColor,
   parsePercentInput,
   pendingEdits,
   requiredGradeView,
@@ -428,78 +426,10 @@ describe("breakdownStatus", () => {
 });
 
 describe("currentGradeView", () => {
-  it("shows the grade with one decimal, its band and its meter color", () => {
-    expect(currentGradeView(86.04)).toEqual({
-      value: 86,
-      text: "86.0",
-      info: getGradeInfo(86),
-      barColor: "bg-success",
-    });
+  it("shows the grade with one decimal, as the meter draws it", () => {
+    expect(currentGradeView(86.04)).toEqual({ value: 86, text: "86.0" });
+    expect(currentGradeView(89.96)).toEqual({ value: 90, text: "90.0" });
   });
-
-  it("picks the letter from the shown value (89.96 shows 90.0% and A+)", () => {
-    const view = currentGradeView(89.96);
-    expect(view.text).toBe("90.0");
-    expect(view.info).toMatchObject({ letter: "A+", gpa: 4.0 });
-  });
-
-  it("picks the meter color from the shown value too (79.96 shows 80.0%)", () => {
-    const view = currentGradeView(79.96);
-    expect(view.text).toBe("80.0");
-    expect(view.barColor).toBe("bg-success");
-  });
-});
-
-describe("getGradeInfo", () => {
-  it.each([
-    [100, "A+", 4.0],
-    [90, "A+", 4.0],
-    [89.99, "A", 4.0],
-    [85, "A", 4.0],
-    [84.99, "A-", 3.7],
-    [80, "A-", 3.7],
-    [79.99, "B+", 3.3],
-    [77, "B+", 3.3],
-    [73, "B", 3.0],
-    [70, "B-", 2.7],
-    [67, "C+", 2.3],
-    [63, "C", 2.0],
-    [60, "C-", 1.7],
-    [57, "D+", 1.3],
-    [53, "D", 1.0],
-    [50, "D-", 0.7],
-    [49.99, "F", 0.0],
-    [0, "F", 0.0],
-  ])("maps %f to %s (%f)", (percentage, letter, gpa) => {
-    expect(getGradeInfo(percentage)).toMatchObject({ letter, gpa });
-  });
-
-  it.each([
-    [80, "bg-success/10 text-success"],
-    [79.99, "bg-warning/10 text-warning"],
-    [60, "bg-warning/10 text-warning"],
-    [59.99, "bg-destructive/10 text-destructive"],
-  ])("tints %f with %s", (percentage, tintClass) => {
-    expect(getGradeInfo(percentage).tintClass).toBe(tintClass);
-  });
-});
-
-describe("getProgressBarColor", () => {
-  it.each([
-    [80, "bg-success"],
-    [79.99, "bg-warning"],
-    [60, "bg-warning"],
-    [59.99, "bg-destructive"],
-  ])("colors %f with %s", (percentage, colorClass) => {
-    expect(getProgressBarColor(percentage)).toBe(colorClass);
-  });
-});
-
-it("the meter never disagrees with the letter's tint", () => {
-  for (let grade = 0; grade <= 100; grade += 0.5) {
-    const { info, barColor } = currentGradeView(grade);
-    expect(info.tintClass.split("/")[0]).toBe(barColor);
-  }
 });
 
 describe("earnedPoints", () => {

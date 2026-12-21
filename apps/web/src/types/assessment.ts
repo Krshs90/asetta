@@ -22,13 +22,9 @@ export interface Assessment {
 export interface AssessmentsTableProps {
   assessments: Assessment[];
   semesterId: string;
-  /** The semester's course names (every course, in the course-filtered view too). */
+  /** The semester's course names. */
   courses: string[];
   /** One line under the title. */
   summary?: ReactNode;
-  /** Every row is in one course, which the title names, so the rows don't repeat it. */
-  isOneCourse?: boolean;
-  /** Panel title; the course-filtered view passes its breadcrumb here. */
-  title?: ReactNode;
   courseColors: Record<string, string>;
 }

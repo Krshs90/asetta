@@ -3,13 +3,34 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
+/** Where the focus goes back to: an item in a menu is gone by then, so the menu's own button. */
+function openerOf(active: Element | null): Element | null {
+  const menu = active?.closest('[role="menu"]');
+  if (!menu?.id) return active;
+  return document.querySelector(`[aria-controls="${CSS.escape(menu.id)}"]`) ?? active;
+}
+
 /**
  * Keeps the keyboard in an open dialog: it starts inside, Tab goes around, Escape closes, and
  * closing gives the focus back to what opened it. The dialog element needs `tabIndex={-1}`.
  */
-export function useDialogFocus(dialog: RefObject<HTMLElement | null>, onClose: () => void) {
+export function useDialogFocus(
+  dialog: RefObject<HTMLElement | null>,
+  onClose: () => void,
+  /** For a dialog that stays mounted while closed. */
+  isOpen = true,
+) {
   // Read while the dialog first renders: by the time effects run, autoFocus has moved the focus in
-  const [opener] = useState(() => document.activeElement);
+  // A closed dialog can render on the server, where there is no document and nothing to return to
+  const [opener, setOpener] = useState<Element | null>(() =>
+    isOpen && typeof document !== "undefined" ? openerOf(document.activeElement) : null,
+  );
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  // Opening again later: what opens it now is what the focus goes back to
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setOpener(openerOf(document.activeElement));
+  }
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;
@@ -17,7 +38,7 @@ export function useDialogFocus(dialog: RefObject<HTMLElement | null>, onClose: (
 
   useEffect(() => {
     const element = dialog.current;
-    if (!element) return;
+    if (!isOpen || !element) return;
     // A field with autoFocus already has it
     if (!element.contains(document.activeElement)) element.focus();
 
@@ -39,5 +60,5 @@ export function useDialogFocus(dialog: RefObject<HTMLElement | null>, onClose: (
       document.removeEventListener("keydown", handleKeyDown);
       if (opener instanceof HTMLElement) opener.focus();
     };
-  }, [dialog, opener]);
+  }, [dialog, opener, isOpen]);
 }

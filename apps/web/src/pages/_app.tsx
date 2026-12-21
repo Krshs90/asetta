@@ -15,7 +15,7 @@ function MyApp({ Component, pageProps }: AppProps) {
           <title>Asetta - Academic Dashboard</title>
           <meta
             name="description"
-            content="Asetta helps students organize coursework, track assignments, and manage deadlines efficiently."
+            content="Upload your course outlines and Asetta tracks every assessment, deadline and grade."
           />
           <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
           <meta charSet="utf-8" />

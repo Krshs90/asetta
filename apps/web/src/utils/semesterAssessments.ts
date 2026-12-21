@@ -178,3 +178,9 @@ export function matchesSearch(assessment: Assessment, search: string): boolean {
     .split(/\s+/)
     .every((word) => text.includes(word));
 }
+
+/** Work finished and due before today, which the list can fold away once the term is under way. */
+export function isFinishedEarlier(assessment: Assessment, now: Date): boolean {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return !isOpen(assessment) && dueAt(assessment) < today.getTime();
+}

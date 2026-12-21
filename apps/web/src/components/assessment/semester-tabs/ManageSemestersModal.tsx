@@ -1,9 +1,11 @@
+import { useRef } from "react";
 import dynamic, { type DynamicOptionsLoadingProps } from "next/dynamic";
 import { Loader2, Plus, X } from "lucide-react";
 import { Semester } from "@/types/semester";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import LoadingSpinner from "../../ui/LoadingSpinner";
+import { useDialogFocus } from "../../../hooks/useDialogFocus";
 import { useScrollLock } from "../../../hooks/useScrollLock";
 
 /** The list's chunk (dnd-kit). SemesterTabs fetches it when the semester menu opens. */
@@ -64,6 +66,8 @@ const ManageSemestersModal = ({
   isAdding,
 }: ManageSemestersModalProps) => {
   useScrollLock();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose, true);
 
   return (
     <div
@@ -71,7 +75,9 @@ const ManageSemestersModal = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg"
+        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg outline-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Manage semesters"

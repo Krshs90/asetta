@@ -13,7 +13,7 @@ const AddTab = memo(function AddTab({ data, urlSemesterId }: TabComponentProps) 
     <div>
       {selectedSemesterId ? (
         <div className="panel-body">
-          <PanelHeader title="Add assessments" />
+          <PanelHeader title="Add assessments" titleVisible />
 
           {/* The two ways in sit side by side once each has room for a form */}
           <div className="@container">

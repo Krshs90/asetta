@@ -3,13 +3,6 @@ import { CoursePreferences, DEFAULT_COURSE_PREFERENCES } from "../types/coursePr
 import { isCompletedStatus } from "../constants/assessment";
 import { parseLocalDateTime } from "./dateUtils";
 
-export interface GradeInfo {
-  letter: string;
-  gpa: number;
-  /** Tint chip classes (bg + text) for the letter badge, e.g. `bg-success/10 text-success`. */
-  tintClass: string;
-}
-
 /**
  * The mark an assessment counts toward the grade with, or null while it is still to be
  * graded. A completed assessment counts with its mark; a Missed one without a mark counts
@@ -197,7 +190,7 @@ export function breakdownStatus(assessment: Assessment, now: Date): BreakdownSta
 /** A weight or a share of one: two decimals at most, and none it doesn't have. */
 export const formatPercent = (value: number): string => `${Number(value.toFixed(2))}%`;
 
-/** A percentage rounded the way the tiles print it, so labels and colors match the number. */
+/** A percentage rounded the way the summary prints it. */
 const shown = (percentage: number): number => Number(percentage.toFixed(1));
 
 export interface CurrentGradeView {
@@ -205,22 +198,15 @@ export interface CurrentGradeView {
   value: number;
   /** The number as shown, one decimal, without the % sign. */
   text: string;
-  info: GradeInfo;
-  barColor: string;
 }
 
 /**
- * How the current-grade tile shows a grade. The letter, GPA and meter color come from the
- * shown one-decimal value, so 89.96 reads "90.0%" with an A+.
+ * How a grade is shown: a percentage only. A letter or a GPA would need the student's own
+ * school's scale, which differs by school and country.
  */
 export function currentGradeView(grade: number): CurrentGradeView {
   const value = shown(grade);
-  return {
-    value,
-    text: value.toFixed(1),
-    info: getGradeInfo(value),
-    barColor: getProgressBarColor(value),
-  };
+  return { value, text: value.toFixed(1) };
 }
 
 export type RequiredGradeView =
@@ -234,34 +220,4 @@ export function requiredGradeView(required: number): RequiredGradeView {
   const value = shown(required);
   if (value <= 0) return { kind: "secured" };
   return { kind: "needed", text: value.toFixed(1), reachable: value <= 100 };
-}
-
-// Three semantic tints instead of five raw-palette bands: A reads as success,
-// B/C as amber, D/F as trouble. Never the student's own color, which could be the green of an A.
-const successTint = "bg-success/10 text-success";
-const warningTint = "bg-warning/10 text-warning";
-const destructiveTint = "bg-destructive/10 text-destructive";
-
-/** Letter grade / GPA scale, including the tint chip classes each band renders with. */
-export function getGradeInfo(percentage: number): GradeInfo {
-  if (percentage >= 90) return { letter: "A+", gpa: 4.0, tintClass: successTint };
-  if (percentage >= 85) return { letter: "A", gpa: 4.0, tintClass: successTint };
-  if (percentage >= 80) return { letter: "A-", gpa: 3.7, tintClass: successTint };
-  if (percentage >= 77) return { letter: "B+", gpa: 3.3, tintClass: warningTint };
-  if (percentage >= 73) return { letter: "B", gpa: 3.0, tintClass: warningTint };
-  if (percentage >= 70) return { letter: "B-", gpa: 2.7, tintClass: warningTint };
-  if (percentage >= 67) return { letter: "C+", gpa: 2.3, tintClass: warningTint };
-  if (percentage >= 63) return { letter: "C", gpa: 2.0, tintClass: warningTint };
-  if (percentage >= 60) return { letter: "C-", gpa: 1.7, tintClass: warningTint };
-  if (percentage >= 57) return { letter: "D+", gpa: 1.3, tintClass: destructiveTint };
-  if (percentage >= 53) return { letter: "D", gpa: 1.0, tintClass: destructiveTint };
-  if (percentage >= 50) return { letter: "D-", gpa: 0.7, tintClass: destructiveTint };
-  return { letter: "F", gpa: 0.0, tintClass: destructiveTint };
-}
-
-/** The meter's fill, in the same three bands as the letter's tint. */
-export function getProgressBarColor(percentage: number): string {
-  if (percentage >= 80) return "bg-success";
-  if (percentage >= 60) return "bg-warning";
-  return "bg-destructive";
 }

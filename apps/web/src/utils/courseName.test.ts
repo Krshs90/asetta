@@ -80,8 +80,8 @@ describe("courseNameFromPreferencesDocId", () => {
 
 describe("validateCourseName", () => {
   it("rejects an empty name", () => {
-    expect(validateCourseName("")).toMatch(/empty/i);
-    expect(validateCourseName("   ")).toMatch(/empty/i);
+    expect(validateCourseName("")).toBe("Enter a course name");
+    expect(validateCourseName("   ")).toBe("Enter a course name");
   });
 
   it("rejects a name over 100 characters", () => {

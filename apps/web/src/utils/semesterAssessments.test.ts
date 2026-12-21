@@ -8,6 +8,7 @@ import {
   courseNames,
   matchesAssessmentFilter,
   matchesSearch,
+  isFinishedEarlier,
   processCourseStats,
 } from "./semesterAssessments";
 
@@ -329,6 +330,24 @@ describe("matchesAssessmentFilter", () => {
     expect(matches({ dueDate: "2026-10-12", status: "Missed" }, "due_week")).toBe(false);
     expect(matches({ dueDate: "2026-10-09", needsReview: true }, "overdue")).toBe(false);
     expect(matches({ dueDate: "2026-10-12", needsReview: true }, "due_week")).toBe(false);
+  });
+});
+
+describe("isFinishedEarlier", () => {
+  const now = new Date(2026, 9, 11, 12, 0);
+
+  it.each([
+    ["submitted before today", { status: "Submitted", dueDate: "2026-10-10" }, true],
+    ["missed before today", { status: "Missed", dueDate: "2026-10-01" }, true],
+    [
+      "submitted, due today",
+      { status: "Submitted", dueDate: "2026-10-11", dueTime: "09:00" },
+      false,
+    ],
+    ["open and overdue", { status: "Not started", dueDate: "2026-10-01" }, false],
+    ["submitted early, due later", { status: "Submitted", dueDate: "2026-10-20" }, false],
+  ] as const)("is %s: %j", (_, over, folded) => {
+    expect(isFinishedEarlier(makeAssessment(over), now)).toBe(folded);
   });
 });
 

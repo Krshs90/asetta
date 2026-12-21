@@ -2,9 +2,10 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
-import { ReactNode, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { Bold, Italic, Link2, List, ListOrdered, Redo2, Undo2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -22,6 +23,9 @@ const LinkModal = ({ hasSelection, onClose, onSubmit }: LinkModalProps) => {
   const [text, setText] = useState("");
   useScrollLock();
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!url) return;
@@ -35,7 +39,9 @@ const LinkModal = ({ hasSelection, onClose, onSubmit }: LinkModalProps) => {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg"
+        className="w-full max-w-sm surface-30 surface-inset-5 bg-card shadow-lg outline-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Add link"
@@ -132,6 +138,7 @@ const RichTextEditor = ({
   const [showLinkModal, setShowLinkModal] = useState(false);
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit,
       Link.configure({ openOnClick: false }),
