@@ -2,6 +2,8 @@ import Container from "@/components/Container";
 import CTAPanel from "@/components/CTAPanel";
 import Layout from "@/components/Layout";
 import PageHero from "@/components/PageHero";
+import TextLink from "@/components/TextLink";
+import { SOURCE_URL } from "@/lib/site";
 import { breadcrumbs } from "@/lib/structuredData";
 
 export default function AboutPage() {
@@ -65,6 +67,9 @@ export default function AboutPage() {
               </span>
             </footer>
           </section>
+          <p className="mt-10 text-center text-lg text-muted">
+            Asetta is open source. <TextLink href={SOURCE_URL}>See the code on GitHub</TextLink>.
+          </p>
         </div>
       </Container>
 

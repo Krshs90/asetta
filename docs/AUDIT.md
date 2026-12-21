@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A154, D19**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A155, D19**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -49,10 +49,10 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | 1 | B26 | A146, then A99 on a real Mac and phone | UI/UX implementation | B26 shipped in PRs #35 to #42 (the archive has each item): what is left is onboarding's upload and the checks only real devices can make. Each change checked in both themes, at 320 to 390px, in Chromium, Firefox and WebKit. |
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
-| next | B30 | A151, A152, A153 | Open source | D18 decided the license, and A150 (run the platform with no accounts) is done. A151 next; A153 before the first outside pull request is merged. |
+| next | B30 | A152, A154 | Open source | The license, the setup with no accounts, the contributor docs and the source links are done (A149, A150, A151, A153). A154 before anyone authorizes a fork's preview. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A68 | Marketing site: tests | The landing shares no code with the platform, so this runs beside any batch. The redesign (A105, A124 to A128, A27) and Lenis (A90) are done; `lib/grades.ts` is the first thing worth a test. |
-| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
+| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59, A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
 
 ## Open items
 
@@ -121,19 +121,13 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 
 ### Open source
 
-- [ ] **A151 · Contributor docs, and rules that fit outsiders** · M · risk L
-  - **Files:** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` (private reports), issue forms and a pull request template.
-  - **Rules:** the root `CLAUDE.md` tells every agent never to commit and to credit only the founder. Keep what applies to everyone; move the founder's own git rules to a file git ignores.
-  - **CI:** the rules suite (A60), since an outside pull request can change `firestore.rules`.
-  - **Settings (the founder's OK first):** GitHub secret scanning, push protection, Dependabot alerts and private vulnerability reporting are all off. In Vercel, confirm Git Fork Protection is on for both projects and that previews hold no production secrets, since an approved fork's preview runs its code with them.
+- [ ] **A154 · Limit what a preview can read** · S · risk M · the founder's Vercel settings
+  - **Problem:** a preview runs with the project's environment variables, so authorizing one for a fork would run a stranger's code with them.
+  - **Fix:** confirm Git Fork Protection is on for both projects (Settings, Security), then limit the secrets to Production. Previews then can't upload, email or delete accounts; a second Firebase project for previews would bring that back. `NOTIFICATION_API_KEY` is set and nothing reads it: remove it.
 
 - [ ] **A152 · Move the tracker to GitHub Issues** · M · risk L · after A61, A63, A70 and A71
   - **Problem:** outsiders look for work in Issues, not in this file. The four items about limits are better fixed than turned into public issues.
   - **Fix:** fix or accept those four first, then open an issue per item with labels, mark the small ones "good first issue", and drop this file and the archive from `main` (git keeps them). The founder's own calls (A14, A64, A101, D12) stay with the founder.
-
-- [ ] **A153 · Say it's open source, with a link to the code in both apps** · S · risk L · UI · before the first outside pull request is merged
-  - **Problem:** AGPL section 13 asks a hosted version to offer its users the source. The founder owns all the code today, so nothing binds asetta.me; once someone else's code is merged, it does.
-  - **Fix:** a source link in the platform (Settings) and the marketing site's footer, an FAQ entry, the About page's wording, and the repo's topics.
 
 ### Backend and earlier items
 
@@ -221,11 +215,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Where:** `hooks/useCourseRename.ts` (`batch.set(newPrefsRef, prefsData)`).
   - **Problem:** renaming "MATH 2050" to an existing "MATH/STAT 2050" merges the two courses' assessments. When the renamed course has a preferences doc, it overwrites the other course's color and target grade. Read from the code, not reproduced. A13 made cross-listed names reachable here; the behavior itself is older.
   - **Fix:** keep the existing course's values (`set` with `merge`, written so the existing fields win), or ask which to keep.
-
-- [ ] **A60 · Run the Firestore rules suite in CI** · S · risk L · found during B12
-  - **Where:** `.github/workflows/ci.yml`; the suite is `apps/web/src/rules/firestore.rules.test.ts` (`npm run test:rules`).
-  - **Problem:** the rules suite needs the Firestore emulator, so `npm test` and CI leave it out, and a rules change can merge without it.
-  - **Fix:** a CI step that runs `npm run test:rules` (the ubuntu runner has Java; firebase-tools 13.35.1 needs 11 or later, newer ones 21). It downloads the emulator jar on each run; cache it if that is slow.
 
 - [ ] **A61 · Password sign-ups get reminders at an unverified account email** · S-M · risk L · found during B12
   - **Where:** `reminderRecipient` in `apps/web/src/utils/notificationEmail.ts` (the account-email fallback A17 asked for); A30 has the same root.

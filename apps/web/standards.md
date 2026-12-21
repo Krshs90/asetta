@@ -848,6 +848,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
   Email reminders group and in onboarding's notifications step alike: "Reminders go out at about
   9:30 AM in your time zone". The menu's trigger is `aria-describedby` that line; the custom-days
   row adds only its range ("Choose between 1 and 30 days").
+- **The last line links to the source** (`constants/links.ts`), under the groups and outside any
+  card. The license asks a hosted version to offer its code, so the link stays.
 - A page outside the dashboard (Settings) keeps the sidebar, with no place marked, and its own
   in-page `text-title` ("Settings"). On phones it has the top bar without the semester and "+", and
   the bottom bar with no place marked, which is the way back; the save bar floats above it.

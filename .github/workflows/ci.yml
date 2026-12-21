@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Pull requests from forks run this too, so it gets no more than it needs.
+permissions:
+  contents: read
+
 env:
   # Build-time placeholders for apps/web only. `next build` initializes the Firebase client SDK
   # while prerendering pages, which requires these to be non-empty, but it never
@@ -49,6 +53,9 @@ jobs:
 
       - name: Build (web + landing)
         run: npm run build
+
+      - name: Test the Firestore rules
+        run: npm run test:rules
 
       # What a new contributor runs first (README, "Getting started"). The last call goes through the
       # app's server to both emulators.

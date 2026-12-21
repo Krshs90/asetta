@@ -25,6 +25,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
         answer: "Yes. Asetta is free for students, and there is no paid plan to upgrade to.",
       },
       {
+        question: "Is Asetta open source?",
+        answer:
+          "Yes. The code is public on GitHub under the AGPL-3.0 license, so anyone can read it, report a problem or help improve it. There's a link at the bottom of every page.",
+      },
+      {
         question: "Who can use it?",
         answer:
           "Any post-secondary student, at any school in any country, who is 13 or older. You sign up with an email address or a Google account.",

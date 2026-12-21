@@ -70,17 +70,13 @@ The full command list and the verification loop (lint, format, copy check, typec
 ## Deployment and CI
 
 - **Deploys**: two Vercel projects, `asetta` (`apps/web`) and `asetta-landing` (`apps/landing`), both connected to this repository. A push to `main` deploys both to production; other branches get preview deployments with their own URLs. Details in `docs/ops.md`.
-- **CI**: GitHub Actions (`.github/workflows/ci.yml`) runs one job, `verify`, on every push to `main` and every pull request: install, the verification loop from `CLAUDE.md`, then a check that `npm run dev:local` starts and signs in. The build uses harmless placeholder Firebase values; real credentials stay in Vercel.
+- **CI**: GitHub Actions (`.github/workflows/ci.yml`) runs one job, `verify`, on every push to `main` and every pull request: install, the verification loop from `CLAUDE.md`, the Firestore rules suite, then a check that `npm run dev:local` starts and signs in. The build uses harmless placeholder Firebase values; real credentials stay in Vercel.
 - **Reminders**: a Vercel schedule (`apps/web/vercel.json`) calls `/api/cron/notifications` every 30 minutes, so reminders go out shortly after 9:30 in each user's time zone. A daily Vercel cron and GitHub Actions (`.github/workflows/reminders.yml`) are the backstops. Details in `docs/ops.md`.
 - **`main` is protected**: changes land through a pull request with the `verify` check passing.
 
 ## Contributing
 
-Issues and pull requests are welcome. Open an issue before anything bigger than a small fix, so we can agree on the approach first.
-
-- Read `CLAUDE.md` for the checks and the writing rules, and `apps/web/standards.md` before changing the platform.
-- `npm run dev:local` runs the platform with sample data and no accounts ("Getting started").
-- A contribution is licensed under the same terms as the rest of the code. There is no contributor agreement to sign.
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## License
 

@@ -39,6 +39,24 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
   API routes, so the function runs in the project's default region. Pin a region in the Vercel
   project settings if that is ever needed.
 
+**Never authorize a fork's preview.** Vercel asks before it builds a pull request from a fork (Git
+Fork Protection, on by default). The preview would run that code with the project's environment
+variables. CI checks forks without any secrets.
+
+## GitHub
+
+The repo is public (`P541M/asetta`). What its settings do:
+
+- `main` takes changes only through a pull request with `verify` passing (the "Protect main" ruleset);
+  nobody can force-push or delete it.
+- Secret scanning and push protection stop a known kind of key from being pushed. Dependabot alerts
+  list vulnerable dependencies, privately. Dependabot's own pull requests are off: "Dependencies and
+  `npm audit`" says how updates are done.
+- Security reports arrive privately under Security, Advisories (`SECURITY.md`).
+- A first-time contributor's CI run waits for approval. Runs from forks get no secrets and a
+  read-only token.
+- A merged branch is deleted.
+
 ## Reminder cron
 
 - Reminders go out at 9:30 in each user's own time zone (D4). One trigger and two backstops call
@@ -207,7 +225,7 @@ emulators"). A new platform variable goes in this table, in `apps/web/.env.examp
   `npx -y firebase-tools@13.35.1 emulators:exec` and runs
   `apps/web/src/rules/firestore.rules.test.ts`, which loads `firestore.rules` into the emulator and
   replays every client write in the app plus writes the rules must refuse. Run it before every
-  rules deploy; `npm test` and CI leave it out (A60). Against an emulator that is already running,
+  rules deploy; CI runs it on every pull request, and `npm test` leaves it out. Against an emulator that is already running,
   set `FIRESTORE_EMULATOR_HOST` and run `npx vitest run --config vitest.rules.config.ts` in
   `apps/web`. On Windows with Oracle's Java the emulator outlives `emulators:exec`, and the next run
   fails with "port taken": the `java` on the PATH is a launcher, and only it gets stopped. Stop the
