@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Pull requests from forks run this too, so it gets no more than it needs.
+permissions:
+  contents: read
+
 env:
   # Build-time placeholders for apps/web only. `next build` initializes the Firebase client SDK
   # while prerendering pages, which requires these to be non-empty, but it never
@@ -49,3 +53,19 @@ jobs:
 
       - name: Build (web + landing)
         run: npm run build
+
+      - name: Test the Firestore rules
+        run: npm run test:rules
+
+      # What a new contributor runs first (README, "Getting started"). The last call goes through the
+      # app's server to both emulators.
+      - name: Local setup starts and signs in (web)
+        timeout-minutes: 5
+        run: |
+          npm run dev:local &
+          curl -sSf -o /dev/null --retry 60 --retry-delay 3 --retry-all-errors http://localhost:3000/login
+          token=$(curl -sSf 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=local' \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"student@example.com","password":"asetta-local","returnSecureToken":true}' | jq -er .idToken)
+          curl -sSf -X POST -H "Authorization: Bearer $token" http://localhost:3000/api/notification-email/verify \
+            | jq -e '.status == "account"'

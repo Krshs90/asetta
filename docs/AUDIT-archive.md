@@ -839,6 +839,17 @@ In ID order. Each keeps its text from when it was open, plus what shipped.
   - **Shipped:** `LICENSE` (AGPL-3.0, GNU's text unedited), `AGPL-3.0-only` in the three `package.json` files, and "Contributing" and "License" in `README.md`, which reserve the name and logo (D18). The founder's Gmail address stays the project's contact address (their call): there is no `asetta.me` mailbox.
   - **Problem:** the repo has been public since the start with no license, so nobody could legally reuse the code or build on it.
 
+- [x] **A150 · Run the platform with no accounts** · M · risk L · the founder's request (2026-12-21) (done 2026-12-21, PR #49)
+  - **Shipped:** `npm run dev:local`: the Auth and Firestore emulators with `firestore.rules`, a sample student whose dates count from today, and the dev server against them. Every variable a real `.env.local` could hold is overridden except `GEMINI_API_KEY`, with a test that fails when a new one is missed. Emails are printed instead of sent. `.env.example` for both apps, a README setup with no accounts in it, and a CI step that starts it on Linux and signs in.
+  - **Problem:** with no `NEXT_PUBLIC_FIREBASE_*` values the platform failed on start (`auth/invalid-api-key`), so a contributor needed a Firebase project, a Gemini key and a Gmail app password. Testing on the emulators avoided that, but by hand.
+
+- [x] **A151 · Contributor docs, and rules that fit outsiders** · M · risk L · the founder's request (2026-12-21) (done 2026-12-21, PR #49)
+  - **Shipped:** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (the Contributor Covenant), `SECURITY.md`, two issue forms and a pull request template. The root `CLAUDE.md`'s git rules now fit anyone's agent: ask the person you work for, and credit people, never tools. The GitHub settings are in `docs/ops.md`, "GitHub". The Vercel part is A154.
+- [x] **A153 · Say it's open source, with a link to the code in both apps** · S · risk L · UI (done 2026-12-21, PR #49)
+  - **Shipped:** a link to the repo under the platform's Settings, in the marketing site's footer and on its About page, and an FAQ entry. AGPL section 13 asks a hosted version to offer its source, which binds asetta.me once someone else's code is merged.
+- [x] **A60 · Run the Firestore rules suite in CI** · S · risk L · found during B12 (done 2026-12-21, PR #49)
+  - **Shipped:** a step in `verify` that runs `npm run test:rules`, with the job's token cut to reading the code.
+
 ## Baselines as recorded
 
 The first baseline (2026-10-10) and every update after it, as each session wrote them. The latest numbers are in `docs/AUDIT.md`.
@@ -2026,3 +2037,18 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
 - **What changed:** `LICENSE` (GNU's text, unedited), the `license` field in the three `package.json` files and the lockfile, and "Contributing" and "License" sections in `README.md`, with what the license leaves out. The README's advice to protect `main` became a fact: a ruleset requires a pull request and `verify`.
 - **What the audit found:** the repo has been public since the start with no license, so nobody could legally reuse it. Every version of every file in all 595 commits was searched for key and password patterns (with a planted key to prove the search works): none. No installed dependency's license conflicts with AGPL-3.0.
 - **Not checked:** the Vercel settings A151 lists, which the Vercel MCP doesn't show.
+
+### 2026-12-21 · B30, first PR: run it with no accounts (A150) (`feat/local-setup`, PR #49)
+
+- **Done:** A150. Next in the batch: A151.
+- **What changed:** `apps/web/scripts/` (`dev-local.mjs`, `local-env.mjs`, `sample-student.mjs`), the emulator ports in `firebase.json`, the emulator connection in `lib/firebase.ts` and `lib/firestore.ts` (development only), printed emails in `lib/email.ts`, two `.env.example` files, a CI step, and the docs. "Testing on the emulators" in `docs/ops.md` now starts from the command.
+- **Checked:** a clean copy on Windows with no `.env.local` and empty download caches: 90 seconds from the command to the login page (27 with warm caches), then a signed-in dashboard. The rules, the confirm link, reminders, an upload with no Gemini key, the welcome email, password reset, Google sign-in and account deletion all work there. The same with a planted `.env.local`: none of its values were used. A production build made with the two emulator variables set has neither in it, and page sizes are unchanged. Ctrl+C and a crash of the app both free every port.
+- **Gotchas:** Firebase's "Running in emulator mode" bar covers the phone tab bar, so `dev:local` turns it off. `connectFirestoreEmulator` throws when a hot reload runs it again; `initializeFirestore` with the same settings doesn't. Oracle's Java on Windows puts a launcher on the PATH, and firebase-tools stops only that, so the script asks the emulator to shut down itself.
+- **A147, checked in production:** the first run from the Vercel schedule was at 21:42 UTC on 2026-12-21, inside the 21:30 slot's 15-minute window, about 15 minutes after the deploy.
+- **Not checked here:** Linux. WSL and Docker don't run on the founder's machine, so the CI step is the check.
+
+### 2026-12-21 · B30, the rest of what outsiders need (A151, A153, A60) (`feat/local-setup`, PR #49)
+
+- **Done:** A151, A153, A60, in the same pull request as A150. New: A154. Left in B30: A152 and A154.
+- **What the sweep found:** no keys, personal data or machine paths in the tracked files (the founder's contact address is there on purpose). The Terms cover the service and don't conflict with the license. What a preview can read is A154.
+- **Gotcha:** `npm run build` needs the six `NEXT_PUBLIC_FIREBASE_*` values to be set, so `apps/web/.env.example` has placeholders and a plain copy of it is enough.

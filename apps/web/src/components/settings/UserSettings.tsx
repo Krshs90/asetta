@@ -6,6 +6,7 @@ import {
   saveNotificationSettings,
   saveProfile,
 } from "../../hooks/userDocWrites";
+import { SOURCE_URL } from "../../constants/links";
 import { requestConfirmLink, type ConfirmLinkRequest } from "../../lib/notificationEmailClient";
 import { formWithEdits, unsavedEdits } from "../../utils/formEdits";
 import { notificationEmailStatus } from "../../utils/notificationEmail";
@@ -168,6 +169,18 @@ const UserSettings = ({ user, onLogout }: UserSettingsProps) => {
         />
 
         <AccountSection user={user} onLogout={onLogout} />
+
+        <p className="text-center text-body text-muted-foreground">
+          Asetta is open source.{" "}
+          <a
+            href={SOURCE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            See the code on GitHub
+          </a>
+        </p>
       </div>
 
       {(profileChanged || emailChanged || saving) && (

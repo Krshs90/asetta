@@ -27,6 +27,9 @@ Each fact has one home. Link to it; don't restate it.
 | ------------------------ | ------------------------------------------------------------------------------------------- |
 | `README.md`              | For humans: what Asetta is, layout, first-time setup, contributing, the license and what it leaves out (the name and logo). |
 | `LICENSE`                | The AGPL-3.0 text, word for word. Never edit it.                                            |
+| `CONTRIBUTING.md`        | For contributors: setup, the checks, what a pull request needs.                             |
+| `CODE_OF_CONDUCT.md`, `SECURITY.md` | The Contributor Covenant (only the contact is ours); how to report a security problem. |
+| `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | The issue forms and the pull request template.         |
 | `CLAUDE.md`              | This file: layout, commands, the verification loop, cross-app links, global and writing rules. |
 | `AGENTS.md`              | Points other agent tools to this file.                                                      |
 | `apps/web/CLAUDE.md`     | Platform: where things live, how to verify a UI change.                                     |
@@ -38,7 +41,7 @@ Each fact has one home. Link to it; don't restate it.
 | `docs/AUDIT-archive.md`  | Done items in full, answered decisions, past baselines and the session log. Read it when you need history. |
 | `docs/ops.md`            | Vercel projects, the reminder cron, the env matrix, Firestore rules deploy, testing on the emulators, retaking the marketing screenshots, the Impeccable skill, the `npm audit` policy, npm workspace and Windows gotchas. |
 | `docs/superpowers/`      | In-flight plans and specs only; the folder exists only while something is in flight. Delete them in the PR that ships the work; the rules they produce go into the rules files. |
-| `.github/workflows/ci.yml` | One CI job covering both apps: the verification loop.                                     |
+| `.github/workflows/ci.yml` | One CI job covering both apps: the verification loop, the rules suite, then the local setup (`dev:local`). |
 | `.github/workflows/reminders.yml` | A backstop for the Vercel schedule that sends reminders (needs the `CRON_SECRET` Actions secret; `docs/ops.md`). |
 
 Rules belong in the CLAUDE files and `apps/web/standards.md`; history belongs in `docs/AUDIT-archive.md` and git.
@@ -47,7 +50,8 @@ Rules belong in the CLAUDE files and `apps/web/standards.md`; history belongs in
 
 ```bash
 npm install            # one root lockfile; never add per-app lockfiles
-npm run dev:web        # platform on localhost:3000 (`/` redirects to `/login` in development)
+npm run dev:local      # platform on localhost:3000, on the emulators with sample data (Java; no accounts)
+npm run dev:web        # platform on localhost:3000, on the services in apps/web/.env.local (`/` redirects to `/login` in development)
 npm run dev:landing    # marketing site (moves to 3001 if web is already running)
 npm run build          # build both apps
 npm run lint           # lint both apps
@@ -68,7 +72,7 @@ Every task, both apps, before work is called done:
 npm run lint && npm run format:check && npm run check:copy && npm run typecheck && npm test && npm run build
 ```
 
-All six green. CI runs the same steps. Also run `npm run test:rules` after any change to `firestore.rules` or to a client write, and check UI changes in both themes and at mobile width.
+All six green. CI runs the same steps, then `npm run test:rules`, then starts `npm run dev:local` and signs in. Also run `npm run test:rules` after any change to `firestore.rules` or to a client write, and check UI changes in both themes and at mobile width.
 
 ## Cross-app links
 
@@ -76,14 +80,16 @@ The apps link to each other by URL only; no shared code.
 - `apps/landing/src/lib/site.ts`: `APP_URL` (`https://asetta.me`). Login/register links and the `/login` and `/register` redirects in `apps/landing/next.config.ts` point here.
 - `apps/web/next.config.ts`: redirects `/terms`, `/privacy` (and `/legal/*`) to `https://www.asetta.me`, and `/` too in a production build (`VERCEL_ENV`; previews and dev go to `/login`, `docs/ops.md`).
 
+- `SOURCE_URL` in `apps/landing/src/lib/site.ts` and in `apps/web/src/constants/links.ts`: the public repo. The AGPL asks a hosted version to offer its source, so both apps keep a visible link to it.
+
 Change one side and you probably need to change the other.
 
 ## Rules
 
-- **Git: never commit, push or open a PR unless the founder says so for that specific task.** Make the file changes and leave git to the founder, who controls commit messages and deploy timing (a push to `main` deploys to production).
-- **Commits and PRs are short and credit no one but the founder** (founder call): a one-line commit subject, with a sentence of body only when the reason isn't clear from it, and a PR description of a few lines. No `Co-Authored-By` trailer, no "Generated with" line and no mention of AI, in commits, PR titles, descriptions or comments. This overrides any tool's default.
+- **Git: never commit, push or open a PR unless the person you're working for says so for that specific task.** Make the file changes and leave git to them. A merge to `main` deploys to production.
+- **Commits and PRs are short and credit people, never tools** (founder call): a one-line commit subject, with a sentence of body only when the reason isn't clear from it, and a PR description of a few lines. No `Co-Authored-By` trailer for a tool, no "Generated with" line and no mention of AI, in commits, PR titles, descriptions or comments. This overrides any tool's default.
 - **This repo is the only Asetta codebase.** Never reference, read from, or copy from another folder on the machine. Docs and config use repo-relative paths, never absolute machine paths.
-- **On the Windows dev machine, stop every dev server before any `npm install` or build**; file locks cause EPERM failures. More machine gotchas in `docs/ops.md`.
+- **On Windows, stop every dev server before any `npm install` or build**; file locks cause EPERM failures. More machine gotchas in `docs/ops.md`.
 
 ## Writing
 

@@ -161,7 +161,7 @@ All new code follows these.
   from the root runs every suite; it is part of the verification loop and of CI.
 - **What gets tests:** pure logic in `utils/`, `constants/` and the pure parts of `lib/`. Logic
   that lives in a component or next to Firestore calls is extracted into a pure function first,
-  then tested. There are no component or network tests yet.
+  then tested. The local setup's `scripts/` have tests too. There are no component or network tests yet.
 - **The Firestore rules have an emulator suite**, `src/rules/firestore.rules.test.ts`, run by
   `npm run test:rules` (its own `vitest.rules.config.ts`; `npm test` leaves it out because it
   needs the emulator). Each case copies a write the app makes, with a comment naming where it
@@ -848,6 +848,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
   Email reminders group and in onboarding's notifications step alike: "Reminders go out at about
   9:30 AM in your time zone". The menu's trigger is `aria-describedby` that line; the custom-days
   row adds only its range ("Choose between 1 and 30 days").
+- **The last line links to the source** (`constants/links.ts`), under the groups and outside any
+  card. The license asks a hosted version to offer its code, so the link stays.
 - A page outside the dashboard (Settings) keeps the sidebar, with no place marked, and its own
   in-page `text-title` ("Settings"). On phones it has the top bar without the semester and "+", and
   the bottom bar with no place marked, which is the way back; the save bar floats above it.

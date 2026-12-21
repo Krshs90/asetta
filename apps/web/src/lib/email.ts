@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { onceUntilSuccess } from "../utils/async";
-import { devError } from "../utils/devLog";
+import { devError, devLog } from "../utils/devLog";
 import { confirmAddressEmail, reminderEmail, welcomeEmail } from "./emailTemplates";
 import type { EmailContent, ReminderDetails } from "./emailTemplates";
 
@@ -21,6 +21,11 @@ async function deliver(
   to: string,
   { subject, html, text }: EmailContent,
 ) {
+  // On the emulators an email is printed, so its links can be followed and nothing leaves the machine
+  if (process.env.NODE_ENV === "development" && process.env.FIRESTORE_EMULATOR_HOST) {
+    devLog(`\nEmail to ${to}: ${subject}\n\n${text}\n`);
+    return;
+  }
   if (!process.env.EMAIL_USER) {
     throw new Error("EMAIL_USER environment variable is not set");
   }

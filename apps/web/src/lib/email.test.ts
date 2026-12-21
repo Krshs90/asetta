@@ -109,3 +109,30 @@ describe("one email per request", () => {
     expect(transporter.sendMail).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("on the emulators (npm run dev:local)", () => {
+  it("prints the email instead of sending it, with no Gmail settings", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8080");
+    vi.stubEnv("EMAIL_USER", "");
+    vi.stubEnv("EMAIL_APP_PASSWORD", "");
+    const printed = vi.spyOn(console, "log").mockImplementation(() => {});
+    const mailer = createReminderMailer();
+    await mailer.send("a@example.test", details);
+
+    expect(latestPool().verify).not.toHaveBeenCalled();
+    expect(latestPool().sendMail).not.toHaveBeenCalled();
+    const output = printed.mock.calls.flat().join(" ");
+    expect(output).toContain("a@example.test");
+    expect(output).toContain("Lab 4");
+    printed.mockRestore();
+  });
+
+  it("still sends in production, whatever the environment holds", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8080");
+    const mailer = createReminderMailer();
+    await mailer.send("a@example.test", details);
+    expect(latestPool().sendMail).toHaveBeenCalledTimes(1);
+  });
+});

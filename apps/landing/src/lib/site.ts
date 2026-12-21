@@ -19,6 +19,8 @@ export const SITE_DESCRIPTION =
 export const OG_IMAGE = "/og.png";
 
 export const CONTACT_EMAIL = "videna.psalmeleazar@gmail.com";
+/** The public repo. The license asks a hosted version to link to its code, so the footer does. */
+export const SOURCE_URL = "https://github.com/P541M/asetta";
 export const LINKEDIN_URL = "https://www.linkedin.com/company/asetta/";
 
 export interface NavLink {
@@ -50,6 +52,7 @@ export const FOOTER_LINK_GROUPS: { heading: string; links: NavLink[] }[] = [
     links: [
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
+      { href: SOURCE_URL, label: "Source code" },
     ],
   },
   {

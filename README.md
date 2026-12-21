@@ -39,33 +39,29 @@ Other files at the root:
 
 ## Getting started
 
-### Prerequisites
-
-- Node.js 22
-- A Firebase project with Firestore and Authentication enabled
-- A Google AI API key (for Gemini)
-- A Gmail account with an app password (for email)
-
-### Install
+You need [Node.js 22](https://nodejs.org) and [Java](https://adoptium.net) 11 or later (for the Firebase emulators). You don't need any accounts or keys.
 
 ```bash
 git clone https://github.com/P541M/asetta.git
 cd asetta
 npm install
+npm run dev:local
 ```
+
+`npm run dev:local` starts the platform on http://localhost:3000 with a sample student, and prints the email and password to sign in with. It runs on the Firebase emulators on your machine:
+
+- The first start downloads the emulators, so it takes a minute or two.
+- Emails are printed in the terminal, not sent.
+- Uploads work without Gemini, but find less. To use Gemini, put your own `GEMINI_API_KEY` in `apps/web/.env.local`.
+- Everything resets when you stop it (Ctrl+C).
+
+The marketing site needs no setup: `npm run dev:landing`.
 
 Run every npm command from the repository root. There is one lockfile, at the root.
 
-### Environment variables
+### With your own Firebase project
 
-Each app reads its own `.env.local` (`apps/web/.env.local`, `apps/landing/.env.local`). The variables, what uses each one and where production values live are in the matrix in `docs/ops.md` ("Environment variables").
-
-### Development
-
-```bash
-npm run dev:web        # the platform on http://localhost:3000
-npm run dev:landing    # the marketing site (3001 if the platform is already running)
-```
+To run the platform on real services, copy `apps/web/.env.example` to `apps/web/.env.local`, fill it in, and use `npm run dev:web`. You need a Firebase project with Firestore and Authentication, a Google AI API key and a Gmail account with an app password. `docs/ops.md` ("Environment variables") says what each value is for.
 
 ### Checks
 
@@ -74,17 +70,13 @@ The full command list and the verification loop (lint, format, copy check, typec
 ## Deployment and CI
 
 - **Deploys**: two Vercel projects, `asetta` (`apps/web`) and `asetta-landing` (`apps/landing`), both connected to this repository. A push to `main` deploys both to production; other branches get preview deployments with their own URLs. Details in `docs/ops.md`.
-- **CI**: GitHub Actions (`.github/workflows/ci.yml`) runs one job, `verify`, on every push to `main` and every pull request: install, then the verification loop from `CLAUDE.md`. The build uses harmless placeholder Firebase values; real credentials stay in Vercel.
+- **CI**: GitHub Actions (`.github/workflows/ci.yml`) runs one job, `verify`, on every push to `main` and every pull request: install, the verification loop from `CLAUDE.md`, the Firestore rules suite, then a check that `npm run dev:local` starts and signs in. The build uses harmless placeholder Firebase values; real credentials stay in Vercel.
 - **Reminders**: a Vercel schedule (`apps/web/vercel.json`) calls `/api/cron/notifications` every 30 minutes, so reminders go out shortly after 9:30 in each user's time zone. A daily Vercel cron and GitHub Actions (`.github/workflows/reminders.yml`) are the backstops. Details in `docs/ops.md`.
 - **`main` is protected**: changes land through a pull request with the `verify` check passing.
 
 ## Contributing
 
-Issues and pull requests are welcome. Open an issue before anything bigger than a small fix, so we can agree on the approach first.
-
-- Read `CLAUDE.md` for the checks and the writing rules, and `apps/web/standards.md` before changing the platform.
-- The marketing site runs with no accounts. The platform needs your own Firebase project for now ("Getting started").
-- A contribution is licensed under the same terms as the rest of the code. There is no contributor agreement to sign.
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## License
 
