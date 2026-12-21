@@ -6,10 +6,10 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
 
 ## Vercel
 
-| Project          | App            | Domain          | Config                                   |
-| ---------------- | -------------- | --------------- | ---------------------------------------- |
-| `asetta`         | `apps/web`     | `asetta.me`     | `apps/web/vercel.json` (cron, functions) |
-| `asetta-landing` | `apps/landing` | `www.asetta.me` | none (Next.js defaults)                  |
+| Project          | App            | Domain          | Config                                             |
+| ---------------- | -------------- | --------------- | -------------------------------------------------- |
+| `asetta`         | `apps/web`     | `asetta.me`     | `apps/web/vercel.json` (schedule, cron, functions) |
+| `asetta-landing` | `apps/landing` | `www.asetta.me` | none (Next.js defaults)                            |
 
 - Both projects are on the Hobby plan, Node 22.x, framework Next.js.
 - A push to `main` deploys both to production; every other branch gets preview deployments.
@@ -20,8 +20,11 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
   `npm run dev:web`, send `/` to `/login` (307). `NODE_ENV` can't tell them apart: Vercel builds
   previews with `NODE_ENV=production`. The landing's Login and Get started links always point at
   production (`APP_URL` in `apps/landing/src/lib/site.ts`), previews included.
-- Hobby limits that shape the code: runtime logs are kept for 1 hour, and a cron job runs at most
-  once a day and fires anywhere within its scheduled hour.
+- Hobby limits that shape the code: runtime logs are kept for 1 hour. A cron job (`crons`) runs at
+  most once a day and fires anywhere within its scheduled hour. A schedule (`schedules`, Vercel's
+  replacement for cron jobs, in beta) runs at most every 15 minutes and starts up to 15 minutes
+  after its scheduled time; the team gets 5,000 schedule runs a billing period, then Vercel skips
+  the rest (every 30 minutes is about 1,490 a month).
 - Function limits in `apps/web/vercel.json`: the cron route has `maxDuration: 300`, the upload
   route `maxDuration: 60`.
   - Vercel's docs (checked 2026-10-11) give Hobby functions on Fluid compute a 300-second default
@@ -38,20 +41,25 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
 
 ## Reminder cron
 
-- Reminders go out at 9:30 in each user's own time zone (D4). Two triggers call
+- Reminders go out at 9:30 in each user's own time zone (D4). One trigger and two backstops call
   `GET /api/cron/notifications` with `Authorization: Bearer <CRON_SECRET>`:
-  - **GitHub Actions** (`.github/workflows/reminders.yml`) at :05 and :35 past every hour (UTC),
-    so a user's reminders go out within about 5 minutes of their 9:30 (35 for a zone on a
-    quarter hour, such as Nepal). It needs the repo Actions secret `CRON_SECRET`, with the same
-    value as in Vercel, and fails loudly without it. It prints only the HTTP status, because
-    Actions logs are public in this repo. Run it by hand from the Actions tab (Reminders, Run
-    workflow).
-  - **Vercel cron** (`apps/web/vercel.json`) at `0 21 * * *`: once a day, the backstop. Vercel
-    sends the header itself when the project has `CRON_SECRET` set.
-- GitHub runs schedules from the default branch only, can delay or drop runs under load, and
-  turns schedules off in a public repo after 60 days without repo activity (it emails a warning
-  first; re-enable from the Actions tab). While it is off, the Vercel backstop still sends, up to
-  a day late.
+  - **The Vercel schedule** (`reminders` under `schedules` in `apps/web/vercel.json`) at :00 and
+    :30 past every hour (UTC). Vercel starts each run within 15 minutes, so reminders go out
+    between 9:30 and 9:45 (by 10:00 in a zone on a quarter hour, such as Nepal). It is active in
+    production only; a preview's copy starts switched off. See its runs, or start one, in the
+    dashboard under Observability, Schedules.
+  - **Vercel cron** (`crons` in the same file) at `0 21 * * *`: once a day, a backstop.
+  - **GitHub Actions** (`.github/workflows/reminders.yml`) at :05 and :35, the other backstop. It
+    needs the repo Actions secret `CRON_SECRET`, with the same value as in Vercel, and fails
+    loudly without it. It prints only the HTTP status, because Actions logs are public in this
+    repo. Run it by hand from the Actions tab (Reminders, Run workflow).
+- Vercel sends the header itself, for the schedule and the cron, when the project has
+  `CRON_SECRET` set.
+- **Never make GitHub the main trigger again.** From 2026-10-12 to 2026-12-21 it started 266 of
+  about 3,384 scheduled runs, so a typical 9:30 reminder in Toronto went out 3.5 hours late, and
+  the failure is silent: a run that never starts reports nothing. GitHub also runs schedules from
+  the default branch only and turns them off in a public repo after 60 days without repo activity
+  (it emails a warning first; re-enable from the Actions tab).
 - The route accepts only that header. With the secret unset or empty, every request gets 401
   and logs `Reminder cron: CRON_SECRET is not set`, so a missing secret stops reminders loudly.
 - **How a run works** (`lib/notifications.ts`; the date math is in `lib/reminderSchedule.ts`):

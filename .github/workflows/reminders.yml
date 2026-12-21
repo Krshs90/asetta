@@ -1,13 +1,13 @@
 name: Reminders
 
-# Calls the reminder endpoint every 30 minutes, so each user's reminders go out shortly after
-# 9:30 in their own time zone (D4, D6 in docs/AUDIT.md). The daily Vercel cron in
-# apps/web/vercel.json stays as the backstop. The endpoint is safe to call twice.
+# A backstop for the Vercel schedule in apps/web/vercel.json, which calls the reminder endpoint
+# every 30 minutes. It can't be the main trigger: GitHub starts only a few of these runs a day.
+# The endpoint is safe to call twice.
 #
 # Needs the CRON_SECRET Actions secret, with the same value as CRON_SECRET in the Vercel project
-# `asetta` (docs/ops.md, "Reminder cron"). GitHub runs schedules from the default branch only,
-# can delay or drop runs under load, and turns schedules off in a public repo after 60 days
-# without activity (re-enable them from the Actions tab).
+# `asetta` (docs/ops.md, "Reminder cron"). GitHub runs schedules from the default branch only and
+# turns them off in a public repo after 60 days without activity (re-enable them from the Actions
+# tab).
 
 on:
   schedule:

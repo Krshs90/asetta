@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A147, D18**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A149, D18**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -51,7 +51,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A68 | Marketing site: tests | The landing shares no code with the platform, so this runs beside any batch. The redesign (A105, A124 to A128, A27) and Lenis (A90) are done; `lib/grades.ts` is the first thing worth a test. |
-| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A131 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A71 only if spam arrives. |
+| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59 to A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
 
 ## Open items
 
@@ -272,13 +272,19 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Problem:** a doc still holding a legacy status is listed under To do, while the same row shows no days left as if done. Predates B19; the To do label makes it read as work left. Whether such docs still exist in production is unknown.
   - **Fix:** count the legacy statuses with Submitted in one place (`constants/assessment.ts`), or migrate them, and type the stored status as possibly legacy.
 
+- [ ] **A148 · Retire the GitHub reminder backstop** · S · risk L · from A147 · two weeks after its deploy
+  - **Where:** `.github/workflows/reminders.yml`; the `CRON_SECRET` Actions secret; the mentions in `docs/ops.md`, `README.md`, both `CLAUDE.md` files and the comment in `pages/api/cron/notifications.ts`.
+  - **Problem:** since A147 a Vercel schedule sends the reminders. The workflow stays as a second backstop while the schedule (a Vercel beta) proves itself, but it starts only about 4 times a day and keeps a production secret in a public repo's Actions.
+  - **Fix:** once `cronRuns` shows about 48 runs a day for two weeks, delete the workflow, then the secret. The daily Vercel cron stays as the backstop.
+  - **Done when:** the workflow and the secret are gone and `cronRuns` still shows about 48 runs a day.
+
 ## Baseline
 
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
 - `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
 - `apps/web` build (Next 15.5.27, after `feat/account-deletion`, 2026-12-21): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
-- Tests (after `feat/account-deletion`, 2026-12-21): 44 suites, 1,175 tests per zone, all passing (2,350 across the two zones). The rules suite (`npm run test:rules`): 46 cases.
+- Tests (after `fix/reminder-schedule`, 2026-12-21): 44 suites, 1,177 tests per zone, all passing (2,354 across the two zones). The rules suite (`npm run test:rules`): 46 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.

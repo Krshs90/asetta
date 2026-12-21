@@ -5,6 +5,13 @@
       "schedule": "0 21 * * *"
     }
   ],
+  "schedules": {
+    "reminders": {
+      "schedule": "0,30 * * * *",
+      "path": "/api/cron/notifications",
+      "requestMethod": "GET"
+    }
+  },
   "functions": {
     "src/pages/api/cron/notifications.ts": {
       "maxDuration": 300

@@ -18,7 +18,7 @@ const REMINDER_HOURS = 9;
 const REMINDER_MINUTES = 30;
 /**
  * How many days back a run still sends a reminder that hasn't gone out. Covers a failed send, a
- * missed run, and the daily Vercel backstop on its own (it runs before 9:30 in zones east of UTC+3,
+ * missed run, and the daily backstop cron on its own (it runs before 9:30 in zones east of UTC+3,
  * so it sends the day before's reminders).
  */
 const CATCH_UP_DAYS = 2;

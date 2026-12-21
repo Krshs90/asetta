@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import vercelConfig from "../../vercel.json";
 import {
   MAX_SEND_ATTEMPTS,
   RETRY_DELAY_MS,
@@ -7,6 +8,7 @@ import {
   cronRunId,
   isCronAuthorized,
 } from "./reminderCron";
+import { nextReminderRun } from "./reminderSchedule";
 
 describe("isCronAuthorized", () => {
   const secret = "local-placeholder-secret";
@@ -127,5 +129,31 @@ describe("cronRunId", () => {
 
   it("moves to the next day at UTC midnight", () => {
     expect(cronRunId(new Date(Date.UTC(2026, 9, 12, 0, 0)))).toBe("2026-10-12");
+  });
+});
+
+describe("the reminder schedule in vercel.json", () => {
+  it("calls the reminder route", () => {
+    expect(vercelConfig.schedules.reminders).toMatchObject({
+      path: "/api/cron/notifications",
+      requestMethod: "GET",
+    });
+  });
+
+  it("has a run within 15 minutes of 9:30 in every time zone, all year", () => {
+    const [minuteField, ...everyHourOfEveryDay] =
+      vercelConfig.schedules.reminders.schedule.split(" ");
+    expect(everyHourOfEveryDay).toEqual(["*", "*", "*", "*"]);
+    const runMinutes = minuteField.split(",").map(Number);
+
+    const zones = Intl.supportedValuesOf("timeZone");
+    expect(zones.length).toBeGreaterThan(300);
+    for (const zone of zones) {
+      for (const month of [0, 6]) {
+        const slot = nextReminderRun(zone, new Date(Date.UTC(2026, month, 15)));
+        const wait = Math.min(...runMinutes.map((run) => (run - slot.getUTCMinutes() + 60) % 60));
+        expect(wait, zone).toBeLessThanOrEqual(15);
+      }
+    }
   });
 });
