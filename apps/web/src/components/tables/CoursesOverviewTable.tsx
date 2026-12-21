@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, CircleAlert, CloudUpload } from "lucide-react";
+import { CircleAlert, CloudUpload } from "lucide-react";
 import { formatDue, getDaysUntil } from "../../utils/dateUtils";
 import { currentGradeView } from "../../utils/gradeCalculations";
 import { countOf } from "../../utils/text";
@@ -87,9 +87,8 @@ const CoursesOverviewTable = ({
   if (courses.length === 0) {
     return (
       <div className="panel-body">
-        <PanelHeader title="Courses" />
+        <PanelHeader title="Courses" withAdd={false} />
         <EmptyState
-          icon={BookOpen}
           title="No courses yet"
           description="Upload a course outline and its course appears here."
           action={

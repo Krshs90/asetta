@@ -272,15 +272,15 @@ describe("pendingEdits", () => {
 
 describe("resolveTargetGrade", () => {
   it("uses the saved target", () => {
-    expect(resolveTargetGrade({ targetGrade: 70 })).toBe(70);
+    expect(resolveTargetGrade(70)).toBe(70);
   });
 
-  it("falls back to 85 without preferences", () => {
-    expect(resolveTargetGrade(null)).toBe(85);
+  it("falls back to 85 when none is stored", () => {
+    expect(resolveTargetGrade(undefined)).toBe(85);
   });
 
   it("keeps a target grade of 0, not the default 85", () => {
-    expect(resolveTargetGrade({ targetGrade: 0 })).toBe(0);
+    expect(resolveTargetGrade(0)).toBe(0);
   });
 });
 

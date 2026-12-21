@@ -1,5 +1,5 @@
 import { Assessment, AssessmentStatus } from "../types/assessment";
-import { CoursePreferences, DEFAULT_COURSE_PREFERENCES } from "../types/coursePreferences";
+import { DEFAULT_COURSE_PREFERENCES } from "../types/coursePreferences";
 import { isCompletedStatus } from "../constants/assessment";
 import { parseLocalDateTime } from "./dateUtils";
 
@@ -134,9 +134,9 @@ export function pendingEdits(
   return pending.length === Object.keys(edits).length ? edits : Object.fromEntries(pending);
 }
 
-/** The target grade the tile shows and the projection uses; a saved 0 stays 0. */
-export const resolveTargetGrade = (preferences: CoursePreferences | null): number =>
-  preferences?.targetGrade ?? DEFAULT_COURSE_PREFERENCES.targetGrade;
+/** The target grade a course is held to: the stored one, else the default; a saved 0 stays 0. */
+export const resolveTargetGrade = (stored: number | undefined): number =>
+  stored ?? DEFAULT_COURSE_PREFERENCES.targetGrade;
 
 /**
  * A target or weight field's text as a percentage from 0 to 100, or null when there is no

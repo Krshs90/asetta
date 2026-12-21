@@ -461,7 +461,9 @@ variables in `globals.css`.
 - **Menu items are separated by a subtle gap** (`space-y-1` on `DropdownMenuContent`, defined in
   the primitive) so hover/selection tints read as discrete pills and never bleed into each other.
 - The sidebar and the bottom bar have an icon per place: navigation aids, not decoration.
-- Empty states show one icon by recipe (see "Tab panels & empty states").
+- **Empty states have no icon** (founder call: a different glyph on every blank tab read as
+  clutter). Only a load error keeps one, because it says something: offline, failed (see "Tab panels
+  & empty states").
 
 ### Theming rules
 
@@ -564,6 +566,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
   take on the tint too.
 - **It collapses to a rail of icons** (founder call), kept in this browser (`sidebarCollapsed`). Each
   icon shows its name beside it on hover and focus (`RailLabel`), which is also its accessible name.
+  Like every tooltip it sits on `bg-popover` with `shadow-lg` and a faint ring, so it follows the
+  theme (a light card in light, a dark one in dark), never an inverted `bg-foreground` chip.
   It changes at once, with no slide. `AppShell` sets `--sidebar-width`; anything that lines up with
   the sidebar (the save bar) uses that, never a number.
 - **Pages use the whole width** (founder call): no max width on the content. A tab fills a wide screen
@@ -752,7 +756,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
 - **What is the same thing looks the same on every tab**: a name is `text-item`, with its course (dot
   and name) and details under it in `text-meta`; a due date reads by `urgency.ts`; a status is the
   chip with its icon and word (`StatusSelect` to change, `StatusChip` to read), never a color alone; a
-  card's actions are in its "..." menu.
+  chip that is only read hugs its word, while a menu may fill its column; a card's actions are in its
+  "..." menu.
 - **The controls never slide over the title**: when both don't fit on a line, the controls take the
   next one. A title that could shrink under them once left the calendar's arrows unclickable from 640
   to 848px and 1024 to 1192px.
@@ -764,10 +769,17 @@ never duplicated into component state (duplicating it caused a flicker on switch
   under its status icon, with a time only when it isn't 11:59 PM. A phone's cell has dots, and the
   month follows as a list (`MonthAgenda`).
 - **A course's page is its grade and its assessments** (founder call; `CoursePage`, inside Courses as
-  `?course=`, which old Grades links open too): one line (`GradeSummary`) with the grade, a meter in
-  the app's color with the target marked on it, and the target to change; then each assessment with
-  its status, weight, mark and points. What the weights and points add up to is the list's last row.
-  The save status sits on the summary's line, where showing it moves nothing.
+  `?course=`, which old Grades links open too). First one card (`GradeSummary`): four figures side by
+  side, each a `text-figure` over its `text-meta` label (the grade, what the target still takes, the
+  points earned, what the weights add up to), and under them a full-width meter of the grade in the
+  app's color with the target marked on it, the target's field at its end. A figure that needs a
+  word says it on a third line under its label ("10.5% over 100%", "5% not listed yet"), never in a
+  loose line elsewhere. Then each assessment with its status, weight, mark and points; the list has
+  no total row. The save status sits on the panel header's line, where showing it moves nothing.
+- **A course's page opens at once.** The open course is state in `TabContext` beside the tab, set
+  with it before the shallow route lands, so a course opened from another tab never shows the list
+  of courses first. Its target comes from the course-preferences listener (`useCourseColors`, which
+  the panel's spinner waits for), never a read of its own.
 - **A grade is a percentage** (founder call): no letter and no GPA, since scales differ by school
   and country.
 - **The Overview** (`OverviewTab`, `components/overview/`) is two columns on a wide panel
@@ -788,13 +800,15 @@ never duplicated into component state (duplicating it caused a flicker on switch
   no button to press. "Extract assessments" shows only while picked files wait for the box, or to
   try again after a refusal. A new assessment's date starts empty unless a calendar day gives it,
   so nobody saves today's date without picking it.
-- **Empty states are `ui/EmptyState`, never hand-rolled**: a `size-5` lucide icon (passed as the
-  component, sized by the recipe) centered in a `size-10` `bg-secondary` circle with
-  `text-muted-foreground`, a `text-item` title, one supporting sentence (`max-w-md`),
-  optional single action, `py-12` (callers pass no padding overrides).
+- **Empty states are `ui/EmptyState`, never hand-rolled**: a `text-item` title, one supporting
+  sentence (`max-w-md`, balanced), optional single action, `py-12` (callers pass no padding
+  overrides). No icon, except a load error's (`ChunkLoading`, `LoadErrorScreen`): a `size-5` lucide
+  icon in a `size-10` `bg-secondary` circle.
 - **A true-empty state leads to uploading** (founder call): its one action is "Upload an outline",
   which opens the Add tab, since an outline is how a new student's term arrives. A control with
-  nothing to act on yet isn't shown.
+  nothing to act on yet isn't shown: on a semester with no assessments the header has no search,
+  filter or export, and no "Add" (`PanelHeader`'s `withAdd`), since the empty state already leads
+  there. The calendar keeps its month and "Add": an empty month is still a place to add to.
 - **Empty-state copy formula**: "No {things} yet" for true-empty (or a state description like
   "No semester selected"); "No {things} found" ONLY when items exist but a filter matched
   nothing; sentence case, one supporting sentence, at most one action.

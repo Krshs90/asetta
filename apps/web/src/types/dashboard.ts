@@ -13,8 +13,9 @@ export interface DashboardData {
   /** Explicitly stored "#RRGGBB" colors only; resolve with resolveCourseColor(map[name], name). */
   courseColors: Record<string, string>;
   setCourseColor: (courseName: string, color: string) => Promise<void>;
-  /** Each course's target grade, as stored; resolve with resolveTargetGrade. */
+  /** Each course's target grade, as stored; resolve with resolveTargetGrade(map[name]). */
   courseTargets: Record<string, number>;
+  setCourseTarget: (courseName: string, targetGrade: number) => Promise<void>;
 }
 
 export interface TabComponentProps {

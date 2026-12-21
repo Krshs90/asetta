@@ -1890,3 +1890,14 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - The dev build from a copy on the emulators, in Chromium, Firefox and WebKit: landing on the Overview; the chart's keys; the course list, a course's page, its card and the old links; a delete and its undo (the flag back, the file name not), a delete left to time out, by mouse and by keyboard; Settings at 1440 and 375px with the save bar above the bottom bar; the phone Overview; the sign-up's one rule and a lowercase-only password accepted; the rail without the list. Light and dark, and 768px, in Chromium.
   - Not checked: a real Mac, phone or tablet.
 - **Gotcha:** a check of a signed-out page needs the emulator cookie too, or the copy's placeholder key goes to the real Auth service and is refused.
+
+### 2026-12-21 · the founder's request: the course page, blank tabs, the rail's tooltip (`fix/course-page-polish`)
+
+- **Done** (no tracker items; the founder's own list):
+  - A course page's status chips hug their word instead of filling the column.
+  - A course opened from another tab no longer shows the list of courses first: `TabContext` keeps the open course in state beside the tab, set before the shallow route lands. Its target now comes from the course-preferences listener (`useCourseColors`, which the panel's spinner waits for), so the course page has no spinner of its own; `useCoursePreferences` is gone.
+  - `GradeSummary` is one card: four figures in a row (grade, needed on what's left, points earned, total weight), each with its label and, where needed, a word under it; a full-width meter under them with the target's field at its end. The list's total row and its loose warning line are gone.
+  - Empty states have no icon, except the load errors'. On a semester with no assessments, the header has no "Add", search, filter or export; the calendar keeps its month and "Add".
+  - The rail's tooltip sits on `bg-popover`, so it follows the theme.
+- **Checks:** lint, format, copy, types, tests (2,274), the rules suite (46) and both builds; First Load JS unchanged. The dev build on the emulators in the browser pane: the flicker caught with a DOM observer on the old `TabContext` and gone on the new; the course page at 1600px in both themes and at 375px; the target saved and kept across a reload; every tab of an empty semester; the tooltip in both themes.
+- **Not checked:** Firefox, WebKit, a real phone.

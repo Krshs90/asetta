@@ -592,11 +592,10 @@ describe("users/{uid}/semesters/{semesterId}/coursePreferences/{prefsId}", () =>
     await setDoc(ref, { color: "#B45309" }, { merge: true });
   });
 
-  it("allows a target grade, first and again (useCoursePreferences updateTargetGrade)", async () => {
+  it("allows a target grade, first and again (useCourseColors setCourseTarget)", async () => {
     const { uid, db } = newUser();
     const semesterId = await seedSemester(uid);
     const ref = prefsRef(db, uid, semesterId, "CIS 3760");
-    await getDoc(ref);
     await setDoc(ref, { targetGrade: 80 }, { merge: true });
     await setDoc(ref, { targetGrade: 0 }, { merge: true });
   });

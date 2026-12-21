@@ -1,8 +1,7 @@
 import { useId } from "react";
 import { resolveCourseColor } from "../../constants/courseColors";
 import type { CourseStats } from "../../types/course";
-import { DEFAULT_COURSE_PREFERENCES } from "../../types/coursePreferences";
-import { currentGradeView, formatPercent } from "../../utils/gradeCalculations";
+import { currentGradeView, formatPercent, resolveTargetGrade } from "../../utils/gradeCalculations";
 import CourseColorDot from "../ui/CourseColorDot";
 
 interface CourseStandingsProps {
@@ -29,7 +28,7 @@ const CourseStandings = ({
       <ul className="space-y-1.5">
         {courses.map((course) => {
           const grade = course.currentGrade !== null ? currentGradeView(course.currentGrade) : null;
-          const target = courseTargets[course.courseName] ?? DEFAULT_COURSE_PREFERENCES.targetGrade;
+          const target = resolveTargetGrade(courseTargets[course.courseName]);
           return (
             <li key={course.courseName}>
               <button

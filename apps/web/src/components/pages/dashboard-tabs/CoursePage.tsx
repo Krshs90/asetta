@@ -6,6 +6,7 @@ import { useNow } from "../../../hooks/useNow";
 import { resolveCourseColor } from "../../../constants/courseColors";
 import type { DashboardData } from "../../../types/dashboard";
 import { getDaysUntil } from "../../../utils/dateUtils";
+import { resolveTargetGrade } from "../../../utils/gradeCalculations";
 import { countOf } from "../../../utils/text";
 import { daysUntilLabel } from "../../../utils/urgency";
 import GradeCalculator from "../../assessment/GradeCalculator";
@@ -27,7 +28,15 @@ const CoursePage = ({ data, courseName }: CoursePageProps) => {
   const { setActiveTab } = useTab();
   const now = useNow();
   const [autoSaveStatus, setAutoSaveStatus] = useState<AutoSaveStatus>("idle");
-  const { selectedSemesterId, assessments, courses, courseColors, error } = data;
+  const {
+    selectedSemesterId,
+    assessments,
+    courses,
+    courseColors,
+    courseTargets,
+    setCourseTarget,
+    error,
+  } = data;
   const course = courses.find((stats) => stats.courseName === courseName);
 
   const next =
@@ -85,8 +94,10 @@ const CoursePage = ({ data, courseName }: CoursePageProps) => {
           // A new semester starts without the last one's unsaved edits
           key={selectedSemesterId}
           semesterId={selectedSemesterId}
-          selectedCourse={courseName}
+          courseName={courseName}
           assessments={assessments}
+          savedTarget={resolveTargetGrade(courseTargets[courseName])}
+          saveTarget={setCourseTarget}
           onAutoSaveStatusChange={setAutoSaveStatus}
         />
       )}

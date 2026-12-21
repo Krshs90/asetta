@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { updateDoc, serverTimestamp } from "firebase/firestore";
-import { ChevronDown, CloudUpload, FileText, ListFilter } from "lucide-react";
+import { ChevronDown, CloudUpload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getAssessmentDocRef } from "../../lib/firebaseUtils";
 import { useAuth } from "../../contexts/AuthContext";
@@ -205,25 +205,32 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
     setSelectedStatus("");
   };
 
+  // A semester with nothing in it has nothing to search or filter, and its empty state leads to
+  // the Add tab
+  const isEmpty = localAssessments.length === 0;
+
   return (
     <div className="panel-body">
       <PanelHeader
         title="Assessments"
         summary={summary}
+        withAdd={!isEmpty}
         actions={
-          <>
-            <SearchField
-              value={search}
-              onValueChange={setSearch}
-              label="Search assessments"
-              className="w-full sm:w-56"
-            />
-            <ViewMenu
-              filter={filter}
-              onFilterChange={setFilter}
-              sorting={{ sort, onSortChange: setSort, hidden: hiddenSorts }}
-            />
-          </>
+          !isEmpty && (
+            <>
+              <SearchField
+                value={search}
+                onValueChange={setSearch}
+                label="Search assessments"
+                className="w-full sm:w-56"
+              />
+              <ViewMenu
+                filter={filter}
+                onFilterChange={setFilter}
+                sorting={{ sort, onSortChange: setSort, hidden: hiddenSorts }}
+              />
+            </>
+          )
         }
       />
 
@@ -249,9 +256,8 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
         )}
 
         {groups.length === 0 ? (
-          localAssessments.length === 0 ? (
+          isEmpty ? (
             <EmptyState
-              icon={FileText}
               title="No assessments yet"
               description="Upload a course outline and every assessment in it is added for you."
               action={
@@ -263,7 +269,6 @@ const AssessmentsTable: React.FC<AssessmentsTableProps> = ({
             />
           ) : (
             <EmptyState
-              icon={ListFilter}
               title="No assessments found"
               description={
                 search.trim()
