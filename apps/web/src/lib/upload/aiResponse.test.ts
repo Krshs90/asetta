@@ -161,4 +161,44 @@ describe("parseAiAssessments", () => {
       });
     });
   });
+
+  describe("the outline's own date wording", () => {
+    const withWording = (dateAsWritten: string, dueDate: string, text = TEXT) =>
+      parseAiAssessments(reply([{ ...item, dateAsWritten, dueDate }]), text, LOCAL_DATE)[0];
+
+    it("flags a day and month that could swap, whatever Gemini read", () => {
+      expect(withWording("03/04", "2026-03-04")).toMatchObject({
+        dueDate: LOCAL_DATE,
+        needsReview: true,
+      });
+      expect(withWording("03/04/2026", "2026-04-03")).toMatchObject({ needsReview: true });
+    });
+
+    it("reads a full numeric date in the outline's order over Gemini's", () => {
+      const text = `${TEXT}\nQuiz 1: 15/09/2026`;
+      expect(withWording("03/10/2026", "2026-03-10", text)).toMatchObject({
+        dueDate: "2026-10-03",
+      });
+    });
+
+    it("reads a full written date the server's way", () => {
+      const assessment = withWording("Oct 15, 2026", "2026-10-16");
+      expect(assessment.dueDate).toBe("2026-10-15");
+      expect(assessment.needsReview).toBeUndefined();
+    });
+
+    it("keeps Gemini's date for wording without a full date", () => {
+      expect(withWording("Oct 15", "2026-10-15").dueDate).toBe("2026-10-15");
+      expect(withWording("Week 5, Friday", "2026-10-09").dueDate).toBe("2026-10-09");
+      expect(withWording("15/10", "2026-10-15").dueDate).toBe("2026-10-15");
+    });
+
+    it("flags a TBA date Gemini left blank", () => {
+      expect(withWording("TBA", "")).toMatchObject({ dueDate: LOCAL_DATE, needsReview: true });
+    });
+
+    it("keeps Gemini's date when the wording is missing", () => {
+      expect(parseAiAssessments(reply([item]), TEXT, LOCAL_DATE)[0].dueDate).toBe("2026-10-15");
+    });
+  });
 });

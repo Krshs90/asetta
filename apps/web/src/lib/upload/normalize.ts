@@ -135,6 +135,23 @@ export function parseDueDate(raw: unknown, order?: DateOrder): string | null {
   return resolved === "MDY" ? toIsoDate(year, first, second) : toIsoDate(year, second, first);
 }
 
+// A numeric day and month with or without a year ("03/04", "03/04/2026"), not inside a longer
+// number.
+const SHORT_NUMERIC_DATE = /(?<!\d)(\d{1,2})([-/.])(\d{1,2})(?:\2(?:\d{4}|\d{2}))?(?!\d)/;
+
+/**
+ * Whether a date as an outline wrote it is all numbers whose day and month could swap ("03/04",
+ * "03/04/2026"), or that can be no day and month at all ("13/14"), with no month name in it and
+ * no document order to settle it. An ISO date, a month name or one part over 12 settles it.
+ */
+export function isSwappableDate(raw: unknown, order?: DateOrder): boolean {
+  if (typeof raw !== "string" || order || ISO_DATE.test(raw)) return false;
+  if ((raw.match(/[A-Za-z]+/g) ?? []).some((word) => monthNumber(word) !== null)) return false;
+  const match = raw.match(SHORT_NUMERIC_DATE);
+  if (!match) return false;
+  return numericOrder(Number(match[1]), Number(match[3])) === null;
+}
+
 /**
  * The document's numeric date order, when its dates settle it: one that can only be DD/MM
  * ("15/03/2026") makes the document DMY, one that can only be MM/DD makes it MDY. Undefined when

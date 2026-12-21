@@ -4,6 +4,7 @@ import {
   MAX_ASSESSMENT_NAME_LENGTH,
   cleanText,
   detectDateOrder,
+  isSwappableDate,
   normalizeExtractedAssessment,
   parseDueDate,
   parseDueTime,
@@ -90,6 +91,33 @@ describe("parseDueDate", () => {
       expect(parseDueDate("15/03/2026", "MDY")).toBe("2026-03-15");
       expect(parseDueDate("03/15/2026", "DMY")).toBe("2026-03-15");
     });
+  });
+});
+
+describe("isSwappableDate", () => {
+  it.each([["03/04"], ["03/04/2026"], ["3-5-26"], ["Friday 03.04"], ["13/14"]])(
+    "is true for %s without the document's order",
+    (raw) => {
+      expect(isSwappableDate(raw)).toBe(true);
+    },
+  );
+
+  it.each([
+    ["a part over 12", "15/03"],
+    ["an ISO date", "2026-03-04"],
+    ["a month name", "Mar 4, 03/04"],
+    ["the same day and month", "04/04/2026"],
+    ["no numeric date", "Week 5, Friday"],
+    ["TBA", "TBA"],
+    ["an empty string", ""],
+    ["a value that isn't text", 3],
+  ])("is false for %s", (_label, raw) => {
+    expect(isSwappableDate(raw)).toBe(false);
+  });
+
+  it("is false when the document's order settles it", () => {
+    expect(isSwappableDate("03/04", "DMY")).toBe(false);
+    expect(isSwappableDate("03/04/2026", "MDY")).toBe(false);
   });
 });
 
