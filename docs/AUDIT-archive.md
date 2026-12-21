@@ -1891,7 +1891,7 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
   - Not checked: a real Mac, phone or tablet.
 - **Gotcha:** a check of a signed-out page needs the emulator cookie too, or the copy's placeholder key goes to the real Auth service and is refused.
 
-### 2026-12-21 · the founder's request: the course page, blank tabs, the rail's tooltip (`fix/course-page-polish`)
+### 2026-12-21 · the founder's request: the course page, blank tabs, the rail's tooltip (`fix/course-page-polish`, PR #43)
 
 - **Done** (no tracker items; the founder's own list):
   - A course page's status chips hug their word instead of filling the column.
