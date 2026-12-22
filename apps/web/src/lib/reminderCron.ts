@@ -15,6 +15,12 @@ export function isCronAuthorized(
  */
 export const USERS_AT_ONCE = 10;
 
+/**
+ * How long a run takes on new users. The route is cut off at its `maxDuration` (300 seconds in
+ * vercel.json), so this leaves a minute to finish the users in progress and save the summary.
+ */
+export const STOP_AFTER_MS = 240 * 1000;
+
 /** A rejected address fails every time, so a reminder gets this many sends at most. */
 export const MAX_SEND_ATTEMPTS = 3;
 /** The least time between two attempts at one reminder (scheduled runs are 15 to 45 minutes apart). */
