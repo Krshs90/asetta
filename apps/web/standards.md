@@ -3,7 +3,7 @@
 **This file is the single source of truth for code norms and UI styling/theming on the main
 platform.** Read it before writing or reviewing any code. If a change conflicts with this file,
 either the change is wrong or this file must be updated in the same change; never let them drift.
-It holds current rules only; history lives in `docs/AUDIT-archive.md` and in git. The verification
+It holds current rules only; history lives in git, closed issues and pull requests. The verification
 loop and the writing rules are in the root `CLAUDE.md`.
 
 ---
@@ -44,8 +44,8 @@ All new code follows these.
   `hooks/firstSemester.ts`). Lazy-load a module of your
   own with named imports, never `import("firebase/firestore")` itself: the namespace stops
   webpack from tree-shaking Firestore, which added 30 kB to every page that uses it. After
-  changing what `_app` or a page imports, compare `npm run build`'s First Load JS with the
-  Baseline in `docs/AUDIT.md`.
+  changing what `_app` or a page imports, compare `npm run build`'s First Load JS with
+  "Baseline" in `docs/ops.md`.
 - **The dashboard's assessments come from one live listener** (`useSemesterAssessments`,
   passed down as `DashboardData`). Tabs derive their views from it; no tab reads assessments
   with `getDocs` or refreshes another tab by hand. Listing docs in order to write them (course
@@ -179,15 +179,15 @@ All new code follows these.
   (`Date.UTC(...)`), the same moment in both runs, across zones of its own (Auckland, UTC).
 - **"Now" is never the real clock**: use `vi.useFakeTimers()` with `vi.setSystemTime()`, or the
   function's `now` parameter. Day counts get cases on both 2026 DST weekends (Mar 8 and Nov 1).
-- **Known bugs are `it.fails`**: assert the correct result and name the open `docs/AUDIT.md` item
-  (`it.fails("A<n>: ...")`). Use `it.todo("A<n>: ...")` when the fix lives outside the function
-  under test or isn't designed yet. Only `it.fails` and `it.todo` names carry an ID, the open
-  item's; no other `it` or `describe` name carries an item or batch ID. The fix turns the
-  `it.fails` (or `it.todo`) into a plain `it` named for the behavior and drops the ID. Vitest fails
+- **Known bugs are `it.fails`**: assert the correct result and name the open GitHub issue
+  (`it.fails("#<n>: ...")`). Use `it.todo("#<n>: ...")` when the fix lives outside the function
+  under test or isn't designed yet. Only `it.fails` and `it.todo` names carry an issue number, the
+  open issue's; no other `it` or `describe` name does. The fix turns the `it.fails` (or `it.todo`)
+  into a plain `it` named for the behavior and drops the number. Vitest fails
   an `it.fails` that starts passing, so it can't be left behind. An `it.fails` also passes when the
   test throws for an unrelated reason, so run a new one once as a plain `it` and check it fails on
   its assertion. Never assert a known bug as correct behavior.
-- **A logic fix starts with a failing test** (the items marked test-first in `docs/AUDIT.md`).
+- **A logic fix starts with a failing test.**
 - **Assert user-facing copy loosely** (`toContain` on its key words), so a copy edit doesn't break
   a logic test; assert values, dates and thresholds exactly.
 

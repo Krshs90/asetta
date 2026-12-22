@@ -6,8 +6,15 @@ Issues and pull requests are welcome, from students and from anyone else.
 
 - **A small fix** (a bug, a typo, a missing test): open a pull request.
 - **Anything bigger**: open an issue first, so we can agree on the approach before you spend time on it.
-- **Looking for something to do?** Check the [issues](https://github.com/P541M/asetta/issues), or pick an open item from `docs/AUDIT.md` and say in an issue that you're taking it.
+- **Looking for something to do?** All open work is in the [issues](https://github.com/P541M/asetta/issues), and [good first issues](https://github.com/P541M/asetta/labels/good%20first%20issue) are the easiest way in. See "Pick up an issue".
 - **A security problem**: don't open an issue. See [SECURITY.md](SECURITY.md).
+
+## Pick up an issue
+
+- Comment on the issue to say you're taking it. If it's a list, say which part.
+- Leave the ones labeled `needs maintainer`: they wait on a decision or on settings that only the maintainer can change.
+- If you can't reproduce a bug from an issue, say so on the issue and it will be closed.
+- If you find something else along the way, open a new issue for it and keep it out of your pull request.
 
 ## Set up
 
@@ -43,6 +50,7 @@ The build needs an `apps/web/.env.local`. A plain copy of `apps/web/.env.example
 ## Open the pull request
 
 - One topic per pull request, against `main`.
+- If it finishes an issue, write `Closes #<number>` in the description, and merging closes the issue. If it does only part of one, write `Part of #<number>`.
 - Keep commit messages and the description short: what changed, and why if it isn't obvious.
 - Credit people, not tools: no "Generated with" lines or tool names in commits or descriptions.
 - The Vercel preview doesn't build for forks. That's expected, and CI is what counts.
