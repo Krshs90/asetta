@@ -102,11 +102,18 @@ export interface NotificationSettings {
   notifySubmittedAssessments: boolean;
 }
 
+/**
+ * Whether the student gets reminders. The reminder run needs both fields, and some older docs
+ * have only the first, so a switch that read it alone would show reminders that never come.
+ */
+const remindersOn = (data: DocumentData | undefined): boolean =>
+  data?.emailNotifications === true && data?.hasConsentedToNotifications === true;
+
 export function notificationSettingsFromUserDoc(
   data: DocumentData | undefined,
 ): NotificationSettings {
   return {
-    emailNotifications: data?.emailNotifications ?? false,
+    emailNotifications: remindersOn(data),
     notificationDaysBefore: data?.notificationDaysBefore ?? 1,
     email: data?.email || "",
     notifySubmittedAssessments: data?.notifySubmittedAssessments ?? true,
@@ -147,7 +154,7 @@ export function onboardingChoicesFromUserDoc(data: DocumentData | undefined): On
   return {
     institution: data?.institution || "",
     hasConsentedToNotifications: data?.hasConsentedToNotifications || false,
-    emailNotifications: data?.emailNotifications || false,
+    emailNotifications: remindersOn(data),
     notificationDaysBefore: data?.notificationDaysBefore || 1,
     email: data?.email || "",
   };
