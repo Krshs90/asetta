@@ -26,9 +26,10 @@ the Windows dev machine. Planned changes live in the
   replacement for cron jobs, in beta) runs at most every 15 minutes and starts up to 15 minutes
   after its scheduled time; the team gets 5,000 schedule runs a billing period, then Vercel skips
   the rest (every 30 minutes is about 1,490 a month).
-- Function limits in `apps/web/vercel.json`: the cron route has `maxDuration: 300`, the upload
-  route `maxDuration: 60`.
-  - Vercel's docs (checked 2026-10-11) give Hobby functions on Fluid compute a 300-second default
+- Function limits in `apps/web/vercel.json`: the cron and upload routes both have
+  `maxDuration: 300`, the plan's maximum. An upload stopped there has already saved some files and
+  returns none to the day's count, so the limit is set well above what 10 files need.
+  - Vercel's docs (checked 2026-12-21) give Hobby functions on Fluid compute a 300-second default
     and maximum. Fluid compute is the default for projects created after April 23, 2025, and
     `asetta` was created on May 8, 2025. The Vercel MCP's project read doesn't show the setting;
     it is under Settings, Functions, Fluid Compute in the dashboard.
@@ -173,6 +174,11 @@ The repo is public (`P541M/asetta`). What its settings do:
   limit it answers 429 with `quotaType: "user"`, and the app shows its limit dialog. To give a
   student their uploads back today, lower `files` or delete the doc in the Firestore console.
   Logged failure: `Upload: could not return unused files to the daily limit` (uid, error).
+- **Files at once:** the upload route reads three files of a request at a time (`FILES_AT_ONCE` in
+  `apps/web/src/lib/upload/constants.ts`). Each is one Gemini call, and Gemini's requests-per-minute
+  limit covers the whole project, so every student shares it. Google's docs no longer give that limit
+  per model: it is on the project's rate limit page in Google AI Studio. Check it before raising the
+  number, because a file Gemini rate-limits gets nothing.
 - **Contact form:** a hidden honeypot field, then 5 sends per IP per hour, held in the
   function instance's memory (`apps/landing/src/lib/rateLimit.ts`). A cold start or another
   instance starts from zero, so it slows one client in a loop; it is not a hard cap. The IP
@@ -504,11 +510,13 @@ The latest numbers to compare a change against. Update the ones a change moves.
   158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route
   included), `/settings` 280, `/onboarding` 271. A dashboard fetches the other tabs after first paint
   and the semester drag list when its menu opens.
-- **Tests** (2026-12-21): 47 suites, 1,232 tests in each of the two time zones (2,464 in all). The rules
+- **Tests** (2026-12-21): 48 suites, 1,237 tests in each of the two time zones (2,474 in all). The rules
   suite has 47 cases.
 - **`npm audit --omit=dev`** (2026-12-21): 6 vulnerabilities (5 high, 1 moderate), and the same 6 with
   dev dependencies. Dependabot: 6 open alerts (3 high, 2 medium, 1 low). "Dependencies and `npm audit`"
   says why each stays.
+- **An upload of 10 files** (the emulators, with a stand-in for Gemini that waits 6 seconds a file; real
+  Gemini not timed): 24.8 seconds. The route is stopped at 300 seconds.
 - **A reminder run** (made-up users on the emulators, 25 ms added to each Firestore call for the network,
   Gmail's time not included). The route is stopped at 300 seconds.
   - A day's first run with nobody due reads 4 docs at 10 to 500 users, and 6 at 2,000.

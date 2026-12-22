@@ -1,4 +1,5 @@
-// Small promise helpers for server jobs (the reminder cron, lib/notifications.ts).
+// Small promise helpers for the server (the reminder cron, lib/notifications.ts, and uploads,
+// lib/upload/processFiles.ts).
 
 /**
  * Runs `task` on every item with at most `limit` running at once, and resolves with the results
