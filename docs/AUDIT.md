@@ -48,8 +48,8 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | --- | --- | --- | --- | --- |
 | 1 | B26 | A146, then A99 on a real Mac and phone | UI/UX implementation | B26 shipped in PRs #35 to #42 (the archive has each item): what is left is onboarding's upload and the checks only real devices can make. Each change checked in both themes, at 320 to 390px, in Chromium, Firefox and WebKit. |
 | 2 | B25 | A94, A95, A22, A23 | Simplify and modularize | Test-first wherever logic moves. The rest follows B26 (the founder's call, 2026-12-19: UI/UX first), so a screen B26 has already split needs only what is left. Five PRs, one per area; the upload and the auth and user doc PRs are done, and the plan for the rest is `docs/superpowers/b25-plan.md`. Each B23 item's "Touches" line names the files its redesign changes: split those along the lines the redesign needs (A114's onboarding, A116's table, A118's calendar). |
-| 3 | B27 | A96, A25, A33, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
-| next | B30 | A152, A154 | Open source | The license, the setup with no accounts, the contributor docs and the source links are done (A149, A150, A151, A153). A154 before anyone authorizes a fork's preview. |
+| 3 | B27 | A96, A25, A62 | Deprecated and outdated dependencies | One major per PR. `@google/generative-ai` is Google's retired SDK and runs the core feature (extraction): if it starts failing, its move to `@google/genai` jumps the queue. Do Tiptap 3 before B26 restyles the notes editor. |
+| next | B30 | A152 | Open source | The license, the setup with no accounts, the contributor docs, the source links and the preview secrets are done (A149, A150, A151, A153, A154). |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A68 | Marketing site: tests | The landing shares no code with the platform, so this runs beside any batch. The redesign (A105, A124 to A128, A27) and Lenis (A90) are done; `lib/grades.ts` is the first thing worth a test. |
 | any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59, A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
@@ -107,7 +107,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Done when:** A21, A22, A23 and A54 are done and the lint rule is on with zero warnings.
 
 - [ ] **A96 · Deprecated packages, dependencies and methods** · M each · risk M · one change per PR
-  - **Packages:** A25 has the list (`@google/generative-ai` to `@google/genai`; `pdf-parse` 1.1.1; Tiptap 2 to 3; firebase 11 to 12; web Next 15 to 16 and `next lint` to the ESLint CLI; firebase-admin's `uuid` chain; `@types/node` 20 to 22), plus A33 (the landing's Next pin) and A62 (Tiptap's `immediatelyRender` warning).
+  - **Packages:** A25 has the list (`@google/generative-ai` to `@google/genai`; `pdf-parse` 1.1.1; Tiptap 2 to 3; firebase 11 to 12; web Next 15 to 16 and `next lint` to the ESLint CLI; firebase-admin's `uuid` chain; `@types/node` 20 to 22), plus A62 (Tiptap's `immediatelyRender` warning).
   - **Add to A25:** start with a fresh inventory, since A25 was written 2026-10-10: `npm outdated --workspaces`, the `npm warn deprecated` lines from a clean `npm install`, and `npm audit --omit=dev`, recorded in the B27 log. Then search the code for deprecated APIs the upgrades will remove (React 19 and Next 16 deprecations, Firebase calls marked deprecated in the installed types).
   - **Done when:** the inventory shows no deprecated direct dependency and no deprecated API in use, or each one left has a reason in `docs/ops.md` ("Pins to know").
 
@@ -120,10 +120,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Done when:** the founder has read `CLAUDE.md`, `apps/web/standards.md`, `apps/landing/CLAUDE.md` and `docs/ops.md`, and nothing in them surprises.
 
 ### Open source
-
-- [ ] **A154 · Limit what a preview can read** · S · risk M · the founder's Vercel settings
-  - **Problem:** a preview runs with the project's environment variables, so authorizing one for a fork would run a stranger's code with them.
-  - **Fix:** confirm Git Fork Protection is on for both projects (Settings, Security), then limit the secrets to Production. Previews then can't upload, email or delete accounts; a second Firebase project for previews would bring that back. `NOTIFICATION_API_KEY` is set and nothing reads it: remove it.
 
 - [ ] **A152 · Move the tracker to GitHub Issues** · M · risk L · after A61, A63, A70 and A71
   - **Problem:** outsiders look for work in Issues, not in this file. The four items about limits are better fixed than turned into public issues.
@@ -150,10 +146,10 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - `@google/generative-ai` is Google's deprecated legacy SDK; move to `@google/genai` (also unlocks structured output for A9).
   - `pdf-parse` 1.1.1 is from 2018 and unmaintained; move to a maintained parser.
   - Tiptap 2 to 3; firebase 11 to 12 or later.
-    - Tiptap 3 clears the Tiptap moderates (`mergeAttributes`, GHSA-cp6q-959q-f8rh); every 2.x is affected. Since A2 the core and StarterKit extensions are 2.27.3 while `@tiptap/react`, `starter-kit`, `pm`, `extension-link` and `extension-placeholder` stay 2.11.7 (`npm audit fix` moved only the transitive ones).
-    - No firebase release clears the `@grpc/grpc-js` high: every `@firebase/firestore` up to firebase 13.0.0 pins `@grpc/grpc-js` `~1.9.0`, and the fix is 1.13.6 or 1.14.5. Why it doesn't apply to us is in the B2 log.
-  - Web Next 15 to 16, to match the landing. `next lint` is removed in 16; the codemod is `npx @next/codemod@canary next-lint-to-eslint-cli .`. It also clears the web `postcss` high (Next 15.5.27 pins `postcss` 8.4.31). Mind A33: 16.4.0 breaks Pages Router dev under Turbopack.
-  - The `uuid` moderate chain (firebase-admin → `@google-cloud/storage` 7 → `gaxios` 6 / `teeny-request` 9). npm calls it fixable, but `npm audit fix` leaves it; firebase-admin 14.5 (in range) moves its Google Cloud dependencies up a major (`@google-cloud/storage` 8, `@google-cloud/firestore` 9), so treat it as its own change.
+    - Tiptap 3 is no longer a security fix: the `mergeAttributes` advisory (GHSA-cp6q-959q-f8rh) now lists 2.27.3 as fixed, and that is the `@tiptap/core` installed. Since A2 the core and StarterKit extensions are 2.27.3 while `@tiptap/react`, `starter-kit`, `pm`, `extension-link` and `extension-placeholder` stay 2.11.7 (`npm audit fix` moved only the transitive ones).
+    - firebase 13.5.0 and later clear the `@grpc/grpc-js` high (`~1.14.7`; every release up to 13.4 pins `~1.9.0`, and the fix is 1.13.6), so go to 13.5 or later rather than 12. Why it doesn't apply to us is in the B2 log.
+  - Web Next 15 to 16, to match the landing. `next lint` is removed in 16; the codemod is `npx @next/codemod@canary next-lint-to-eslint-cli .`. It also clears the web `postcss` high (Next 15.5.31 pins `postcss` 8.4.31). Set `agentRules` and `experimental.agentUpgrade` to `false`, as the landing does.
+  - The firebase-admin moderates: `uuid` (`@google-cloud/storage` 7 → `gaxios` 6 / `teeny-request` 9), and `glob` with its `minimatch` (`@google-cloud/firestore` 8 → `google-gax` 5 → `rimraf` 5). npm calls them fixable, but `npm audit fix` leaves them; firebase-admin 14.4 and later (in range) move its Google Cloud dependencies up a major (`@google-cloud/storage` 8, `@google-cloud/firestore` 9), so treat it as its own change. It clears 4 of the 10 Dependabot alerts left.
   - `@types/node` is `^20` in web while `engines` says Node 22. (`@types/react` and `@types/react-dom` are one shared 19.3.0 since A2.) Moving it to `^22` also unblocks Vitest 5, which declares `@types/node` `^22 || >=24` as a peer, and the removal of the root `vite` override (B4 log; `docs/ops.md`, "Pins to know").
 
 - [ ] **A26 · Align tooling across the apps** · S · risk L
@@ -165,13 +161,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 
 - [ ] **A28 · CI audit step** · S · risk L
   - Add `npm audit --omit=dev --audit-level=high` to `.github/workflows/ci.yml` after A2 (it would fail today). The test step shipped with A7.
-  - Still fails after A2 (exit 1): the 5 remaining highs have no in-range fix (B2 log). Needs web Next 16 (A25) and a firebase release that lifts `@grpc/grpc-js`, or a step that tolerates those two advisories by ID.
-
-- [ ] **A33 · Landing back to the current Next 16 once the dev bug is fixed** · S · risk L · found during B2
-  - **Where:** `apps/landing/package.json` (`next`, `eslint-config-next`, `@next/third-parties` are `~16.3.8`).
-  - **Problem:** Next 16.4.0 breaks Pages Router dev under Turbopack: modules a page shares with `_app` never get chunked, so the page server-renders and then dies on hydration with "module factory is not available" (vercel/next.js#99789; reproduced in B2 on `/` and `/contact` from a clean `.next` in a clean browser). `next build` is fine. 16.3.8 is the first release outside every `next` advisory, so the landing is pinned to `~16.3.8` until a fixed release ships.
-  - **Fix:** when a 16.4.x or later release lists #99789 as fixed, move the three back to `^` that version and run `npm run dev:landing` on `/` and `/contact` in a fresh browser profile.
-  - **Done when:** the landing is on the latest 16.x and dev renders every page without the overlay; the pin notes in `docs/ops.md` ("Pins to know") and `apps/landing/CLAUDE.md` (Framework) are gone.
+  - Still fails after A2 (exit 1): the 5 remaining highs have no in-range fix. Needs web Next 16 and firebase 13.5 (both A25), or a step that tolerates those two advisories by ID.
 
 - [ ] **A39 · Token checks that fail for server reasons are silent** · S · risk L · found during B5
   - **Where:** the `catch` around `verifyIdToken` in `apps/web/src/pages/api/upload.ts` and `apps/web/src/pages/api/welcome-email.ts`.
@@ -288,8 +278,8 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
-- `npm audit --omit=dev`: 38 vulnerabilities (0 critical, 5 high, 33 moderate) since A2 (2026-10-10); 43 (10 high) with dev dependencies. Why each high stays is in the B2 session log.
-- `apps/web` build (Next 15.5.27, after `feat/account-deletion`, 2026-12-21): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
+- `npm audit --omit=dev`: 17 vulnerabilities (0 critical, 5 high, 12 moderate) after the Dependabot update (2026-12-21; 24 before it: 3 critical, 6 high, 15 moderate); the same 17 with dev dependencies (34 before). Dependabot: 10 of the 63 open alerts stay (3 high, 6 medium, 1 low). Why each stays is in that session log.
+- `apps/web` build (Next 15.5.31, the same sizes as 15.5.27 after `feat/account-deletion`, 2026-12-21): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
 - Tests (after `feat/local-setup`, 2026-12-21): 46 suites, 1,185 tests per zone, all passing (2,370 across the two zones). The rules suite (`npm run test:rules`): 47 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
