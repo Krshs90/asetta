@@ -2,7 +2,7 @@
 
 Students upload course outlines, Gemini extracts the assessments, and they track due dates, grades and notes per semester. Next.js 15 (Pages Router), React 19, TypeScript strict, Tailwind v4 + shadcn/ui, Firebase Auth + Firestore, firebase-admin on the server, Nodemailer over Gmail.
 
-**Read `standards.md` before writing or changing any code.** It is the source of truth for code norms and the UI system; code that conflicts with it is wrong. Commands, the verification loop, git and the writing rules are in the root `CLAUDE.md`.
+**Read Part 1 of `standards.md` before writing or changing any code, and Part 2 before changing anything a student sees** (a screen, its copy, an email). It is the source of truth for code norms and the UI system; code that conflicts with it is wrong. Commands, the verification loop, git and the writing rules are in the root `CLAUDE.md`.
 
 ## Where things live (`src/`)
 

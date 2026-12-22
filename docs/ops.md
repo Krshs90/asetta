@@ -543,8 +543,7 @@ The latest numbers to compare a change against. Update the ones a change moves.
 - If C: fills up again, npm and the emulators fail with ENOSPC. The fallback: point
   `npm_config_cache`, `TEMP` and `TMP` (and `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=<dir>` for the
   emulators) at folders under `node_modules/.cache/` in the repo. When C: is completely full,
-  every `npm run` and `npx` command needs this, not only installs. C: had 13 GB free on 2026-12-19
-  (33 GB on 2026-10-11).
+  every `npm run` and `npx` command needs this, not only installs.
 - `taskkill /PID <pid> /T /F` from Git Bash fails with "not found" (the shell rewrites the `/`
   flags); run it through `powershell -NoProfile -Command "taskkill /PID <pid> /T /F"`.
 - Line endings: the root `.gitattributes` (`* text=auto eol=lf`) checks every text file out with

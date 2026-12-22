@@ -31,14 +31,14 @@ npm run dev:landing    # the marketing site
 ## Make the change
 
 - Read `CLAUDE.md` for the layout and the writing rules, which cover UI copy, docs, comments and commits.
-- Read `apps/web/standards.md` before changing the platform, or `apps/landing/CLAUDE.md` before changing the marketing site.
+- For the platform, read Part 1 of `apps/web/standards.md`, and Part 2 before changing a screen, its copy or an email. For the marketing site, read `apps/landing/CLAUDE.md`.
 - Fix a logic bug with a test that fails first.
 - Check UI changes in the light and dark themes and at phone width.
 - A new field the browser writes to Firestore needs a change to `firestore.rules` and a case in its test suite.
 
 ## Check it
 
-CI runs these on every pull request. Run them first:
+CI runs these on every pull request. Run them first (a change to Markdown files alone needs only `npm run check:copy`):
 
 ```bash
 npm run lint && npm run format:check && npm run check:copy && npm run typecheck && npm test && npm run build
