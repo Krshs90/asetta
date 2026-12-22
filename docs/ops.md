@@ -106,6 +106,10 @@ The repo is public (`P541M/asetta`). What its settings do:
     fields a reminder uses. The run's emails share a pool of 3 Gmail connections
     (`createReminderMailer` in `lib/email.ts`), closed when the run ends. A run's time grows with
     the users due in it, not with the user count (measurements: "Baseline").
+  - **A long run stops itself.** The route is cut off at 300 seconds, and a run cut off there saves no
+    summary. So after 240 seconds (`STOP_AFTER_MS` in `lib/reminderCron.ts`) a run takes on no new
+    users, finishes the ones it is on and saves a summary that says so. The users it didn't reach keep
+    their `nextReminderAt`, so the next run picks them up.
   - **A broken Gmail login holds reminders, it doesn't lose them.** The login is checked once per
     run, before the first reminder is claimed, and not at all when there is nothing to send. If it
     fails, or a Gmail setting is missing, the run counts no tries and looks at the same users about
@@ -144,10 +148,11 @@ The repo is public (`P541M/asetta`). What its settings do:
   `nextReminderAt`; `lastRun` is the latest run (`startedAt`, `finishedAt`, `durationMs`,
   `scheduled` (users the day's sweep scheduled, or null after it), `users` (users whose
   `nextReminderAt` had come), `sent`, `failed`, `held` (waiting because the Gmail login failed),
-  `userErrors`, and `error`, the message that stopped the run, or null). Read it in the Firestore
-  console; it outlives the 1-hour log window. No doc for a day means no run got past the secret
-  check and reached Firestore that day: look in the logs for a 401 or a startup error (within the
-  hour). The route also returns the summary as JSON.
+  `userErrors`, `stoppedEarly` (true when the run ran out of time with users still to go),
+  `usersLeft` (how many of `users` it didn't reach, 0 on a normal run), and `error`, the message that
+  stopped the run, or null). Read it in the Firestore console; it outlives the 1-hour log window. No
+  doc for a day means no run got past the secret check and reached Firestore that day: look in the
+  logs for a 401 or a startup error (within the hour). The route also returns the summary as JSON.
 - **Failures** go to `console.error` without email addresses: `Reminder cron: email login failed`
   (SMTP `code` and `responseCode`) or, with a Gmail setting missing, which one; `send failed`
   (uid, each assessment ID and attempt, the same codes), `could not process a user` (uid, error;
@@ -499,7 +504,7 @@ The latest numbers to compare a change against. Update the ones a change moves.
   158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route
   included), `/settings` 280, `/onboarding` 271. A dashboard fetches the other tabs after first paint
   and the semester drag list when its menu opens.
-- **Tests** (2026-12-21): 47 suites, 1,228 tests in each of the two time zones (2,456 in all). The rules
+- **Tests** (2026-12-21): 47 suites, 1,232 tests in each of the two time zones (2,464 in all). The rules
   suite has 47 cases.
 - **`npm audit --omit=dev`** (2026-12-21): 6 vulnerabilities (5 high, 1 moderate), and the same 6 with
   dev dependencies. Dependabot: 6 open alerts (3 high, 2 medium, 1 low). "Dependencies and `npm audit`"
