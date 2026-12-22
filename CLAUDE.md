@@ -25,7 +25,7 @@ Each fact has one home. Link to it; don't restate it.
 
 | Doc                      | Holds                                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
-| `README.md`              | For humans: what Asetta is, layout, first-time setup, contributing, the license and what it leaves out (the name and logo). |
+| `README.md`              | For visitors: what Asetta is and does, setup with no accounts, how it's built, contributing, the license and what it leaves out (the name and logo). |
 | `LICENSE`                | The AGPL-3.0 text, word for word. Never edit it.                                            |
 | `CONTRIBUTING.md`        | For contributors: setup, the checks, what a pull request needs.                             |
 | `CODE_OF_CONDUCT.md`, `SECURITY.md` | The Contributor Covenant (only the contact is ours); how to report a security problem. |
@@ -39,7 +39,7 @@ Each fact has one home. Link to it; don't restate it.
 | `.claude/skills/impeccable/` | The vendored Impeccable design skill (`/impeccable audit`, `critique` and the rest). Source, pin and update steps: `docs/ops.md`, "Impeccable". |
 | `docs/AUDIT.md`          | The work tracker: open items with permanent IDs, the batch order, the latest baseline numbers. Read it before starting a batch; update it before ending a session. |
 | `docs/AUDIT-archive.md`  | Done items in full, answered decisions, past baselines and the session log. Read it when you need history. |
-| `docs/ops.md`            | Vercel projects, the reminder cron, the env matrix, Firestore rules deploy, testing on the emulators, retaking the marketing screenshots, the Impeccable skill, the `npm audit` policy, npm workspace and Windows gotchas. |
+| `docs/ops.md`            | Vercel projects, CI and GitHub settings, the reminder cron, limits, the env matrix, using your own Firebase project, Firestore rules deploy, testing on the emulators, retaking the marketing screenshots, the Impeccable skill, the `npm audit` policy, npm workspace and Windows gotchas. |
 | `docs/superpowers/`      | In-flight plans and specs only; the folder exists only while something is in flight. Delete them in the PR that ships the work; the rules they produce go into the rules files. |
 | `.github/workflows/ci.yml` | One CI job covering both apps: the verification loop, the rules suite, then the local setup (`dev:local`). |
 | `.github/workflows/reminders.yml` | A backstop for the Vercel schedule that sends reminders (needs the `CRON_SECRET` Actions secret; `docs/ops.md`). |
