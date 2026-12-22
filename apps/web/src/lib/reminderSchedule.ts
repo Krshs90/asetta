@@ -147,7 +147,7 @@ export function reminderRecordId(uid: string, reminder: DueReminder): string {
 
 /**
  * When the cron should look at this user again (their `nextReminderAt`): the next 9:30 in their
- * zone after `now`, or sooner while a failed send waits for its retry.
+ * zone after `now`, or sooner while a failed or held send waits for its retry.
  */
 export function nextReminderRun(timeZone: string, now: Date, retryPending = false): Date {
   const today = localDay(now, timeZone);

@@ -30,19 +30,3 @@ export async function mapWithConcurrency<T, R>(
   if (failure) throw failure.error;
   return results;
 }
-
-/**
- * Wraps `fn` so it runs only until it succeeds: calls made while it runs share that attempt, and
- * after a success every call gets the same result without running it again. A failure isn't
- * kept, so the next call tries again.
- */
-export function onceUntilSuccess<T>(fn: () => Promise<T>): () => Promise<T> {
-  let attempt: Promise<T> | undefined;
-  return () => {
-    attempt ??= new Promise<T>((resolve) => resolve(fn())).catch((error: unknown) => {
-      attempt = undefined;
-      throw error;
-    });
-    return attempt;
-  };
-}

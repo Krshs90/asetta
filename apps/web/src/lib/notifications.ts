@@ -55,6 +55,8 @@ export interface CronRunSummary {
   users: number;
   sent: number;
   failed: number;
+  /** Reminders left for the next run because the email login failed; no try was counted. */
+  held: number;
   userErrors: number;
   /** The message of the error that stopped the run, or null when it ran to the end. */
   error: string | null;
@@ -71,6 +73,7 @@ export async function checkAndSendNotifications(now: Date = new Date()): Promise
   let users = 0;
   let sent = 0;
   let failed = 0;
+  let held = 0;
   let userErrors = 0;
 
   const summarize = (runError: unknown): CronRunSummary => {
@@ -83,6 +86,7 @@ export async function checkAndSendNotifications(now: Date = new Date()): Promise
       users,
       sent,
       failed,
+      held,
       userErrors,
       error:
         runError === undefined
@@ -122,6 +126,7 @@ export async function checkAndSendNotifications(now: Date = new Date()): Promise
         const result = await processUser(firestore, auth, mailer, userDoc, now);
         sent += result.sent;
         failed += result.failed;
+        held += result.held;
       } catch (userError) {
         // nextReminderAt wasn't advanced, so the next run tries this user again.
         console.error("Reminder cron: could not process a user", {
@@ -238,10 +243,10 @@ async function processUser(
   mailer: ReminderMailer,
   userDoc: QueryDocumentSnapshot,
   now: Date,
-): Promise<{ sent: number; failed: number }> {
+): Promise<{ sent: number; failed: number; held: number }> {
   const userData = userDoc.data();
   const timeZone = resolveTimeZone(userData.timeZone);
-  const result = { sent: 0, failed: 0 };
+  const result = { sent: 0, failed: 0, held: 0 };
   let retryPending = false;
 
   const preferences = activePreferences(userDoc.id, userData);
@@ -275,6 +280,7 @@ async function processUser(
       });
       if (outcome.status === "sent") result.sent++;
       if (outcome.status === "failed") result.failed++;
+      if (outcome.status === "held") result.held++;
       if (outcome.retry) retryPending = true;
     }
   }
@@ -384,9 +390,10 @@ const toDate = (value: unknown): Date | null =>
 
 /**
  * Claims, sends and records one reminder. `retry` says whether this user needs another look
- * before tomorrow: a failed send with attempts left, or one another run is busy with.
+ * before tomorrow: a failed send with attempts left, one another run is busy with, or one held
+ * because the email login failed.
  */
-async function sendReminder(
+export async function sendReminder(
   db: Firestore,
   mailer: ReminderMailer,
   {
@@ -402,7 +409,7 @@ async function sendReminder(
     names: AssessmentNames;
     now: Date;
   },
-): Promise<{ status: "sent" | "failed" | "skipped"; retry: boolean }> {
+): Promise<{ status: "sent" | "failed" | "skipped" | "held"; retry: boolean }> {
   const notifications = db.collection("notifications");
   const { assessmentId } = reminder;
   const recordRef = notifications.doc(reminderRecordId(uid, reminder));
@@ -429,6 +436,9 @@ async function sendReminder(
     devLog(`Reminder cron: ${uid} has no address to send to, skipping`);
     return { status: "skipped", retry: false };
   }
+
+  // Before the claim, which counts a try
+  if (!(await mailer.canSend())) return { status: "held", retry: true };
 
   // Claim the send before sending: the transaction lets only one run move the record to
   // "sending", so overlapping runs (the schedule and a backstop) can't both send it.

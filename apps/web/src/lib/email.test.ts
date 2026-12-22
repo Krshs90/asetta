@@ -48,14 +48,15 @@ afterEach(() => {
 });
 
 describe("createReminderMailer", () => {
-  it("verifies the Gmail login once for all of a run's emails", async () => {
+  it("checks the Gmail login once for all of a run's emails", async () => {
     const mailer = createReminderMailer();
     const pool = latestPool();
-    await Promise.all([
-      mailer.send("a@example.test", details),
-      mailer.send("b@example.test", details),
-    ]);
-    await mailer.send("c@example.test", details);
+    const sendOne = async (to: string) => {
+      expect(await mailer.canSend()).toBe(true);
+      await mailer.send(to, details);
+    };
+    await Promise.all([sendOne("a@example.test"), sendOne("b@example.test")]);
+    await sendOne("c@example.test");
 
     expect(pool.verify).toHaveBeenCalledTimes(1);
     expect(pool.sendMail).toHaveBeenCalledTimes(3);
@@ -72,26 +73,36 @@ describe("createReminderMailer", () => {
     expect(pool.close).toHaveBeenCalledTimes(1);
   });
 
-  it("checks the login again after a failed check, and that send fails", async () => {
+  it("doesn't check a failed login again in the same run, and logs its codes only", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const mailer = createReminderMailer();
     const pool = latestPool();
-    pool.verify.mockRejectedValueOnce(new Error("Invalid login"));
+    pool.verify.mockRejectedValue(
+      Object.assign(new Error("Invalid login for sender@example.test"), {
+        code: "EAUTH",
+        responseCode: 535,
+      }),
+    );
 
-    await expect(mailer.send("a@example.test", details)).rejects.toThrow("Invalid login");
-    await mailer.send("b@example.test", details);
-    await mailer.send("c@example.test", details);
-
-    expect(pool.verify).toHaveBeenCalledTimes(2);
-    expect(pool.sendMail).toHaveBeenCalledTimes(2);
+    expect(await Promise.all([mailer.canSend(), mailer.canSend()])).toEqual([false, false]);
+    expect(await mailer.canSend()).toBe(false);
+    expect(pool.verify).toHaveBeenCalledTimes(1);
+    expect(logged).toHaveBeenCalledTimes(1);
+    expect(logged.mock.calls[0][1]).toEqual({ code: "EAUTH", responseCode: 535 });
+    logged.mockRestore();
   });
 
-  it("fails before connecting when the Gmail settings are missing", async () => {
+  it("can't send when a Gmail setting is missing, and never connects", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubEnv("EMAIL_APP_PASSWORD", "");
     const mailer = createReminderMailer();
     const pool = latestPool();
+    expect(await mailer.canSend()).toBe(false);
+    expect(logged.mock.calls[0][0]).toContain("EMAIL_APP_PASSWORD");
     await expect(mailer.send("a@example.test", details)).rejects.toThrow("EMAIL_APP_PASSWORD");
     expect(pool.verify).not.toHaveBeenCalled();
     expect(pool.sendMail).not.toHaveBeenCalled();
+    logged.mockRestore();
   });
 });
 
@@ -118,6 +129,7 @@ describe("on the emulators (npm run dev:local)", () => {
     vi.stubEnv("EMAIL_APP_PASSWORD", "");
     const printed = vi.spyOn(console, "log").mockImplementation(() => {});
     const mailer = createReminderMailer();
+    expect(await mailer.canSend()).toBe(true);
     await mailer.send("a@example.test", details);
 
     expect(latestPool().verify).not.toHaveBeenCalled();

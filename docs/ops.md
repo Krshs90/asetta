@@ -104,10 +104,13 @@ The repo is public (`P541M/asetta`). What its settings do:
     it lists the semesters, then reads, from every semester at once, only the assessments due in
     the range a reminder can come from (`reminderDueDates`: the reminder day is today or one of
     the 2 catch-up days) and only the fields a reminder uses. The run's emails share a pool of 3
-    Gmail connections (`createReminderMailer` in `lib/email.ts`), closed when the run ends, and
-    the Gmail login is verified once, before the first send (again only after a failed check).
+    Gmail connections (`createReminderMailer` in `lib/email.ts`), closed when the run ends.
     A run's time grows with the users due in it, not with the user count (measurements:
     "Baseline").
+  - **A broken Gmail login holds reminders, it doesn't lose them.** The login is checked once per
+    run, before the first reminder is claimed, and not at all when there is nothing to send. If it
+    fails, or a Gmail setting is missing, the run counts no tries and looks at the same users about
+    20 minutes on, so their reminders go out once the login works, within the catch-up days below.
   - A reminder belongs to a target day, N calendar days before the due date. From 9:30 that day
     in the user's zone, runs send it until it has gone out, up to 2 days late, so a missed run
     catches up. Never for an assessment that is already due, needs review, is Missed, or is
@@ -137,17 +140,18 @@ The repo is public (`P541M/asetta`). What its settings do:
   `runs`, `sent` and `failed` are that day's totals; `sweptAt` is when that day's first run
   scheduled the users without a `nextReminderAt`; `lastRun` is the latest run (`startedAt`,
   `finishedAt`, `durationMs`, `scheduled` (users the day's sweep scheduled, or null after it),
-  `users` (users whose `nextReminderAt` had come), `sent`, `failed`, `userErrors`, and `error`,
-  the message that stopped the run, or null). Read it in the Firestore console; it outlives the
-  1-hour log window. No doc for a day means no run got past the secret check and reached
-  Firestore that day: look in the logs for a 401 or a startup error (within the hour). The route
-  also returns the summary as JSON.
-- **Failures** go to `console.error` without email addresses: `Reminder cron: send failed` (uid,
-  assessment ID, attempt, SMTP `code` and `responseCode`), `could not process a user` (uid,
-  error; that user's `nextReminderAt` isn't moved, so the next run tries again), `could not
-  schedule new users` (the day's sweep; the run goes on for users who already have a
-  `nextReminderAt`, and the next run sweeps again), `sent, but could not record it`, `could not
-  save the run summary`, and `run failed`.
+  `users` (users whose `nextReminderAt` had come), `sent`, `failed`, `held` (reminders waiting
+  because the Gmail login failed), `userErrors`, and `error`, the message that stopped the run,
+  or null). Read it in the Firestore console; it outlives the 1-hour log window. No doc for a day
+  means no run got past the secret check and reached Firestore that day: look in the logs for a
+  401 or a startup error (within the hour). The route also returns the summary as JSON.
+- **Failures** go to `console.error` without email addresses: `Reminder cron: email login failed`
+  (SMTP `code` and `responseCode`) or, with a Gmail setting missing, which one; `send failed`
+  (uid, assessment ID, attempt, the same codes), `could not process a user` (uid, error;
+  that user's `nextReminderAt` isn't moved, so the next run tries again), `could not schedule new
+  users` (the day's sweep; the run goes on for users who already have a `nextReminderAt`, and the
+  next run sweeps again), `sent, but could not record it`, `could not save the run summary`, and
+  `run failed`.
 - **Never call the route locally with the real secret.** It reads production Firestore and sends
   real emails. QA production through the run summary (and the logs, within the hour); test
   locally against the emulators with a placeholder secret ("Testing on the emulators").
@@ -492,7 +496,7 @@ The latest numbers to compare a change against. Update the ones a change moves.
   158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route
   included), `/settings` 280, `/onboarding` 271. A dashboard fetches the other tabs after first paint
   and the semester drag list when its menu opens.
-- **Tests** (2026-12-21): 46 suites, 1,190 tests in each of the two time zones (2,380 in all). The rules
+- **Tests** (2026-12-21): 47 suites, 1,214 tests in each of the two time zones (2,428 in all). The rules
   suite has 47 cases.
 - **`npm audit --omit=dev`** (2026-12-21): 6 vulnerabilities (5 high, 1 moderate), and the same 6 with
   dev dependencies. Dependabot: 6 open alerts (3 high, 2 medium, 1 low). "Dependencies and `npm audit`"
