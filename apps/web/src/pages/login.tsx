@@ -48,7 +48,7 @@ const Login = () => {
 
   return (
     <AuthShell
-      title="Asetta - Sign In"
+      title="Sign in | Asetta"
       description="Sign in to Asetta to see your courses, deadlines and grades."
       heading="Welcome back"
       subheading="Sign in to see what is due next."

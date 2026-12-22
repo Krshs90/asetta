@@ -47,7 +47,7 @@ const SettingsPage = () => {
       semester={{ semesters, setSemesters, activeSemester, isLoading, tab: "assessments" }}
     >
       <Head>
-        <title>Settings - Asetta</title>
+        <title>Settings | Asetta</title>
         <meta name="description" content="Manage your account settings and preferences" />
       </Head>
       {/* One column in the middle at every width, as settings pages are. The bottom padding leaves

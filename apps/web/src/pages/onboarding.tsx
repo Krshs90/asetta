@@ -15,10 +15,10 @@ export default function OnboardingPage() {
   return (
     <>
       <Head>
-        <title>Get Started - Asetta</title>
+        <title>Get started | Asetta</title>
         <meta
           name="description"
-          content="Set up your academic planning with AI-powered assessment tracking"
+          content="Add your semester and course outlines, and choose your email reminders."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>

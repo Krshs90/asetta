@@ -98,6 +98,8 @@ All new code follows these.
   commented out. (Deliberate exception: `src/pages/index.tsx` is kept as a redirect safety net.)
 - Default a stored or chosen boolean with `??`, never `||` toward `true`: `false || true` is
   `true`, which once saved switched-off reminders as on.
+- Page titles are `{Page} | Asetta` in sentence case, as on the marketing site; `_app.tsx`'s default
+  is `Asetta | ` and the tagline. A `<title>` holds one string, never text beside an expression.
 - Comments explain constraints the code can't express (see the adjust-state-during-render note in
   `components/layout/Sidebar.tsx`), never narrate what the next line does.
 

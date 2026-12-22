@@ -7,7 +7,7 @@ const Custom404 = () => {
   return (
     <>
       <Head>
-        <title>404 - Page Not Found | Asetta</title>
+        <title>Page not found | Asetta</title>
         <meta name="description" content="The page you're looking for doesn't exist." />
       </Head>
       <div className="flex min-h-screen items-center justify-center bg-background px-4 sm:px-6 lg:px-8">

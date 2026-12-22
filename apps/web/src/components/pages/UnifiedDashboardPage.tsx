@@ -41,7 +41,7 @@ const DashboardContent = ({ urlSemesterId }: { urlSemesterId?: string }) => {
   return (
     <DashboardLayout
       title="Dashboard | Asetta"
-      description="Manage your semesters, track assessments, and stay organized with Asetta."
+      description="See what's due, your courses and grades, and your calendar."
       forceSemesterId={urlSemesterId}
     >
       {(data) => (

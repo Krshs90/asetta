@@ -15,15 +15,15 @@ import { resolveCourseColor } from "../../constants/courseColors";
 
 interface DashboardLayoutProps {
   children: (props: DashboardData) => React.ReactNode;
-  title?: string;
-  description?: string;
+  title: string;
+  description: string;
   forceSemesterId?: string;
 }
 
 const DashboardLayout = ({
   children,
-  title = "Asetta - Your Academic Dashboard",
-  description = "Manage your semesters, track assessments, and stay organized with Asetta.",
+  title,
+  description,
   forceSemesterId,
 }: DashboardLayoutProps) => {
   const { user, loading, userDocError } = useAuth();
