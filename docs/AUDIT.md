@@ -33,9 +33,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 Answered decisions are in the archive ("Answered decisions"); an item that depends on one says what was decided.
 
-| ID | Question | Blocks | Answer |
-| --- | --- | --- | --- |
-| D12 | Students whose onboarding saved `emailNotifications: true` with `hasConsentedToNotifications: false` before B20 (A48): leave them, or set `emailNotifications: false` on those docs once? | Nothing (B20 fixed new saves) | Open. **Who:** everyone who finished onboarding (not "Skip setup") without switching email notifications on, since the switch starts off and `false || true` saved it on. **What they get today:** no reminders (the cron needs consent), but Settings shows the switch on, and the next save of the Notifications card (a timing or address change) turns reminders on without the student choosing it. **Options:** (a) leave them; (b) first count them with a read-only admin query (`emailNotifications == true` and `hasConsentedToNotifications == false`; the Settings save always writes both the same, so such a doc comes from onboarding or code older than that save), then set `emailNotifications: false` on each once, a script the founder runs or a one-time cron step like D11's: no one's reminders change, and Settings then shows what they get. **Recommended: (b), after the count.** B20 changed no existing data. |
+None open. A73, A80 and A81 each wait for the founder's choice, written in the item.
 
 
 ## Batches
@@ -52,7 +50,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | next | B30 | A152 | Open source | The license, the setup with no accounts, the contributor docs, the source links and the preview secrets are done (A149, A150, A151, A153, A154). |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A68 | Marketing site: tests | The landing shares no code with the platform, so this runs beside any batch. The redesign (A105, A124 to A128, A27) and Lenis (A90) are done; `lib/grades.ts` is the first thing worth a test. |
-| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59, A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148, A155 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
+| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59, A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148, A155 | Remaining items | As time allows. Founder calls first: A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
 
 ## Open items
 
@@ -123,7 +121,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
 
 - [ ] **A152 · Move the tracker to GitHub Issues** · M · risk L · after A61, A63, A70 and A71
   - **Problem:** outsiders look for work in Issues, not in this file. The four items about limits are better fixed than turned into public issues.
-  - **Fix:** fix or accept those four first, then open an issue per item with labels, mark the small ones "good first issue", and drop this file and the archive from `main` (git keeps them). The founder's own calls (A14, A64, A101, D12) stay with the founder.
+  - **Fix:** fix or accept those four first, then open an issue per item with labels, mark the small ones "good first issue", and drop this file and the archive from `main` (git keeps them). The founder's own calls (A14, A64, A101) stay with the founder.
 
 ### Backend and earlier items
 
@@ -285,7 +283,7 @@ The latest numbers to compare against. Every earlier value is in the archive ("B
 
 - `npm audit --omit=dev`: 6 vulnerabilities (0 critical, 5 high, 1 moderate) after firebase-admin 14.7 (2026-12-21; 17 before it: 5 high, 12 moderate); the same 6 with dev dependencies. Dependabot: 6 of the 63 alerts stay (3 high, 2 medium, 1 low), all on `@grpc/grpc-js` under the firebase client SDK and the `postcss` that web's Next 15 pins. Why each stays is in the Dependabot session log of the same day.
 - `apps/web` build (Next 15.5.31, 2026-12-21; the same sizes after firebase-admin 14.7): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
-- Tests (after `feat/local-setup`, 2026-12-21; the same after firebase-admin 14.7): 46 suites, 1,185 tests per zone, all passing (2,370 across the two zones). The rules suite (`npm run test:rules`): 47 cases.
+- Tests (after `feat/local-setup`, 2026-12-21; five more per zone with D12): 46 suites, 1,190 tests per zone, all passing (2,380 across the two zones). The rules suite (`npm run test:rules`): 47 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.

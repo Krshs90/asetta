@@ -172,6 +172,19 @@ describe("notificationSettingsFromUserDoc", () => {
       notifySubmittedAssessments: false,
     });
   });
+
+  // The reminder run sends nothing without both, so the switch must not say otherwise
+  it.each([
+    { emailNotifications: true, hasConsentedToNotifications: true, on: true },
+    { emailNotifications: true, hasConsentedToNotifications: false, on: false },
+    { emailNotifications: true, hasConsentedToNotifications: undefined, on: false },
+    { emailNotifications: false, hasConsentedToNotifications: true, on: false },
+  ])(
+    "reads on $emailNotifications and agreed $hasConsentedToNotifications as $on",
+    ({ on, ...stored }) => {
+      expect(notificationSettingsFromUserDoc(stored).emailNotifications).toBe(on);
+    },
+  );
 });
 
 describe("lastLoginToWrite", () => {
@@ -307,6 +320,15 @@ describe("onboardingChoicesFromUserDoc", () => {
     };
     expect(onboardingChoicesFromUserDoc(undefined)).toEqual(defaults);
     expect(onboardingChoicesFromUserDoc({ displayName: "Sam" })).toEqual(defaults);
+  });
+
+  it("starts with reminders off when the student never agreed to them", () => {
+    expect(
+      onboardingChoicesFromUserDoc({
+        emailNotifications: true,
+        hasConsentedToNotifications: false,
+      }),
+    ).toMatchObject({ emailNotifications: false, hasConsentedToNotifications: false });
   });
 
   it("writes back as it was read when the student changes nothing", () => {
