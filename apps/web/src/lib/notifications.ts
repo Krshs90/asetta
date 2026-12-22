@@ -11,7 +11,13 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
 import { createReminderMailer, type ReminderMailer } from "./email";
-import { MAX_SEND_ATTEMPTS, USERS_AT_ONCE, claimDecision, cronRunId } from "./reminderCron";
+import {
+  MAX_SEND_ATTEMPTS,
+  STOP_AFTER_MS,
+  USERS_AT_ONCE,
+  claimDecision,
+  cronRunId,
+} from "./reminderCron";
 import {
   dueReminders,
   nextReminderRun,
@@ -55,7 +61,11 @@ export interface CronRunSummary {
   /** Emails left for the next run because the email login failed; no try was counted. */
   held: number;
   userErrors: number;
-  /** The message of the error that stopped the run, or null when it ran to the end. */
+  /** Whether the run ran out of time (`STOP_AFTER_MS`) with users still to go. */
+  stoppedEarly: boolean;
+  /** How many of `users` it didn't reach; the next run picks them up. */
+  usersLeft: number;
+  /** The message of the error that stopped the run, or null when none did. */
   error: string | null;
 }
 
@@ -72,6 +82,7 @@ export async function checkAndSendNotifications(now: Date = new Date()): Promise
   let failed = 0;
   let held = 0;
   let userErrors = 0;
+  let usersLeft = 0;
 
   const summarize = (runError: unknown): CronRunSummary => {
     const durationMs = Date.now() - clockStart;
@@ -85,6 +96,8 @@ export async function checkAndSendNotifications(now: Date = new Date()): Promise
       failed,
       held,
       userErrors,
+      stoppedEarly: usersLeft > 0,
+      usersLeft,
       error:
         runError === undefined
           ? null
@@ -119,6 +132,11 @@ export async function checkAndSendNotifications(now: Date = new Date()): Promise
     // A few users at a time
     await mapWithConcurrency(dueUsers.docs, USERS_AT_ONCE, async (userDoc) => {
       users++;
+      // Measured on the real clock, because `now` can be a simulated moment
+      if (Date.now() - clockStart >= STOP_AFTER_MS) {
+        usersLeft++;
+        return;
+      }
       try {
         const status = await processUser(firestore, auth, mailer, userDoc, now);
         if (status === "sent") sent++;

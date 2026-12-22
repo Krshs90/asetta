@@ -4,6 +4,7 @@ import {
   MAX_SEND_ATTEMPTS,
   RETRY_DELAY_MS,
   SEND_LEASE_MS,
+  STOP_AFTER_MS,
   claimDecision,
   cronRunId,
   isCronAuthorized,
@@ -129,6 +130,14 @@ describe("cronRunId", () => {
 
   it("moves to the next day at UTC midnight", () => {
     expect(cronRunId(new Date(Date.UTC(2026, 9, 12, 0, 0)))).toBe("2026-10-12");
+  });
+});
+
+describe("the reminder route's time limit in vercel.json", () => {
+  const { maxDuration } = vercelConfig.functions["src/pages/api/cron/notifications.ts"];
+
+  it("leaves a run at least 60 seconds to finish after it stops taking on users", () => {
+    expect(maxDuration * 1000 - STOP_AFTER_MS).toBeGreaterThanOrEqual(60_000);
   });
 });
 
