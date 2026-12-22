@@ -88,7 +88,12 @@ const fullYear = (year: string): number => Number(year.length === 2 ? `20${year}
 
 const ISO_DATE = /(?<!\d)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/;
 const MONTH_FIRST = /\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*|\s+)(\d{4})\b/g;
-const DAY_FIRST = /\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})\b/g;
+const DAY_FIRST = /\b(\d{1,2})(st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})\b/g;
+// The end of the text before a number that may be a label's, as in "Lab 3" or "Week 10". On one
+// line only, since a line break separates a table's name from its date. "Final exam 12" has no
+// number of its own.
+const NUMBERED_LABEL =
+  /(?<!\bfinal[ \t]+)\b(?:assignment|chapter|essay|exam|homework|lab|lecture|midterm|module|paper|part|presentation|problem set|project|quiz|report|test|tutorial|unit|week)[ \t]+#?$/i;
 // Both separators must match, so "1.2-26" isn't a date.
 const NUMERIC_DATE = /\b(\d{1,2})([-/.])(\d{1,2})\2(\d{4}|\d{2})\b/g;
 
@@ -103,11 +108,28 @@ const numericOrder = (first: number, second: number): DateOrder | "either" | nul
   return first === second ? "either" : null;
 };
 
+/** The first date in `raw` with its day before a month name ("15 March 2026"), as a match. */
+const dayFirstDate = (raw: string): RegExpExecArray | undefined =>
+  [...raw.matchAll(DAY_FIRST)].find((match) => monthNumber(match[3]) !== null);
+
+/**
+ * The number in `raw` that could be a label's or the day of its date: "3" in "Lab 3 Dec 2026",
+ * which may be Lab 3 in December or a lab on December 3. Null when nothing is unclear.
+ */
+export function labelOrDay(raw: unknown): string | null {
+  if (typeof raw !== "string" || ISO_DATE.test(raw)) return null;
+  if ([...raw.matchAll(MONTH_FIRST)].some((match) => monthNumber(match[1]) !== null)) return null;
+  const match = dayFirstDate(raw);
+  if (!match || match[2]) return null; // "3rd" is a day
+  return NUMBERED_LABEL.test(raw.slice(0, match.index)) ? match[1] : null;
+}
+
 /**
  * The first date in `raw` as YYYY-MM-DD, or null when there is none or it isn't a real date.
  * Accepts ISO dates, month names and abbreviations in either order ("Sept 30, 2026",
  * "15 Mar. 2026"), and numeric dates. A numeric date whose day and month could swap
- * ("03/04/2026") is read in `order`; without one it is ambiguous and gives null.
+ * ("03/04/2026") is read in `order`; without one it is ambiguous and gives null. So does a day
+ * that could be a label's number (`labelOrDay`).
  */
 export function parseDueDate(raw: unknown, order?: DateOrder): string | null {
   if (typeof raw !== "string") return null;
@@ -119,9 +141,10 @@ export function parseDueDate(raw: unknown, order?: DateOrder): string | null {
     const month = monthNumber(match[1]);
     if (month) return toIsoDate(Number(match[3]), month, Number(match[2]));
   }
-  for (const match of raw.matchAll(DAY_FIRST)) {
-    const month = monthNumber(match[2]);
-    if (month) return toIsoDate(Number(match[3]), month, Number(match[1]));
+  const dayFirst = dayFirstDate(raw);
+  if (dayFirst) {
+    if (labelOrDay(raw)) return null;
+    return toIsoDate(Number(dayFirst[4]), monthNumber(dayFirst[3])!, Number(dayFirst[1]));
   }
 
   const numeric = raw.matchAll(NUMERIC_DATE).next().value;

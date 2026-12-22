@@ -174,6 +174,14 @@ describe("parseAiAssessments", () => {
       expect(withWording("03/04/2026", "2026-04-03")).toMatchObject({ needsReview: true });
     });
 
+    it("flags a number that could be a label's or the day, whatever Gemini read", () => {
+      expect(withWording("Week 10 May 2026", "2026-05-10")).toMatchObject({
+        dueDate: LOCAL_DATE,
+        needsReview: true,
+      });
+      expect(withWording("Lab 3 due 5 Dec 2026", "2026-12-03").dueDate).toBe("2026-12-05");
+    });
+
     it("reads a full numeric date in the outline's order over Gemini's", () => {
       const text = `${TEXT}\nQuiz 1: 15/09/2026`;
       expect(withWording("03/10/2026", "2026-03-10", text)).toMatchObject({

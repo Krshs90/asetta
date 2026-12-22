@@ -5,6 +5,7 @@ import {
   UNKNOWN_COURSE,
   detectDateOrder,
   isSwappableDate,
+  labelOrDay,
   normalizeExtractedAssessment,
   parseDueDate,
 } from "./normalize";
@@ -42,13 +43,14 @@ const findJsonArray = (aiContent: string): unknown[] => {
 /**
  * The due date to store for one row, with the server's reading of `dateAsWritten` (the outline's
  * own wording) as the last word over Gemini's conversion: a full date there is read the server's
- * way, in the document's order; one whose day and month could swap is blanked, so it is flagged
- * for review however Gemini read it. Anything else ("Oct 3", "Week 5", "TBA") keeps Gemini's
- * date, which can apply the year and the outline's schedule.
+ * way, in the document's order; one whose day and month could swap, or whose day could be a
+ * label's number, is blanked, so it is flagged for review however Gemini read it. Anything else
+ * ("Oct 3", "Week 5", "TBA") keeps Gemini's date, which can apply the year and the outline's
+ * schedule.
  */
 const dueDateFor = (row: { dueDate?: unknown; dateAsWritten?: unknown }, order?: DateOrder) =>
   parseDueDate(row.dateAsWritten, order) ??
-  (isSwappableDate(row.dateAsWritten, order) ? "" : row.dueDate);
+  (isSwappableDate(row.dateAsWritten, order) || labelOrDay(row.dateAsWritten) ? "" : row.dueDate);
 
 /**
  * Turns Gemini's reply into assessments, each normalized like the regex fallback's. Throws when
