@@ -1,41 +1,27 @@
 # Asetta
 
-AI-powered academic planner for students that turns course outlines into organized assessment
-trackers with automatic deadline extraction. Built with Next.js, React, TypeScript and Firebase,
-it features weighted grade calculations, email reminders, calendar export, and real-time sync
-across devices.
+**Know what's due. Know what you need.**
 
-## Features
+Asetta is a free planner for university and college students. Upload your course outlines and it lists what's due, tracks your grades, and works out what you need on the rest of each course.
 
-- **AI-powered extraction**: upload a course syllabus and Google Gemini extracts every assessment, due date and weight
-- **Assessment tracking**: status tracking (Not started, In progress, Submitted, Missed) and rich-text notes
-- **Course color-coding**: give every course its own color with a custom picker (any hex, plus curated presets); subtle dots keep courses recognizable across the assessments, courses and grades views
-- **Grade calculator**: weighted grades per course with auto-save and target grade tracking
-- **Calendar**: a calendar view with ICS export to Google Calendar, Outlook or Apple Calendar
-- **Reminders**: email notifications for upcoming deadlines with customizable timing
-- **Multi-semester support**: organize assessments across semesters and courses
-- **Light, dark or system theme**
-- **Real-time sync** across devices through Firestore
+[Website](https://www.asetta.me) · [Try Asetta](https://asetta.me/register)
 
-## Repository layout
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/landing/public/images/product/overview-dark.png">
+  <img src="apps/landing/public/images/product/overview.png" alt="Asetta's Overview page: an overdue assignment, the week ahead with a midterm on Tuesday, five courses with their current grades and targets, and a chart of how much is due each week.">
+</picture>
 
-This is an npm workspaces monorepo with two independent Next.js apps, each deployed as its own
-Vercel project. They link to each other by URL only and share no code.
+The Overview page, with a sample term.
 
-| Path           | App                          | Domain        | Stack                                                       |
-| -------------- | ---------------------------- | ------------- | ----------------------------------------------------------- |
-| `apps/web`     | The platform                 | asetta.me     | Next.js 15 (Pages Router), React 19, Tailwind v4, shadcn/ui, Firebase Auth and Firestore, Gemini 2.5 Flash, Nodemailer |
-| `apps/landing` | The marketing site           | www.asetta.me | Next.js 16 (Pages Router), React 19, Tailwind v4, Motion, Nodemailer |
+## What it does
 
-Other files at the root:
-
-- `docs/AUDIT.md`: the work tracker (open items, batch order, latest baseline); `docs/AUDIT-archive.md` keeps done items and the session log.
-- `docs/ops.md`: deploys, the reminder cron, environment variables, Firestore rules, dependency notes.
-- `firestore.rules`, `firebase.json`, `.firebaserc`: Firestore security rules and the Firebase CLI config.
-- `.github/workflows/ci.yml`: the CI job for both apps.
-- `.github/workflows/reminders.yml`: a backstop for the Vercel schedule that sends reminders.
-- `CLAUDE.md` and each app's `CLAUDE.md`: rules for AI coding agents, including the writing rules (`apps/web/standards.md` holds the platform's code and design standards). `AGENTS.md` points other agent tools there.
-- `scripts/check-copy.mjs`: the copy check (`npm run check:copy`).
+- **Reads your course outlines.** Upload the PDFs, and Google Gemini finds the assessments with their due dates and weights. You can correct anything it got wrong, and unclear dates are flagged for you to check. You can also add assessments by hand.
+- **Shows what's next.** The Overview has what's overdue, the week ahead, where each course stands, and how much is due each week of the term.
+- **Works out what you need.** Enter your marks and set a target, and each course shows your current grade and the average you need on what's left.
+- **Keeps every assessment in one list,** with its status, weight and your notes. Past semesters stay there when a new one starts.
+- **Puts deadlines on a calendar,** which you can export to Google Calendar, Outlook or Apple Calendar.
+- **Reminds you by email** if you turn it on, from 1 to 30 days before something is due.
+- **Works on your laptop and your phone.** Changes show up on every device you're signed in on. Pick a light or dark theme and one of eight colors.
 
 ## Getting started
 
@@ -48,35 +34,35 @@ npm install
 npm run dev:local
 ```
 
-`npm run dev:local` starts the platform on http://localhost:3000 with a sample student, and prints the email and password to sign in with. It runs on the Firebase emulators on your machine:
+This starts the platform on http://localhost:3000 with a sample student, and prints the email and password to sign in with. Everything runs on your machine:
 
 - The first start downloads the emulators, so it takes a minute or two.
 - Emails are printed in the terminal, not sent.
 - Uploads work without Gemini, but find less. To use Gemini, put your own `GEMINI_API_KEY` in `apps/web/.env.local`.
 - Everything resets when you stop it (Ctrl+C).
 
-The marketing site needs no setup: `npm run dev:landing`.
+The marketing site needs no setup either: `npm run dev:landing`.
 
-Run every npm command from the repository root. There is one lockfile, at the root.
+Run every npm command from the root of the repository. To use a real Firebase project instead of the emulators, see [Your own Firebase project](docs/ops.md#your-own-firebase-project).
 
-### With your own Firebase project
+## How it's built
 
-To run the platform on real services, copy `apps/web/.env.example` to `apps/web/.env.local`, fill it in, and use `npm run dev:web`. You need a Firebase project with Firestore and Authentication, a Google AI API key and a Gmail account with an app password. `docs/ops.md` ("Environment variables") says what each value is for.
+The repository holds two separate Next.js apps that share no code.
 
-### Checks
+| Folder         | What it is                              | Built with                                                        |
+| -------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| `apps/web`     | The platform, which students sign in to | Next.js, React, TypeScript, Tailwind CSS, Firebase, Google Gemini |
+| `apps/landing` | The marketing site                      | Next.js, React, TypeScript, Tailwind CSS                          |
 
-The full command list and the verification loop (lint, format, copy check, typecheck, tests, build) are in `CLAUDE.md`. CI runs the same loop.
-
-## Deployment and CI
-
-- **Deploys**: two Vercel projects, `asetta` (`apps/web`) and `asetta-landing` (`apps/landing`), both connected to this repository. A push to `main` deploys both to production; other branches get preview deployments with their own URLs. Details in `docs/ops.md`.
-- **CI**: GitHub Actions (`.github/workflows/ci.yml`) runs one job, `verify`, on every push to `main` and every pull request: install, the verification loop from `CLAUDE.md`, the Firestore rules suite, then a check that `npm run dev:local` starts and signs in. The build uses harmless placeholder Firebase values; real credentials stay in Vercel.
-- **Reminders**: a Vercel schedule (`apps/web/vercel.json`) calls `/api/cron/notifications` every 30 minutes, so reminders go out shortly after 9:30 in each user's time zone. A daily Vercel cron and GitHub Actions (`.github/workflows/reminders.yml`) are the backstops. Details in `docs/ops.md`.
-- **`main` is protected**: changes land through a pull request with the `verify` check passing.
+[CLAUDE.md](CLAUDE.md) has the layout, every command and the project's rules, and says what each of the other docs is for. [docs/ops.md](docs/ops.md) covers how Asetta is deployed and run.
 
 ## Contributing
 
-Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately ([SECURITY.md](SECURITY.md)).
+Issues and pull requests are welcome, from students and from anyone else. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a bug, suggest an idea or find something to work on, go to the [issues](https://github.com/P541M/asetta/issues).
+
+## Security
+
+Please report security problems privately, not in a public issue. [SECURITY.md](SECURITY.md) says how.
 
 ## License
 
@@ -87,9 +73,3 @@ Asetta's code is free software under the [GNU Affero General Public License, ver
 **The name and the logo are not included.** The license covers the code, not the Asetta name, the logo, the app icons (`apps/*/public/images/` except `product/`) or the link preview image (`apps/landing/public/og.png`). All rights to them are reserved. You can say that your project is based on Asetta, but a version you publish needs its own name, logo and icons.
 
 `.claude/skills/impeccable/` is third-party code under its own license (Apache-2.0, in that folder).
-
-## Let's connect
-
-[![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:videna.psalmeleazar@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pevidena/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/P541M)

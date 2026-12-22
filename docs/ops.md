@@ -50,6 +50,8 @@ The repo is public (`P541M/asetta`). What its settings do:
 
 - `main` takes changes only through a pull request with `verify` passing (the "Protect main" ruleset);
   nobody can force-push or delete it.
+- `verify` is the one CI job (`.github/workflows/ci.yml`). It runs on every pull request and on every
+  push to `main`.
 - Secret scanning and push protection stop a known kind of key from being pushed. Dependabot alerts
   list vulnerable dependencies, privately. Dependabot's own pull requests are off: "Dependencies and
   `npm audit`" says how updates are done.
@@ -203,6 +205,21 @@ secret out of Preview too.
   prerendering. It never contacts Firebase during a build.
 - The two apps' local `.env.local` files have held different Gmail accounts. Check which account
   each Vercel project uses before changing either (A26).
+
+### Your own Firebase project
+
+`npm run dev:local` needs no project. To run the platform on a real one of your own
+(`npm run dev:web`):
+
+1. In the Firebase console, create a project with a web app and a Firestore database, and turn on
+   Authentication with the Email/Password and Google providers.
+2. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the web app's config and a
+   service account key, which the API routes need. `GEMINI_API_KEY` and the Gmail account are
+   optional: without a key, uploads use the regex fallback and find less, and without the account no
+   email is sent.
+3. Publish the rules to your project, or the app can't read or write its data:
+   `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project <your project ID>` (run the
+   same tool with `login` first). Always pass `--project`: `.firebaserc` names Asetta's own.
 
 ## Firestore rules
 

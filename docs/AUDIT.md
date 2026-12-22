@@ -266,7 +266,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Fix:** count the legacy statuses with Submitted in one place (`constants/assessment.ts`), or migrate them, and type the stored status as possibly legacy.
 
 - [ ] **A148 · Retire the GitHub reminder backstop** · S · risk L · from A147 · two weeks after its deploy
-  - **Where:** `.github/workflows/reminders.yml`; the `CRON_SECRET` Actions secret; the mentions in `docs/ops.md`, `README.md`, both `CLAUDE.md` files and the comment in `pages/api/cron/notifications.ts`.
+  - **Where:** `.github/workflows/reminders.yml`; the `CRON_SECRET` Actions secret; the mentions in `docs/ops.md`, both `CLAUDE.md` files and the comment in `pages/api/cron/notifications.ts`.
   - **Problem:** since A147 a Vercel schedule sends the reminders. The workflow stays as a second backstop while the schedule (a Vercel beta) proves itself, but it starts only about 4 times a day and keeps a production secret in a public repo's Actions.
   - **Fix:** once `cronRuns` shows about 48 runs a day for two weeks, delete the workflow, then the secret. The daily Vercel cron stays as the backstop.
   - **Done when:** the workflow and the secret are gone and `cronRuns` still shows about 48 runs a day.

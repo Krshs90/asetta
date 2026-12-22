@@ -2100,3 +2100,11 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
 
 - **Done:** D12, the founder's call to fix it in the code. `remindersOn` in `apps/web/src/utils/userDoc.ts` needs `emailNotifications` and `hasConsentedToNotifications`, as `activePreferences` in the reminder run does, and both `notificationSettingsFromUserDoc` and `onboardingChoicesFromUserDoc` use it. Test first: five cases per zone, three of them failing before the fix.
 - **Checked:** the verification loop, page sizes unchanged. On `dev:local`, with the sample student set to the old state: the switch is off, live and after a reload, and opening Settings writes nothing; turning it on saves both fields, turning it off clears both; light on desktop, dark at 390px, no console errors.
+
+### 2026-12-21 · the founder's request: a README for visitors and contributors (`docs/readme`)
+
+- **Done:** the README, rewritten. It opens with the slogan, what Asetta does for a student, the links and a screenshot (light or dark, as the reader's theme), then the features, the setup, the two apps, contributing, security and the license. "Let's connect" is gone.
+- **What was wrong in the old one:** Motion in the marketing site's stack (it has no animation library); a "grades view" that is now each course's page; steps for your own Firebase project that left out the sign-in providers and the rules, and called Gemini and Gmail required; nothing about the average needed to reach a target. The bare domain sends `/` to the marketing site, so the app's link is `/register`.
+- **What moved:** the Firebase steps, corrected, and when CI runs, to `docs/ops.md`. Deploys, CI, reminders and the file list were already there and in `CLAUDE.md`, so they were cut.
+- **Checked against the code, no errors found:** `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `PRODUCT.md`, `AGENTS.md` and `.github/`. The README was rendered by GitHub's own Markdown service and looked at in light, dark and at 390px.
+- **Not checked:** the steps for your own Firebase project, on a real one.
