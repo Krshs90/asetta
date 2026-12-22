@@ -4,18 +4,14 @@ import {
   FieldValue,
   Timestamp,
   getFirestore,
+  type DocumentData,
+  type DocumentReference,
   type DocumentSnapshot,
   type Firestore,
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
 import { createReminderMailer, type ReminderMailer } from "./email";
-import {
-  MAX_SEND_ATTEMPTS,
-  USERS_AT_ONCE,
-  claimDecision,
-  cronRunId,
-  type ClaimDecision,
-} from "./reminderCron";
+import { MAX_SEND_ATTEMPTS, USERS_AT_ONCE, claimDecision, cronRunId } from "./reminderCron";
 import {
   dueReminders,
   nextReminderRun,
@@ -53,9 +49,10 @@ export interface CronRunSummary {
   scheduled: number | null;
   /** Users whose `nextReminderAt` had come. */
   users: number;
+  /** Emails that went out: at most one per user, whatever number of assessments it lists. */
   sent: number;
   failed: number;
-  /** Reminders left for the next run because the email login failed; no try was counted. */
+  /** Emails left for the next run because the email login failed; no try was counted. */
   held: number;
   userErrors: number;
   /** The message of the error that stopped the run, or null when it ran to the end. */
@@ -119,14 +116,14 @@ export async function checkAndSendNotifications(now: Date = new Date()): Promise
     const dueUsers = await firestore.collection("users").where("nextReminderAt", "<=", now).get();
     devLog(`Reminder cron: ${dueUsers.size} users due at ${now.toISOString()}`);
 
-    // A few users at a time; each user's reminders still go out one after another.
+    // A few users at a time
     await mapWithConcurrency(dueUsers.docs, USERS_AT_ONCE, async (userDoc) => {
       users++;
       try {
-        const result = await processUser(firestore, auth, mailer, userDoc, now);
-        sent += result.sent;
-        failed += result.failed;
-        held += result.held;
+        const status = await processUser(firestore, auth, mailer, userDoc, now);
+        if (status === "sent") sent++;
+        if (status === "failed") failed++;
+        if (status === "held") held++;
       } catch (userError) {
         // nextReminderAt wasn't advanced, so the next run tries this user again.
         console.error("Reminder cron: could not process a user", {
@@ -236,18 +233,20 @@ async function scheduleUnscheduledUsers(db: Firestore, now: Date): Promise<numbe
   return unscheduledCount;
 }
 
-/** Sends one user's due reminders, then moves their `nextReminderAt` on. */
+/** What became of one user's reminder email; "skipped" when there was nothing to send. */
+type EmailStatus = "sent" | "failed" | "held" | "skipped";
+
+/** Sends one user's due reminders in one email, then moves their `nextReminderAt` on. */
 async function processUser(
   db: Firestore,
   auth: Auth,
   mailer: ReminderMailer,
   userDoc: QueryDocumentSnapshot,
   now: Date,
-): Promise<{ sent: number; failed: number; held: number }> {
+): Promise<EmailStatus> {
   const userData = userDoc.data();
   const timeZone = resolveTimeZone(userData.timeZone);
-  const result = { sent: 0, failed: 0, held: 0 };
-  let retryPending = false;
+  let outcome: { status: EmailStatus; retry: boolean } = { status: "skipped", retry: false };
 
   const preferences = activePreferences(userDoc.id, userData);
   if (preferences) {
@@ -255,39 +254,27 @@ async function processUser(
       userDoc,
       reminderDueDates(timeZone, now, preferences.notificationDaysBefore),
     );
-    const reminders = dueReminders({
-      assessments,
-      settings: {
-        daysBefore: preferences.notificationDaysBefore,
-        notifySubmitted: preferences.notifySubmittedAssessments,
-      },
-      timeZone,
+    outcome = await sendReminders(db, mailer, {
+      uid: userDoc.id,
+      getRecipient: () =>
+        reminderAddress(auth, userDoc.id, preferences.email, userData.verifiedEmail),
+      reminders: dueReminders({
+        assessments,
+        settings: {
+          daysBefore: preferences.notificationDaysBefore,
+          notifySubmitted: preferences.notifySubmittedAssessments,
+        },
+        timeZone,
+        now,
+      }),
+      names,
       now,
     });
-
-    // Looked up once, and only when a reminder is about to be claimed
-    let recipient: Promise<string | null> | undefined;
-    const getRecipient = () =>
-      (recipient ??= reminderAddress(auth, userDoc.id, preferences.email, userData.verifiedEmail));
-
-    for (const reminder of reminders) {
-      const outcome = await sendReminder(db, mailer, {
-        uid: userDoc.id,
-        getRecipient,
-        reminder,
-        names: names.get(reminder.assessmentId)!,
-        now,
-      });
-      if (outcome.status === "sent") result.sent++;
-      if (outcome.status === "failed") result.failed++;
-      if (outcome.status === "held") result.held++;
-      if (outcome.retry) retryPending = true;
-    }
   }
 
   // A user with reminders off is still moved on, so they aren't read again until tomorrow.
-  await userDoc.ref.update({ nextReminderAt: nextReminderRun(timeZone, now, retryPending) });
-  return result;
+  await userDoc.ref.update({ nextReminderAt: nextReminderRun(timeZone, now, outcome.retry) });
+  return outcome.status;
 }
 
 /** The user's reminder settings, or null when they get no reminders. */
@@ -388,48 +375,78 @@ async function readAssessments(
 const toDate = (value: unknown): Date | null =>
   value instanceof Timestamp ? value.toDate() : value instanceof Date ? value : null;
 
+interface ReminderWithRecord {
+  reminder: DueReminder;
+  ref: DocumentReference;
+}
+
 /**
- * Claims, sends and records one reminder. `retry` says whether this user needs another look
- * before tomorrow: a failed send with attempts left, one another run is busy with, or one held
- * because the email login failed.
+ * Which of these reminders this run may send now, by their records. `retry`: another one still
+ * waits for its next try, or another run is busy with it.
  */
-export async function sendReminder(
+async function readClaims(
+  source: { getAll(...refs: DocumentReference[]): Promise<DocumentSnapshot[]> },
+  reminders: ReminderWithRecord[],
+  now: Date,
+) {
+  const claims: (ReminderWithRecord & { attempt: number })[] = [];
+  let retry = false;
+  const snapshots = await source.getAll(...reminders.map(({ ref }) => ref));
+  snapshots.forEach((snapshot, index) => {
+    const decision = claimDecision(
+      snapshot.exists
+        ? {
+            status: snapshot.get("status"),
+            attempts: snapshot.get("attempts"),
+            lastAttemptAt: toDate(snapshot.get("lastAttemptAt")),
+          }
+        : undefined,
+      now,
+    );
+    if (decision.claim) claims.push({ ...reminders[index], attempt: decision.attempt });
+    else if (decision.reason === "waiting" || decision.reason === "sending") retry = true;
+  });
+  return { claims, retry };
+}
+
+/**
+ * Claims, sends and records one user's reminders: one email lists every one that hasn't gone
+ * out, and each keeps its own record, so what was sent is never repeated. `retry` says whether
+ * this user needs another look before tomorrow: a failed send with attempts left, a reminder
+ * another run is busy with, or reminders held because the email login failed.
+ */
+export async function sendReminders(
   db: Firestore,
   mailer: ReminderMailer,
   {
     uid,
     getRecipient,
-    reminder,
+    reminders,
     names,
     now,
   }: {
     uid: string;
+    /** Asked only when there is something to send. */
     getRecipient: () => Promise<string | null>;
-    reminder: DueReminder;
-    names: AssessmentNames;
+    reminders: DueReminder[];
+    /** By assessment ID. */
+    names: Map<string, AssessmentNames>;
     now: Date;
   },
-): Promise<{ status: "sent" | "failed" | "skipped" | "held"; retry: boolean }> {
-  const notifications = db.collection("notifications");
-  const { assessmentId } = reminder;
-  const recordRef = notifications.doc(reminderRecordId(uid, reminder));
-  const toRecord = (snapshot: DocumentSnapshot) =>
-    snapshot.exists
-      ? {
-          status: snapshot.get("status"),
-          attempts: snapshot.get("attempts"),
-          lastAttemptAt: toDate(snapshot.get("lastAttemptAt")),
-        }
-      : undefined;
-  const skipped = (decision: ClaimDecision) => ({
-    status: "skipped" as const,
-    retry: !decision.claim && (decision.reason === "waiting" || decision.reason === "sending"),
-  });
+): Promise<{ status: EmailStatus; retry: boolean }> {
+  if (reminders.length === 0) return { status: "skipped", retry: false };
 
-  // A sent reminder stays due for the catch-up days; settle it with one read, no transaction.
-  const existing = await recordRef.get();
-  const precheck = claimDecision(toRecord(existing), now);
-  if (!precheck.claim) return skipped(precheck);
+  // A sent reminder stays due for the catch-up days; settle those with one read, no transaction.
+  const notifications = db.collection("notifications");
+  const unsent = await readClaims(
+    db,
+    reminders.map((reminder) => ({
+      reminder,
+      ref: notifications.doc(reminderRecordId(uid, reminder)),
+    })),
+    now,
+  );
+  if (unsent.claims.length === 0) return { status: "skipped", retry: unsent.retry };
 
   const recipient = await getRecipient();
   if (!recipient) {
@@ -440,67 +457,83 @@ export async function sendReminder(
   // Before the claim, which counts a try
   if (!(await mailer.canSend())) return { status: "held", retry: true };
 
-  // Claim the send before sending: the transaction lets only one run move the record to
+  // Claim the reminders before sending: the transaction lets only one run move a record to
   // "sending", so overlapping runs (the schedule and a backstop) can't both send it.
-  const decision: ClaimDecision = await db.runTransaction(async (transaction) => {
-    const claim = claimDecision(toRecord(await transaction.get(recordRef)), now);
-    if (claim.claim) {
+  const claimed = await db.runTransaction(async (transaction) => {
+    const current = await readClaims(transaction, unsent.claims, now);
+    for (const { reminder, ref, attempt } of current.claims) {
       transaction.set(
-        recordRef,
+        ref,
         {
           userId: uid,
-          assessmentId,
-          assessmentTitle: names.assessmentTitle,
-          courseName: names.courseName,
+          assessmentId: reminder.assessmentId,
+          ...names.get(reminder.assessmentId)!,
           targetDay: reminder.targetDay,
           daysUntilDue: reminder.daysUntilDue,
           status: "sending",
-          attempts: claim.attempt,
+          attempts: attempt,
           lastAttemptAt: now,
         },
         { merge: true },
       );
     }
-    return claim;
+    return current;
   });
-  if (!decision.claim) return skipped(decision);
+  const { claims } = claimed;
+  const retry = unsent.retry || claimed.retry;
+  if (claims.length === 0) return { status: "skipped", retry };
+
+  // In one batch, so the reminders of one email never end up with different outcomes
+  const record = async (outcome: DocumentData) => {
+    const batch = db.batch();
+    for (const { ref } of claims) batch.update(ref, outcome);
+    await batch.commit();
+  };
 
   try {
-    await mailer.send(recipient, {
-      ...names,
-      dueDate: reminder.dueDate,
-      dueTime: reminder.dueTime,
-      daysUntilDue: reminder.daysUntilDue,
-    });
+    await mailer.send(
+      recipient,
+      claims.map(({ reminder }) => ({
+        ...names.get(reminder.assessmentId)!,
+        dueDate: reminder.dueDate,
+        dueTime: reminder.dueTime,
+        daysUntilDue: reminder.daysUntilDue,
+      })),
+    );
   } catch (emailError) {
     // Log the codes only: nodemailer's messages can contain the recipient address.
-    // The full message goes into the record (a server-only collection).
+    // The full message goes into the records (a server-only collection).
     const { code, responseCode } = (emailError ?? {}) as { code?: string; responseCode?: number };
     console.error("Reminder cron: send failed", {
       uid,
-      assessmentId,
-      attempt: decision.attempt,
+      reminders: claims.map(({ reminder, attempt }) => ({
+        assessmentId: reminder.assessmentId,
+        attempt,
+      })),
       code,
       responseCode,
     });
-    await recordRef.update({
+    await record({
       status: "failed",
       error: emailError instanceof Error ? emailError.message : String(emailError),
     });
-    return { status: "failed", retry: decision.attempt < MAX_SEND_ATTEMPTS };
+    return {
+      status: "failed",
+      retry: retry || claims.some(({ attempt }) => attempt < MAX_SEND_ATTEMPTS),
+    };
   }
 
   try {
-    await recordRef.update({ status: "sent", sentAt: now, error: FieldValue.delete() });
+    await record({ status: "sent", sentAt: now, error: FieldValue.delete() });
   } catch (recordError) {
-    // The email went out; the claim stays "sending", and is only retried once its lease is up.
+    // The email went out; the claims stay "sending", and are only retried once their lease is up.
     console.error("Reminder cron: sent, but could not record it", {
       uid,
-      assessmentId,
+      assessmentIds: claims.map(({ reminder }) => reminder.assessmentId),
       error: recordError,
     });
   }
-  return { status: "sent", retry: false };
+  return { status: "sent", retry };
 }
 
 /**

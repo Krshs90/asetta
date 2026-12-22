@@ -182,6 +182,16 @@ describe("dueReminders", () => {
     );
   });
 
+  it("lists the soonest first", () => {
+    // Oct 12, 09:35 EDT, with the reminder for Oct 14 still to catch up
+    const reminders = run("America/Toronto", utc(10, 12, 13, 35), [
+      assessment({ id: "evening", dueTime: "23:59" }),
+      assessment({ id: "late", dueDate: "2026-10-14", dueTime: "12:00" }),
+      assessment({ id: "morning", dueTime: "9:00" }),
+    ]);
+    expect(ids(reminders)).toEqual(["late", "morning", "evening"]);
+  });
+
   describe("DST (2026)", () => {
     it("Mar 8, spring forward in Toronto: nothing at 09:29 EDT", () => {
       expect(

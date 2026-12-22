@@ -83,7 +83,7 @@ function zonedInstant(day: string, hours: number, minutes: number, timeZone: str
 const reminderSlot = (day: string, timeZone: string): Date =>
   zonedInstant(day, REMINDER_HOURS, REMINDER_MINUTES, timeZone);
 
-/** The reminders a run at `now` should send for one user (records not yet checked). */
+/** The reminders a run at `now` should send for one user, soonest due first (records not yet checked). */
 export function dueReminders({
   assessments,
   settings,
@@ -123,7 +123,8 @@ export function dueReminders({
       dueTime,
     });
   }
-  return reminders;
+  const dueAt = ({ dueDate, dueTime }: DueReminder) => `${dueDate} ${dueTime}`;
+  return reminders.sort((a, b) => dueAt(a).localeCompare(dueAt(b)));
 }
 
 /**
