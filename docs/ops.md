@@ -1,8 +1,9 @@
 # Operations
 
 How Asetta is deployed and run: the Vercel projects, the reminder cron, environment variables,
-Firestore rules, the dependency audit policy, and the gotchas of this repo and the Windows dev
-machine. Planned changes live in `docs/AUDIT.md`; this file describes what is true today.
+Firestore rules, the dependency audit policy, the baseline numbers, and the gotchas of this repo and
+the Windows dev machine. Planned changes live in the
+[issues](https://github.com/P541M/asetta/issues); this file describes what is true today.
 
 ## Vercel
 
@@ -33,8 +34,8 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
     it is under Settings, Functions, Fluid Compute in the dashboard.
   - A `maxDuration` in `vercel.json` overrides the default in both directions: the cron's old
     `10` held it to 10 seconds.
-  - `vercel.json` has no `memory` or `version` (both removed in A3). With Fluid compute, memory
-    can't be set there (Hobby is fixed at 2 GB and 1 vCPU), and `version` is a retired property.
+  - `vercel.json` has no `memory` or `version`. With Fluid compute, memory can't be set there
+    (Hobby is fixed at 2 GB and 1 vCPU), and `version` is a retired property.
 - The cron route has no `regions` config on purpose: it was never a valid key for Pages Router
   API routes, so the function runs in the project's default region. Pin a region in the Vercel
   project settings if that is ever needed.
@@ -62,7 +63,7 @@ The repo is public (`P541M/asetta`). What its settings do:
 
 ## Reminder cron
 
-- Reminders go out at 9:30 in each user's own time zone (D4). One trigger and two backstops call
+- Reminders go out at 9:30 in each user's own time zone. One trigger and two backstops call
   `GET /api/cron/notifications` with `Authorization: Bearer <CRON_SECRET>`:
   - **The Vercel schedule** (`reminders` under `schedules` in `apps/web/vercel.json`) at :00 and
     :30 past every hour (UTC). Vercel starts each run within 15 minutes, so reminders go out
@@ -89,40 +90,43 @@ The repo is public (`P541M/asetta`). What its settings do:
   - The client writes `timeZone` at sign-in when it is missing or has changed, and sets
     `nextReminderAt` to the server's now with it, and again when it saves notification settings
     or finishes onboarding, so the change applies at the next run.
-  - The first run of each UTC day sets `nextReminderAt` to now on every user without one (on the
-    first run after A8, every user), because Firestore can't query a missing field. Two counts
-    in one read-only transaction (all users, and users whose `nextReminderAt` is a timestamp;
-    one read per 1,000 users each) decide first whether anyone lacks it; only then is every user
-    doc read (A19). Every user doc gets the field when it is created, so normally nobody does.
+  - The first run of each UTC day sets `nextReminderAt` to now on every user without one, because
+    Firestore can't query a missing field. Two counts in one read-only transaction (all users, and
+    users whose `nextReminderAt` is a timestamp; one read per 1,000 users each) decide first whether
+    anyone lacks it; only then is every user doc read. Every user doc gets the field when it is
+    created, so normally nobody does.
   - Every run reads only the users whose `nextReminderAt` has come, sends their due reminders,
     and moves `nextReminderAt` to their next 9:30, or about 20 minutes on while a failed send
     waits to retry. A user with reminders off is moved on too. Calling the route twice in a row
     sends nothing new.
-  - **Throughput (A19):** a run handles 10 due users at once (`USERS_AT_ONCE` in
+  - **Throughput:** a run handles 10 due users at once (`USERS_AT_ONCE` in
     `lib/reminderCron.ts`); one user's reminders still go out one after another. For each user
     it lists the semesters, then reads, from every semester at once, only the assessments due in
     the range a reminder can come from (`reminderDueDates`: the reminder day is today or one of
     the 2 catch-up days) and only the fields a reminder uses. The run's emails share a pool of 3
     Gmail connections (`createReminderMailer` in `lib/email.ts`), closed when the run ends, and
     the Gmail login is verified once, before the first send (again only after a failed check).
-    A run's time grows with the users due in it, not with the user count; B15's measurements
-    are in the B15 session log (`docs/AUDIT-archive.md`).
+    A run's time grows with the users due in it, not with the user count (measurements:
+    "Baseline").
   - A reminder belongs to a target day, N calendar days before the due date. From 9:30 that day
     in the user's zone, runs send it until it has gone out, up to 2 days late, so a missed run
     catches up. Never for an assessment that is already due, needs review, is Missed, or is
     Submitted when the user opted out. "Due in N days" counts calendar days in the user's zone.
-- **Where a reminder goes** (A17): to the user doc's `email` when it is the account's sign-in
+- **Gmail sends the reminders,** and caps an account at roughly 500 emails a day. That is enough for
+  now. When a day's `sent` in `cronRuns` gets near the cap, move to an email provider.
+- **Where a reminder goes:** to the user doc's `email` when it is the account's sign-in
   email or equals `verifiedEmail`, the address the student confirmed through the emailed link;
   otherwise to the sign-in email (looked up in Firebase Auth when a send is about to be claimed).
   A user with neither gets nothing. The link: `POST /api/notification-email/verify` emails it for
   the saved address (24 hours, at most one a minute and 5 a UTC day, the hash in
   `emailVerifications/{uid}`); `/confirm-email` POSTs `/api/notification-email/confirm` from a
   button. Links use `NEXT_PUBLIC_APP_URL`.
-- **Addresses saved before A17 count as confirmed** (D11): the first run after the D11 deploy sets
-  `verifiedEmail` to each user's saved address (valid, and no `verifiedEmail` yet), once. The
+- **Addresses saved before confirm links existed count as confirmed:** a one-time step in the run sets
+  `verifiedEmail` to each user's saved address (valid, and no `verifiedEmail` yet). The
   marker `migrations/d11-existing-addresses` records `startedAt`, `finishedAt`, `users` and
   `confirmed`; a marker without `finishedAt` means a run died during the step: delete it and the
-  next run redoes it (users already confirmed are skipped). A64 removes the step.
+  next run redoes it (users already confirmed are skipped).
+  [#78](https://github.com/P541M/asetta/issues/78) removes the step.
 - **Records:** `notifications/{uid}_{assessmentId}_{targetDay}`. A run claims a reminder in a
   transaction (status `sending`, with `attempts` and `lastAttemptAt`) before sending, then marks
   it `sent` or `failed` (with the error message). Only `sent` blocks it for good, so overlapping
@@ -150,16 +154,16 @@ The repo is public (`P541M/asetta`). What its settings do:
 
 ## Limits
 
-- **Uploads (A18):** each account can upload 20 files per UTC day (D5). The count is
+- **Uploads:** each account can upload 20 files per UTC day. The count is
   `uploadUsage/{uid}_{YYYY-MM-DD}` (`files`, server-only). The upload route claims a request's
   files in a transaction, all or none, before any extraction, and refunds the files extraction
   never ran on (an unreadable PDF, or Gemini refusing for its own quota or rate limit). Over the
   limit it answers 429 with `quotaType: "user"`, and the app shows its limit dialog. To give a
   student their uploads back today, lower `files` or delete the doc in the Firestore console.
   Logged failure: `Upload: could not return unused files to the daily limit` (uid, error).
-- **Contact form (A20):** a hidden honeypot field, then 5 sends per IP per hour, held in the
+- **Contact form:** a hidden honeypot field, then 5 sends per IP per hour, held in the
   function instance's memory (`apps/landing/src/lib/rateLimit.ts`). A cold start or another
-  instance starts from zero, so it slows one client in a loop; it is not a hard cap (A71). The IP
+  instance starts from zero, so it slows one client in a loop; it is not a hard cap. The IP
   comes from `x-forwarded-for`, which Vercel sets to the client's address and doesn't let a
   client supply; anywhere else that header can be spoofed.
 
@@ -197,14 +201,14 @@ secret out of Preview too.
 | Variable                        | Used by                | Notes                                                                       |
 | ------------------------------- | ---------------------- | --------------------------------------------------------------------------- |
 | `EMAIL_USER`                    | `pages/api/contact.ts` | Gmail account for the contact form; mail goes to `CONTACT_EMAIL` in `lib/site.ts`. |
-| `EMAIL_PASS`                    | `pages/api/contact.ts` | Gmail app password; web calls the same kind of value `EMAIL_APP_PASSWORD` (A26). |
+| `EMAIL_PASS`                    | `pages/api/contact.ts` | Gmail app password; web calls the same kind of value `EMAIL_APP_PASSWORD`. |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `pages/_app.tsx`       | Optional. GA4 loads only when it is set.                                    |
 
 - CI sets placeholder values for the six `NEXT_PUBLIC_FIREBASE_*` variables only
   (`.github/workflows/ci.yml`), because `next build` initializes the Firebase client SDK while
   prerendering. It never contacts Firebase during a build.
 - The two apps' local `.env.local` files have held different Gmail accounts. Check which account
-  each Vercel project uses before changing either (A26).
+  each Vercel project uses before changing either.
 
 ### Your own Firebase project
 
@@ -231,9 +235,9 @@ secret out of Preview too.
 - The live rules do what `firestore.rules` does (read on 2026-12-19: the same but for comments
   reworded since). After any deploy, check the console matches the file.
 - **Deploy order when rules and app change together:** the app first, then the rules. Rules that
-  refuse a write the old app still makes break it until the deploy lands (B12's rules refuse the
-  old edit row, which wrote the doc's `id`); a tab still open on the old bundle keeps failing
-  until it reloads.
+  refuse a write the old app still makes break it until the deploy lands (an old edit that
+  also writes a field the new rules don't list, for example); a tab still open on the old bundle
+  keeps failing until it reloads.
 - **What the rules allow:** each client collection (the user doc, semesters, assessments,
   `coursePreferences`) lists the keys a client may write, with a type and a size cap for each. A
   create checks every key; an update checks only the keys it adds or changes, so a key an older
@@ -241,7 +245,7 @@ secret out of Preview too.
   the client writes needs a rules change and a case in the rules suite.
 - `welcomeEmails/{uid}`, `cronRuns/{date}`, `notifications/{id}` (the reminder records),
   `emailVerifications/{uid}` (the confirm link for a notification address), `migrations/{id}`
-  (one-time steps, such as D11's) and `uploadUsage/{uid}_{day}` (the daily upload count, A18) are
+  (the markers of one-time steps) and `uploadUsage/{uid}_{day}` (the daily upload count) are
   server-only: no rule matches them, so clients are denied. So is `verifiedEmail` on the user doc: it isn't in the
   user doc's list (a client may only remove it, which sends its reminders to the account email).
 - **The rules suite:** `npm run test:rules` (from the root) starts the Firestore emulator with
@@ -279,7 +283,8 @@ goes with it.
   can walk through each zone's 9:30.
 - **Ports:** 3000, 9099 (Auth) and 8080 (Firestore), from `firebase.json`. `npm run test:rules` uses
   8080 too, so stop one before starting the other. On Windows the rules suite can leave its
-  emulator running (A155): `curl -X POST http://127.0.0.1:8080/shutdown` stops it.
+  emulator running ([#66](https://github.com/P541M/asetta/issues/66)):
+  `curl -X POST http://127.0.0.1:8080/shutdown` stops it.
 - `npx` runs firebase-tools at a pinned version, because it isn't a dependency: 14 and later need the
   emulators' newer Java.
 
@@ -388,17 +393,22 @@ the captures when the platform's screens change. They come from the dev build on
 **Audit policy:**
 
 - Measure with `npm audit --omit=dev` from the repo root (production dependencies) and record
-  the numbers in the Baseline of `docs/AUDIT.md`.
-- Fix with `npm audit fix`, never `--force`. A major upgrade is its own commit (its own PR in
-  A25), smoke-tested.
-- Every high that stays gets a written reason in the session log. Today's accepted highs and why
-  they don't apply are in the Dependabot session log of 2026-12-21 (`docs/AUDIT-archive.md`): the
-  `@grpc/grpc-js` chain under the firebase client SDK (clears with firebase 13.5, A25) and the
-  `postcss` that web's Next 15 pins (clears with Next 16, A25).
+  the numbers under "Baseline".
+- Fix with `npm audit fix`, never `--force`. A major upgrade is its own pull request,
+  smoke-tested ([#74](https://github.com/P541M/asetta/issues/74) lists the ones to do).
+- Every high that stays gets a written reason here. Today's:
+  - `@grpc/grpc-js` 1.9.16, under the firebase client SDK (GHSA-m9gg-hp2v-232j; npm counts it four
+    times). It is about a gRPC server trusting client certificates. Asetta runs no gRPC server, and the
+    browser talks to Firestore over WebChannel. Clears with firebase 13.5.
+  - `postcss` 8.4.31, which web's Next 15 pins exactly (GHSA-r28c-9q8g-f849, GHSA-6g55-p6wh-862q).
+    Both read files through a `sourceMappingURL` in the CSS being compiled, and a build compiles only
+    our own CSS. Clears with Next 16.
+  - The lower alerts still open are on the same two packages and clear with them.
 - Dependabot's list is `gh api "repos/P541M/asetta/dependabot/alerts?per_page=100"`. It counts each
   advisory once per manifest, so its total is higher than npm's; an alert closes when the fixed
   lockfile reaches `main`.
-- CI has no audit step yet (A28).
+- CI has no audit step yet: it would fail until those two are gone
+  ([#74](https://github.com/P541M/asetta/issues/74)).
 
 **npm workspaces (npm 10.9):**
 
@@ -442,7 +452,7 @@ the captures when the platform's screens change. They come from the dev build on
   `react`/`react-dom` (and `@types/react`) version, because hoisted packages resolve React from
   the root.
 
-**Pins to know:**
+**Pins to know** (the upgrades that would lift some of them are in [#74](https://github.com/P541M/asetta/issues/74)):
 
 - Web `next` and `eslint-config-next` are exact pins (`15.5.31`). Move them together.
 - The landing's `next`, `eslint-config-next` and `@next/third-parties` are `^16.5.3`. Move them
@@ -462,16 +472,39 @@ the captures when the platform's screens change. They come from the dev build on
   Vitest 4.1 accepts Vite 6 to 8, but npm 10.9 crashes resolving Vite 8: its optional
   `@vitejs/devtools` peer brings in `@vitejs/devtools-vitest`, which peers back on `vitest`. Vite 7
   and 8 also want `@types/node` `^20.19`, and npm then hoists a `@types/node` 26 to the root
-  above web's 20.17. Revisit with web's `@types/node` move (A25).
+  above web's 20.17. Revisit with web's `@types/node` move.
 - Web's `vitest` is `^4.1.12`, not 5: Vitest 5 declares `@types/node` `^22 || >=24` as a peer and
-  web is on `^20` (A25).
+  web is on `^20`.
 - `next lint` is deprecated in Next 15.5 and removed in 16; the codemod to the ESLint CLI is part
-  of web's Next 16 move (A25). The landing already lints with `eslint .`.
+  of web's Next 16 move. The landing already lints with `eslint .`.
 - Next 16's `next dev` writes an `AGENTS.md` into the app unless `next.config.ts` sets both
   `agentRules: false` and, since 16.5, `experimental.agentUpgrade: false` (which also stops a dev
-  server or build that an agent runs from halting on an upgrade notice). The landing sets both (D8);
-  web needs the same after its Next 16 move (A25). The repo's agent rules are the root `CLAUDE.md`,
+  server or build that an agent runs from halting on an upgrade notice). The landing sets both;
+  web needs the same after its Next 16 move. The repo's agent rules are the root `CLAUDE.md`,
   with a root `AGENTS.md` pointing there.
+
+## Baseline
+
+The latest numbers to compare a change against. Update the ones a change moves.
+
+- **Page sizes** (`npm run build`, `apps/web`, Next 15.5.31, 2026-12-21): First Load JS shared by every
+  page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404`
+  158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route
+  included), `/settings` 280, `/onboarding` 271. A dashboard fetches the other tabs after first paint
+  and the semester drag list when its menu opens.
+- **Tests** (2026-12-21): 46 suites, 1,190 tests in each of the two time zones (2,380 in all). The rules
+  suite has 47 cases.
+- **`npm audit --omit=dev`** (2026-12-21): 6 vulnerabilities (5 high, 1 moderate), and the same 6 with
+  dev dependencies. Dependabot: 6 open alerts (3 high, 2 medium, 1 low). "Dependencies and `npm audit`"
+  says why each stays.
+- **A reminder run** (made-up users on the emulators, 25 ms added to each Firestore call for the network,
+  Gmail's time not included). The route is stopped at 300 seconds.
+  - A day's first run with nobody due reads 4 docs at 10 to 500 users, and 6 at 2,000.
+  - 300 of 500 users due: 13.3 seconds, 3,514 reads. 1,200 of 2,000 due: 70.7 seconds, 14,051 reads.
+  - The same 60 users due cost 700 reads whether there are 100, 500 or 2,000 users.
+- **Firestore reads in the browser** (the emulator's rule coverage): a dashboard load reads the user doc
+  once and writes nothing; a day's first load also writes `lastLogin` once. "Counting reads" under
+  "Testing on the emulators" says how to measure both kinds.
 
 ## The Windows dev machine
 
