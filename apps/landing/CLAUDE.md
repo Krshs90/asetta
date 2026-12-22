@@ -8,7 +8,7 @@ The marketing site for Asetta, a free academic planner for students: assessment 
 
 ## Stack
 
-- **Framework**: Next.js 16 (Pages Router, Turbopack) with React 19. `next`, `eslint-config-next` and `@next/third-parties` stay on `~16.3.8`, because 16.4.0 breaks dev (`docs/ops.md`, "Pins to know"). `agentRules: false` in `next.config.ts` stops `next dev` writing an `AGENTS.md`; the agent rules are the root `CLAUDE.md`.
+- **Framework**: Next.js 16 (Pages Router, Turbopack) with React 19. `next`, `eslint-config-next` and `@next/third-parties` move together. `agentRules` and `experimental.agentUpgrade`, both `false` in `next.config.ts`, stop `next dev` writing an `AGENTS.md`; the agent rules are the root `CLAUDE.md`.
 - **Language**: TypeScript (strict mode)
 - **Styling**: Tailwind CSS v4, CSS-first config via `@theme` in `src/styles/globals.css` (there is **no** `tailwind.config.ts`)
 - **Motion**: CSS only (no animation library); see "Motion" below. Smooth scrolling is Lenis (`lib/smoothScroll.ts`)

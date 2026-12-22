@@ -40,8 +40,9 @@ machine. Planned changes live in `docs/AUDIT.md`; this file describes what is tr
   project settings if that is ever needed.
 
 **Never authorize a fork's preview.** Vercel asks before it builds a pull request from a fork (Git
-Fork Protection, on by default). The preview would run that code with the project's environment
-variables. CI checks forks without any secrets.
+Fork Protection, on for both projects). A preview doesn't get the secrets ("Environment variables"),
+but it would still run a stranger's code on our account, at our URLs. CI checks forks without any
+secrets.
 
 ## GitHub
 
@@ -114,7 +115,7 @@ The repo is public (`P541M/asetta`). What its settings do:
   A user with neither gets nothing. The link: `POST /api/notification-email/verify` emails it for
   the saved address (24 hours, at most one a minute and 5 a UTC day, the hash in
   `emailVerifications/{uid}`); `/confirm-email` POSTs `/api/notification-email/confirm` from a
-  button. Links use `NEXT_PUBLIC_APP_URL`, so one sent from a preview points at production.
+  button. Links use `NEXT_PUBLIC_APP_URL`.
 - **Addresses saved before A17 count as confirmed** (D11): the first run after the D11 deploy sets
   `verifiedEmail` to each user's saved address (valid, and no `verifiedEmail` yet), once. The
   marker `migrations/d11-existing-addresses` records `startedAt`, `finishedAt`, `users` and
@@ -166,6 +167,11 @@ Each app reads its own `.env.local` locally (copy its `.env.example`); productio
 matching Vercel project. Never commit real values. `npm run dev:local` needs none ("Testing on the
 emulators"). A new platform variable goes in this table, in `apps/web/.env.example` and in
 `apps/web/scripts/local-env.mjs`; a test fails if the last one misses it.
+
+**Set for Production only:** `FIREBASE_SERVICE_ACCOUNT`, `EMAIL_APP_PASSWORD`, `GEMINI_API_KEY` and
+`CRON_SECRET` (`asetta`), and `EMAIL_PASS` (`asetta-landing`). So uploads, emails, account deletion
+and the contact form don't work in a preview; test the platform's on `npm run dev:local`. Keep a new
+secret out of Preview too.
 
 **`apps/web`** (Vercel project `asetta`):
 
@@ -367,9 +373,12 @@ the captures when the platform's screens change. They come from the dev build on
 - Fix with `npm audit fix`, never `--force`. A major upgrade is its own commit (its own PR in
   A25), smoke-tested.
 - Every high that stays gets a written reason in the session log. Today's accepted highs and why
-  they don't apply are in the B2 session log (`docs/AUDIT-archive.md`): the `@grpc/grpc-js` chain under the firebase
-  client SDK (no firebase release lifts it) and the `postcss` that web's Next 15 pins (clears
-  with Next 16, A25).
+  they don't apply are in the Dependabot session log of 2026-12-21 (`docs/AUDIT-archive.md`): the
+  `@grpc/grpc-js` chain under the firebase client SDK (clears with firebase 13.5, A25) and the
+  `postcss` that web's Next 15 pins (clears with Next 16, A25).
+- Dependabot's list is `gh api "repos/P541M/asetta/dependabot/alerts?per_page=100"`. It counts each
+  advisory once per manifest, so its total is higher than npm's; an alert closes when the fixed
+  lockfile reaches `main`.
 - CI has no audit step yet (A28).
 
 **npm workspaces (npm 10.9):**
@@ -386,10 +395,18 @@ the captures when the platform's screens change. They come from the dev build on
   - What works: name the version, `npm install <pkg>@<range> -w <app>`, then check
     `npm ls --all`. If the lockfile is stuck, delete that package's entries from
     `package-lock.json` and its folder under `node_modules`, then `npm install`.
+  - The same happens after editing a range in `package.json` by hand, and `npm install` still says
+    "up to date". Deleting the entries in a scratch folder that holds only the three `package.json`
+    files and the lockfile, running `npm install --package-lock-only` there and copying the lockfile
+    back avoids touching `node_modules`.
+  - `npm audit fix` stops with `ERESOLVE` when a fix for `next` is outside its range. Move the Next
+    pins first, then run it.
 - Check the tree with `npm ls --all`. Plain `npm ls` checks top-level dependencies only and
   reports an invalid nested package as valid.
 - npm 10.9 crashes with `Cannot read properties of null (reading 'edgesOut')` when peer
-  dependencies form a loop (Vite 8 and `vitest`, see "Pins to know"). `npm install --dry-run`
+  dependencies form a loop (Vite 8 and `vitest`, see "Pins to know"), and on
+  `npm install vitest@<version> -w apps/web` even with Vite 6: change the range by hand and delete the
+  `vitest` and `@vitest/*` lockfile entries instead. `npm install --dry-run`
   reproduces it without touching anything, and the debug log's `placeDep` lines show which
   package pulled the loop in.
 - Deleting a nested package folder by hand can leave a stale shim in `node_modules/.bin`
@@ -402,10 +419,9 @@ the captures when the platform's screens change. They come from the dev build on
 
 **Pins to know:**
 
-- Web `next` and `eslint-config-next` are exact pins (`15.5.27`). Move them together.
-- The landing's `next`, `eslint-config-next` and `@next/third-parties` are `~16.3.8` on purpose:
-  Next 16.4.0 breaks Pages Router dev under Turbopack (vercel/next.js#99789; `next build` is
-  fine). Don't move them to 16.4 until a release fixes it (A33).
+- Web `next` and `eslint-config-next` are exact pins (`15.5.31`). Move them together.
+- The landing's `next`, `eslint-config-next` and `@next/third-parties` are `^16.5.3`. Move them
+  together. Next 16.4.0 and 16.4.1 break Pages Router dev under Turbopack (vercel/next.js#99789).
 - The root `package.json` overrides `jose` to `^5`: the upload route crashed at module load with
   jose 6 under `jwks-rsa`. Revisit when firebase-admin bumps `jwks-rsa`.
 - The root `package.json` overrides `vite` to `^6.4.4`. Only Vitest uses Vite; neither app does.
@@ -413,13 +429,15 @@ the captures when the platform's screens change. They come from the dev build on
   `@vitejs/devtools` peer brings in `@vitejs/devtools-vitest`, which peers back on `vitest`. Vite 7
   and 8 also want `@types/node` `^20.19`, and npm then hoists a `@types/node` 26 to the root
   above web's 20.17. Revisit with web's `@types/node` move (A25).
-- Web's `vitest` is `^4.1.11`, not 5: Vitest 5 declares `@types/node` `^22 || >=24` as a peer and
+- Web's `vitest` is `^4.1.12`, not 5: Vitest 5 declares `@types/node` `^22 || >=24` as a peer and
   web is on `^20` (A25).
 - `next lint` is deprecated in Next 15.5 and removed in 16; the codemod to the ESLint CLI is part
   of web's Next 16 move (A25). The landing already lints with `eslint .`.
-- Next 16's `next dev` writes an `AGENTS.md` into the app unless `next.config.ts` sets
-  `agentRules: false`. The landing sets it (D8); web needs the same line after its Next 16 move
-  (A25). The repo's agent rules are the root `CLAUDE.md`, with a root `AGENTS.md` pointing there.
+- Next 16's `next dev` writes an `AGENTS.md` into the app unless `next.config.ts` sets both
+  `agentRules: false` and, since 16.5, `experimental.agentUpgrade: false` (which also stops a dev
+  server or build that an agent runs from halting on an upgrade notice). The landing sets both (D8);
+  web needs the same after its Next 16 move (A25). The repo's agent rules are the root `CLAUDE.md`,
+  with a root `AGENTS.md` pointing there.
 
 ## The Windows dev machine
 
