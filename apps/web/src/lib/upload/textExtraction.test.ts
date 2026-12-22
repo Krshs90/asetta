@@ -116,6 +116,37 @@ describe("extractAssessmentsBasic", () => {
     expect(extractAssessmentsBasic("Office hours are on Tuesdays.", LOCAL_DATE)).toEqual([]);
   });
 
+  it("gives an assessment with no weight of its own a weight of 0", () => {
+    const text = "Lab 2 due 20/10/2026\nProject due 01/12/2026 (30%)";
+    expect(
+      extractAssessmentsBasic(text, LOCAL_DATE).map((a) => [a.assignmentName, a.weight]),
+    ).toEqual([
+      ["Lab 2", 0],
+      ["Project", 30],
+    ]);
+  });
+
+  it("reads a weight after a long description without taking an earlier assessment's", () => {
+    const description =
+      "The write-up covers the method, the data collected and what the results mean for the client. ".repeat(
+        3,
+      );
+    const text = [
+      "Quiz 1 due 10/01/2026 (10%)",
+      "Lab 2 due 20/10/2026",
+      description.trim(),
+      "Worth 15% of the final grade",
+      "Project due 01/12/2026 (30%)",
+    ].join("\n");
+    expect(
+      extractAssessmentsBasic(text, LOCAL_DATE).map((a) => [a.assignmentName, a.weight]),
+    ).toEqual([
+      ["Quiz 1", 10],
+      ["Lab 2", 15],
+      ["Project", 30],
+    ]);
+  });
+
   it("reads a decimal weight", () => {
     const [assessment] = extractAssessmentsBasic("Quiz 1 due 10/13/2026 (12.5%)", LOCAL_DATE);
     expect(assessment.weight).toBe(12.5);
