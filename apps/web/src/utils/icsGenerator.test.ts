@@ -27,13 +27,15 @@ const unfold = (ics: string) => ics.replaceAll("\r\n ", "");
 describe("generateICSFile", () => {
   it("wraps the events in a calendar named after the semester", () => {
     const ics = generateICSFile([], "Fall 2026", NOW);
-    expect(ics.split("\r\n")).toEqual([
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Asetta//Fall 2026 Calendar//EN",
-      "CALSCALE:GREGORIAN",
-      "END:VCALENDAR",
-    ]);
+    expect(ics).toBe(
+      [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Asetta//Fall 2026 Calendar//EN",
+        "CALSCALE:GREGORIAN",
+        "END:VCALENDAR",
+      ].join("\r\n") + "\r\n",
+    );
   });
 
   it("separates lines with CRLF only", () => {
