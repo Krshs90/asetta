@@ -5,13 +5,37 @@ import type { EmailContent } from "../../../lib/emailTemplates";
 const VARIANTS = [
   ["Reminder, due in 3 days", "email=reminder"],
   ["Reminder, due tomorrow", "email=reminder&days=1"],
+  ["Reminder, five assessments on one day", "email=reminder&count=5"],
+  [
+    "Reminder, five assessments over three days (a late one catching up)",
+    "email=reminder&count=5&days=1,3",
+  ],
   ["Welcome, verified address (Google sign-up)", "email=welcome&name=Sam%20Lee"],
   ["Welcome, unverified address (password sign-up)", "email=welcome"],
   ["Confirm a notification address", "email=confirm"],
 ];
 
+const SAMPLES = [
+  { assessmentTitle: "Quiz 4", courseName: "MATH 1200", dueTime: "09:00" },
+  { assessmentTitle: "Essay outline", courseName: "ENGL 1080", dueTime: "17:00" },
+  { assessmentTitle: "Lab report 2", courseName: "CHEM 1010", dueTime: "23:59" },
+  { assessmentTitle: "Assignment 3", courseName: "CIS 2750", dueTime: "23:59" },
+  { assessmentTitle: "Reading response 5", courseName: "HIST 1010", dueTime: "23:59" },
+];
+
+/** The local day `days` from now, as YYYY-MM-DD. */
+function localDate(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 function render(req: NextApiRequest, appUrl: string): EmailContent | null {
-  const { email, name, days } = req.query;
+  const { email, name, days, count } = req.query;
   if (email === "welcome") {
     return welcomeEmail(typeof name === "string" ? name : undefined, appUrl);
   }
@@ -19,22 +43,15 @@ function render(req: NextApiRequest, appUrl: string): EmailContent | null {
     return confirmAddressEmail(`${appUrl}/confirm-email?uid=preview&token=preview`, appUrl);
   }
   if (email === "reminder") {
-    const daysUntilDue = Math.max(0, Math.min(30, Number(days ?? 3) || 0));
-    const due = new Date();
-    due.setDate(due.getDate() + daysUntilDue);
-    const dueDate = [
-      due.getFullYear(),
-      String(due.getMonth() + 1).padStart(2, "0"),
-      String(due.getDate()).padStart(2, "0"),
-    ].join("-");
+    const inDays = String(days ?? 3)
+      .split(",")
+      .map((value) => Math.max(0, Math.min(30, Number(value) || 0)));
+    const total = Math.max(1, Math.min(SAMPLES.length, Number(count ?? 1) || 1));
     return reminderEmail(
-      {
-        assessmentTitle: "Lab report 2",
-        courseName: "CHEM 1010",
-        dueDate,
-        dueTime: "23:59",
-        daysUntilDue,
-      },
+      SAMPLES.slice(0, total).map((sample, index) => {
+        const daysUntilDue = inDays[Math.min(index, inDays.length - 1)];
+        return { ...sample, dueDate: localDate(daysUntilDue), daysUntilDue };
+      }),
       appUrl,
     );
   }

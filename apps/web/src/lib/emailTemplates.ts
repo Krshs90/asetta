@@ -58,7 +58,7 @@ const FONT =
 
 // Email's own sizes: heading, assessment name, body, footer (standards.md, "Email").
 const HEADING = `margin:0;font-family:${FONT};font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.5px;color:${LIGHT.text};`;
-const TITLE = `margin:0;font-family:${FONT};font-size:16px;line-height:24px;font-weight:600;color:${LIGHT.text};`;
+const TITLE = `font-family:${FONT};font-size:16px;line-height:24px;font-weight:600;color:${LIGHT.text};`;
 const BODY = `font-family:${FONT};font-size:14px;line-height:22px;color:${LIGHT.text};`;
 const BODY_MUTED = `font-family:${FONT};font-size:14px;line-height:22px;color:${LIGHT.muted};`;
 const CAPTION = `margin:0;font-family:${FONT};font-size:12px;line-height:18px;color:${LIGHT.muted};`;
@@ -66,11 +66,24 @@ const CAPTION = `margin:0;font-family:${FONT};font-size:12px;line-height:18px;co
 /** Collapses whitespace so stored text can't break a subject line or the layout. */
 const oneLine = (value: string): string => value.replace(/\s+/g, " ").trim();
 
-/** "today", "tomorrow" or "in N days": the subject and the heading say it the same way. */
-function dueInWords(days: number): string {
-  if (days <= 0) return "today";
-  if (days === 1) return "tomorrow";
-  return `in ${days} days`;
+/**
+ * "today", "tomorrow" or "in N days": the subject and the heading say it the same way. Reminders
+ * for different days share an email only when a late one catches up.
+ */
+function dueInWords(first: number, last: number): string {
+  if (first !== last) return last <= 1 ? "today and tomorrow" : `in the next ${last} days`;
+  if (last <= 0) return "today";
+  if (last === 1) return "tomorrow";
+  return `in ${last} days`;
+}
+
+/** "A", "A and B", "A, B and C", then "A, B, C and N more". */
+function firstFew(names: string[]): string {
+  const more = names.length - 3;
+  const parts = more > 0 ? [...names.slice(0, 3), `${more} more`] : names;
+  return parts.length === 1
+    ? parts[0]
+    : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
 /**
@@ -171,13 +184,24 @@ ${content}
 </html>`;
 }
 
-export function reminderEmail(details: ReminderDetails, appUrl = DEFAULT_APP_URL): EmailContent {
-  const title = oneLine(details.assessmentTitle);
-  const course = oneLine(details.courseName);
-  const dueIn = dueInWords(details.daysUntilDue);
-  const due = formatDue(details.dueDate, details.dueTime);
+/** One email for all of a student's `reminders` (at least one), listed in the order given. */
+export function reminderEmail(
+  reminders: ReminderDetails[],
+  appUrl = DEFAULT_APP_URL,
+): EmailContent {
+  const items = reminders.map((reminder) => ({
+    title: oneLine(reminder.assessmentTitle),
+    course: oneLine(reminder.courseName),
+    due: formatDue(reminder.dueDate, reminder.dueTime),
+  }));
+  const days = reminders.map((reminder) => reminder.daysUntilDue);
+  const dueIn = dueInWords(Math.min(...days), Math.max(...days));
   const heading = `Due ${dueIn}`;
-  const subject = course ? `${title} for ${course} is due ${dueIn}` : `${title} is due ${dueIn}`;
+  const [{ title, course, due }] = items;
+  const only = items.length === 1;
+  const subject = only
+    ? `${title}${course ? ` for ${course}` : ""} is due ${dueIn}`
+    : `${items.length} assessments are due ${dueIn}`;
   const dashboardUrl = `${appUrl}/dashboard`;
   // Straight to the reminders group
   const settingsUrl = `${appUrl}/settings#reminders`;
@@ -185,22 +209,29 @@ export function reminderEmail(details: ReminderDetails, appUrl = DEFAULT_APP_URL
 
   const content = `<tr><td style="padding-bottom:16px;"><h1 class="fg" style="${HEADING}">${heading}</h1></td></tr>
 <tr><td class="panel" style="padding:20px;border-radius:16px;background-color:${LIGHT.panel};">
-<p class="fg" style="${TITLE}">${escapeHtml(title)}</p>
-${course ? `<p class="muted" style="margin:0;${BODY_MUTED}">${escapeHtml(course)}</p>\n` : ""}<p class="fg" style="margin:8px 0 0 0;${BODY}">${escapeHtml(due)}</p>
+${items
+  .map(
+    (
+      item,
+      index,
+    ) => `<p class="fg" style="margin:${index === 0 ? "0" : "20px 0 0 0"};${TITLE}">${escapeHtml(item.title)}</p>
+${item.course ? `<p class="muted" style="margin:0;${BODY_MUTED}">${escapeHtml(item.course)}</p>\n` : ""}<p class="fg" style="margin:8px 0 0 0;${BODY}">${escapeHtml(item.due)}</p>`,
+  )
+  .join("\n")}
 </td></tr>
 <tr><td style="padding-top:24px;">${button("Open Asetta", dashboardUrl)}</td></tr>`;
 
   const html = renderLayout({
     appUrl,
     title: subject,
-    preheader: `Due ${due}.`,
+    preheader: only ? `Due ${due}.` : `${firstFew(items.map((item) => item.title))}.`,
     content,
     footer: `${escapeHtml(footerText)}<br>${footerLink("Manage reminders in Settings", settingsUrl)}`,
   });
 
   const text = [
     heading,
-    [title, course, due].filter(Boolean).join("\n"),
+    ...items.map((item) => [item.title, item.course, item.due].filter(Boolean).join("\n")),
     `Open Asetta: ${dashboardUrl}`,
     `${footerText}\nManage reminders in Settings: ${settingsUrl}`,
   ].join("\n\n");

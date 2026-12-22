@@ -70,7 +70,8 @@ export interface ReminderMailer {
    * reminder: a broken login must not use up its tries.
    */
   canSend(): Promise<boolean>;
-  send(to: string, details: ReminderDetails): Promise<void>;
+  /** One email for all of a student's `reminders` (at least one). */
+  send(to: string, reminders: ReminderDetails[]): Promise<void>;
   /** Closes the Gmail connections once the run has nothing left to send. */
   close(): void;
 }
@@ -105,7 +106,7 @@ export function createReminderMailer(): ReminderMailer {
   let login: Promise<boolean> | undefined;
   return {
     canSend: () => (login ??= checkLogin()),
-    send: (to, details) => deliver(pool, to, reminderEmail(details)),
+    send: (to, reminders) => deliver(pool, to, reminderEmail(reminders)),
     close: () => pool.close(),
   };
 }

@@ -95,18 +95,17 @@ The repo is public (`P541M/asetta`). What its settings do:
     users whose `nextReminderAt` is a timestamp; one read per 1,000 users each) decide first whether
     anyone lacks it; only then is every user doc read. Every user doc gets the field when it is
     created, so normally nobody does.
-  - Every run reads only the users whose `nextReminderAt` has come, sends their due reminders,
-    and moves `nextReminderAt` to their next 9:30, or about 20 minutes on while a failed send
-    waits to retry. A user with reminders off is moved on too. Calling the route twice in a row
-    sends nothing new.
-  - **Throughput:** a run handles 10 due users at once (`USERS_AT_ONCE` in
-    `lib/reminderCron.ts`); one user's reminders still go out one after another. For each user
-    it lists the semesters, then reads, from every semester at once, only the assessments due in
-    the range a reminder can come from (`reminderDueDates`: the reminder day is today or one of
-    the 2 catch-up days) and only the fields a reminder uses. The run's emails share a pool of 3
-    Gmail connections (`createReminderMailer` in `lib/email.ts`), closed when the run ends.
-    A run's time grows with the users due in it, not with the user count (measurements:
-    "Baseline").
+  - Every run reads only the users whose `nextReminderAt` has come, sends each one email that lists
+    every reminder due (`reminderEmail` in `lib/emailTemplates.ts`), and moves `nextReminderAt` to
+    their next 9:30, or about 20 minutes on while a failed send waits to retry. A user with
+    reminders off is moved on too. Calling the route twice in a row sends nothing new.
+  - **Throughput:** a run handles 10 due users at once (`USERS_AT_ONCE` in `lib/reminderCron.ts`),
+    and sends each at most one email. For each user it lists the semesters, then reads, from every
+    semester at once, only the assessments due in the range a reminder can come from
+    (`reminderDueDates`: the reminder day is today or one of the 2 catch-up days) and only the
+    fields a reminder uses. The run's emails share a pool of 3 Gmail connections
+    (`createReminderMailer` in `lib/email.ts`), closed when the run ends. A run's time grows with
+    the users due in it, not with the user count (measurements: "Baseline").
   - **A broken Gmail login holds reminders, it doesn't lose them.** The login is checked once per
     run, before the first reminder is claimed, and not at all when there is nothing to send. If it
     fails, or a Gmail setting is missing, the run counts no tries and looks at the same users about
@@ -130,24 +129,28 @@ The repo is public (`P541M/asetta`). What its settings do:
   `confirmed`; a marker without `finishedAt` means a run died during the step: delete it and the
   next run redoes it (users already confirmed are skipped).
   [#78](https://github.com/P541M/asetta/issues/78) removes the step.
-- **Records:** `notifications/{uid}_{assessmentId}_{targetDay}`. A run claims a reminder in a
-  transaction (status `sending`, with `attempts` and `lastAttemptAt`) before sending, then marks
-  it `sent` or `failed` (with the error message). Only `sent` blocks it for good, so overlapping
-  runs can't both send one. A failed send is retried by a later run at least 20 minutes on, up to
-  3 attempts; a claim whose run died is taken over after 10 minutes. Older records keyed by day
-  count (`{uid}_{assessmentId}_{days}`) are still in the collection; nothing reads or deletes them.
+- **Records:** one per reminder, `notifications/{uid}_{assessmentId}_{targetDay}`. A run claims all
+  of a user's unsent reminders in one transaction (status `sending`, with `attempts` and
+  `lastAttemptAt`) before sending, emails only those, then marks them all `sent` or `failed` (with
+  the error message) in one batch. Only `sent` blocks a reminder for good, so overlapping runs can't
+  both send one, and an assessment that comes due later the same day gets an email without the ones
+  already sent. A failed email is retried by a later run at least 20 minutes on, up to 3 attempts
+  for each reminder; a claim whose run died is taken over after 10 minutes. Older records keyed by
+  day count (`{uid}_{assessmentId}_{days}`) are still in the collection; nothing reads or deletes
+  them.
 - **Run summary:** every run writes `cronRuns/{YYYY-MM-DD}`, keyed by the UTC day of the run.
-  `runs`, `sent` and `failed` are that day's totals; `sweptAt` is when that day's first run
-  scheduled the users without a `nextReminderAt`; `lastRun` is the latest run (`startedAt`,
-  `finishedAt`, `durationMs`, `scheduled` (users the day's sweep scheduled, or null after it),
-  `users` (users whose `nextReminderAt` had come), `sent`, `failed`, `held` (reminders waiting
-  because the Gmail login failed), `userErrors`, and `error`, the message that stopped the run,
-  or null). Read it in the Firestore console; it outlives the 1-hour log window. No doc for a day
-  means no run got past the secret check and reached Firestore that day: look in the logs for a
-  401 or a startup error (within the hour). The route also returns the summary as JSON.
+  `runs`, `sent` and `failed` are that day's totals (`sent`, `failed` and `held` count emails, not
+  the reminders in them); `sweptAt` is when that day's first run scheduled the users without a
+  `nextReminderAt`; `lastRun` is the latest run (`startedAt`, `finishedAt`, `durationMs`,
+  `scheduled` (users the day's sweep scheduled, or null after it), `users` (users whose
+  `nextReminderAt` had come), `sent`, `failed`, `held` (waiting because the Gmail login failed),
+  `userErrors`, and `error`, the message that stopped the run, or null). Read it in the Firestore
+  console; it outlives the 1-hour log window. No doc for a day means no run got past the secret
+  check and reached Firestore that day: look in the logs for a 401 or a startup error (within the
+  hour). The route also returns the summary as JSON.
 - **Failures** go to `console.error` without email addresses: `Reminder cron: email login failed`
   (SMTP `code` and `responseCode`) or, with a Gmail setting missing, which one; `send failed`
-  (uid, assessment ID, attempt, the same codes), `could not process a user` (uid, error;
+  (uid, each assessment ID and attempt, the same codes), `could not process a user` (uid, error;
   that user's `nextReminderAt` isn't moved, so the next run tries again), `could not schedule new
   users` (the day's sweep; the run goes on for users who already have a `nextReminderAt`, and the
   next run sweeps again), `sent, but could not record it`, `could not save the run summary`, and
@@ -496,7 +499,7 @@ The latest numbers to compare a change against. Update the ones a change moves.
   158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route
   included), `/settings` 280, `/onboarding` 271. A dashboard fetches the other tabs after first paint
   and the semester drag list when its menu opens.
-- **Tests** (2026-12-21): 47 suites, 1,214 tests in each of the two time zones (2,428 in all). The rules
+- **Tests** (2026-12-21): 47 suites, 1,228 tests in each of the two time zones (2,456 in all). The rules
   suite has 47 cases.
 - **`npm audit --omit=dev`** (2026-12-21): 6 vulnerabilities (5 high, 1 moderate), and the same 6 with
   dev dependencies. Dependabot: 6 open alerts (3 high, 2 medium, 1 low). "Dependencies and `npm audit`"

@@ -53,7 +53,7 @@ describe("createReminderMailer", () => {
     const pool = latestPool();
     const sendOne = async (to: string) => {
       expect(await mailer.canSend()).toBe(true);
-      await mailer.send(to, details);
+      await mailer.send(to, [details]);
     };
     await Promise.all([sendOne("a@example.test"), sendOne("b@example.test")]);
     await sendOne("c@example.test");
@@ -99,7 +99,7 @@ describe("createReminderMailer", () => {
     const pool = latestPool();
     expect(await mailer.canSend()).toBe(false);
     expect(logged.mock.calls[0][0]).toContain("EMAIL_APP_PASSWORD");
-    await expect(mailer.send("a@example.test", details)).rejects.toThrow("EMAIL_APP_PASSWORD");
+    await expect(mailer.send("a@example.test", [details])).rejects.toThrow("EMAIL_APP_PASSWORD");
     expect(pool.verify).not.toHaveBeenCalled();
     expect(pool.sendMail).not.toHaveBeenCalled();
     logged.mockRestore();
@@ -130,7 +130,7 @@ describe("on the emulators (npm run dev:local)", () => {
     const printed = vi.spyOn(console, "log").mockImplementation(() => {});
     const mailer = createReminderMailer();
     expect(await mailer.canSend()).toBe(true);
-    await mailer.send("a@example.test", details);
+    await mailer.send("a@example.test", [details]);
 
     expect(latestPool().verify).not.toHaveBeenCalled();
     expect(latestPool().sendMail).not.toHaveBeenCalled();
@@ -144,7 +144,7 @@ describe("on the emulators (npm run dev:local)", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8080");
     const mailer = createReminderMailer();
-    await mailer.send("a@example.test", details);
+    await mailer.send("a@example.test", [details]);
     expect(latestPool().sendMail).toHaveBeenCalledTimes(1);
   });
 });
