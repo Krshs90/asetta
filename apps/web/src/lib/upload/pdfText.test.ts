@@ -29,7 +29,7 @@ describe("pdfText", () => {
     expect(firstText).not.toContain("MATH 2050");
   });
 
-  describe("small files read back to back, as the upload route reads them", () => {
+  describe("small files read at the same time, as the upload route reads them", () => {
     let dir = "";
     beforeAll(() => {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), "asetta-pdftext-"));
@@ -39,10 +39,12 @@ describe("pdfText", () => {
     it("reads each one as itself", async () => {
       const codes = ["CIS 3760", "MATH 2050", "HIST 1010"];
       codes.forEach((code, i) => fs.writeFileSync(path.join(dir, `${i}.pdf`), outline(code)));
+      const texts = await Promise.all(
+        codes.map((_, i) => pdfText(fs.readFileSync(path.join(dir, `${i}.pdf`)))),
+      );
       for (const [i, code] of codes.entries()) {
-        const text = await pdfText(fs.readFileSync(path.join(dir, `${i}.pdf`)));
-        expect(text).toContain(code);
-        for (const other of codes.filter((c) => c !== code)) expect(text).not.toContain(other);
+        expect(texts[i]).toContain(code);
+        for (const other of codes.filter((c) => c !== code)) expect(texts[i]).not.toContain(other);
       }
     });
   });

@@ -1,12 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import type { Fields, Files } from "formidable";
-import fs from "fs";
 import { getAdmin } from "../../lib/firebase-admin";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { pdfText } from "../../lib/upload/pdfText";
-import { assessmentsFromText, courseBreakdown } from "../../lib/upload/extract";
-import { GeminiLimitError } from "../../lib/upload/gemini";
+import { courseBreakdown } from "../../lib/upload/extract";
 import {
   formField,
   formFiles,
@@ -15,7 +12,8 @@ import {
   parseForm,
   removeTempFiles,
 } from "../../lib/upload/form";
-import { ExtractedAssessment, parseLocalDate } from "../../lib/upload/normalize";
+import { parseLocalDate } from "../../lib/upload/normalize";
+import { processFiles } from "../../lib/upload/processFiles";
 import {
   MAX_FILES_PER_UPLOAD,
   MAX_FILE_BYTES,
@@ -152,59 +150,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    let processedFiles = 0;
-    let failedFiles = 0;
-    // Files extraction ran on (Gemini, or the regex fallback): the ones the day's count keeps
-    let countedFiles = 0;
-    // Files Gemini refused for its own daily quota or its rate limit
-    let quotaFiles = 0;
-    let rateLimitedFiles = 0;
-    const saved: ExtractedAssessment[] = [];
     const processingStartTime = Date.now();
-
-    for (const fileData of uploadedFiles) {
-      try {
-        let extractedText: string;
-        try {
-          extractedText = await pdfText(fs.readFileSync(fileData.filepath));
-        } catch (error) {
-          console.error("Upload: could not parse a PDF", { uid: userId, error });
-          failedFiles++;
-          continue;
-        }
-
-        let assessments: ExtractedAssessment[];
-        try {
-          assessments = await assessmentsFromText(extractedText, localDate);
-        } catch (error) {
-          if (!(error instanceof GeminiLimitError)) throw error;
-          failedFiles++;
-          if (error.limit === "DAILY_QUOTA_EXCEEDED") quotaFiles++;
-          else rateLimitedFiles++;
-          continue;
-        }
-        countedFiles++;
-
-        const assessmentsRef = adminDb.collection(
-          `users/${userId}/semesters/${semesterId}/assessments`,
-        );
-        const batch = adminDb.batch();
-        for (const assessment of assessments) {
-          batch.set(assessmentsRef.doc(), {
-            ...assessment,
-            createdAt: new Date(),
-            sourceFile: fileData.originalFilename || "unknown.pdf",
-          });
-        }
-        await batch.commit();
-
-        saved.push(...assessments);
-        processedFiles++;
-      } catch (error) {
-        console.error("Upload: could not process a file", { uid: userId, error });
-        failedFiles++;
-      }
-    }
+    const assessmentsRef = adminDb.collection(
+      `users/${userId}/semesters/${semesterId}/assessments`,
+    );
+    const { processedFiles, failedFiles, countedFiles, quotaFiles, rateLimitedFiles, saved } =
+      await processFiles(uploadedFiles, {
+        uid: userId,
+        localDate,
+        save: async (file, assessments) => {
+          const batch = adminDb.batch();
+          for (const assessment of assessments) {
+            batch.set(assessmentsRef.doc(), {
+              ...assessment,
+              createdAt: new Date(),
+              sourceFile: file.originalFilename || "unknown.pdf",
+            });
+          }
+          await batch.commit();
+        },
+      });
 
     // An unreadable PDF never reached Gemini, and a file Gemini refused for its own quota or rate
     // limit got nothing (the rate-limit notice retries the same files): neither counts.

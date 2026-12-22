@@ -16,6 +16,12 @@ export const MAX_TOTAL_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB per request
 export const MAX_FILES_PER_UPLOAD = 10;
 /** Per account, per UTC day: each file can cost a Gemini call from the shared quota. */
 export const MAX_FILES_PER_DAY = 20;
+/**
+ * Files of one upload read at the same time. Each is a Gemini call, and Gemini's requests-per-minute
+ * limit is one pool for every student: a file it refuses gets nothing. Three finish a full upload in
+ * four rounds and leave room in that pool for someone else's.
+ */
+export const FILES_AT_ONCE = 3;
 
 export const ACCEPTED_MIME_TYPE = "application/pdf";
 
