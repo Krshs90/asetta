@@ -138,6 +138,29 @@ describe("extractAssessmentsBasic", () => {
     }
   });
 
+  it.each([
+    ["Lab 3 Dec 2026 (10%)", "Lab 3"],
+    ["Week 10 May 2026: assessment worth 10%", null],
+  ])("flags a number that could be a label's or the day: %s", (text, name) => {
+    const assessments = extractAssessmentsBasic(text, LOCAL_DATE);
+    expect(assessments).toEqual([
+      expect.objectContaining({ dueDate: LOCAL_DATE, needsReview: true, weight: 10 }),
+    ]);
+    if (name) expect(assessments[0].assignmentName).toBe(name);
+  });
+
+  it.each([
+    ["Lab 3 due 5 Dec 2026", "Lab 3", "2026-12-05"],
+    ["Lab 3 5 Dec 2026", "Lab 3", "2026-12-05"],
+    ["Lab 3: 5 Dec 2026", "Lab 3", "2026-12-05"],
+    ["Lab due 3 Dec 2026", "Lab", "2026-12-03"],
+    ["Final Exam 12 Dec 2026", "Exam", "2026-12-12"],
+  ])("tells the label's number from the day in %j", (text, assignmentName, dueDate) => {
+    const [assessment] = extractAssessmentsBasic(text, LOCAL_DATE);
+    expect(assessment).toMatchObject({ assignmentName, dueDate });
+    expect(assessment.needsReview).toBeUndefined();
+  });
+
   it("flags an impossible date for review on the local day, not the UTC day", () => {
     const text = "MATH 1010 Calculus\n\nMidterm exam\nDate: Sep 31, 2026, 7:00 PM";
     expect(extractAssessmentsBasic(text, LOCAL_DATE)).toEqual([

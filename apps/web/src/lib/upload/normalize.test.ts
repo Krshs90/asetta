@@ -76,6 +76,34 @@ describe("parseDueDate", () => {
     expect(parseDueDate(input)).toBeNull();
   });
 
+  describe("a number that could be a label's or the day", () => {
+    it.each([
+      ["Lab 3 Dec 2026"],
+      ["Week 10 May 2026"],
+      ["Quiz 2 Nov. 2026"],
+      ["Assignment 4 October 2026"],
+      ["Assignment #4 October 2026"],
+      ["CIS 3760 midterm 2 Mar 2026"],
+    ])("is null in %j, rather than a guess", (input) => {
+      expect(parseDueDate(input)).toBeNull();
+    });
+
+    it.each([
+      ["3 Dec 2026", "2026-12-03"],
+      ["Lab 3 due 5 Dec 2026", "2026-12-05"],
+      ["Lab 3 5 Dec 2026", "2026-12-05"],
+      ["Lab 3: 5 Dec 2026", "2026-12-05"],
+      ["Lab: 3 Dec 2026", "2026-12-03"],
+      ["Lab 3rd December 2026", "2026-12-03"],
+      ["Lab 3 Dec 5, 2026", "2026-12-05"],
+      ["Final exam 12 Dec 2026", "2026-12-12"],
+      ["Thursday 3 Dec 2026", "2026-12-03"],
+      ["Quiz\n3 Dec 2026", "2026-12-03"],
+    ])("reads the day in %j as %s", (input, expected) => {
+      expect(parseDueDate(input)).toBe(expected);
+    });
+  });
+
   describe("a day and month that could swap", () => {
     it("is null without the document's order, rather than a guess", () => {
       expect(parseDueDate("03/04/2026")).toBeNull();

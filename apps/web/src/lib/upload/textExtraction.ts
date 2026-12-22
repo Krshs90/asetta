@@ -7,6 +7,7 @@ import {
   RawExtractedAssessment,
   UNKNOWN_COURSE,
   detectDateOrder,
+  labelOrDay,
   normalizeExtractedAssessment,
 } from "./normalize";
 
@@ -17,11 +18,15 @@ const DATE_FORMS = [
   /\d{4}[\/-]\d{1,2}[\/-]\d{1,2}/,
   /(?<!\d)\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}/,
   /\w+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}/,
-  /\d{1,2}\s+[A-Za-z]+\.?,?\s+\d{4}/,
+  /(?<!\d)\d{1,2}\s+[A-Za-z]+\.?,?\s+\d{4}/,
 ];
 const DATE_TEXT = DATE_FORMS.map((form) => form.source).join("|");
 
 const HAS_DATE = new RegExp(DATE_TEXT, "i");
+
+/** The date found at `index` with up to two words before it, which say what its number counts. */
+const withWordsBefore = (text: string, index: number, date: string): string =>
+  (text.slice(0, index).match(/(?:[A-Za-z]+[ \t]+){1,2}#?$/)?.[0] ?? "") + date;
 
 export function extractAssessmentsBasic(
   extractedText: string,
@@ -29,15 +34,17 @@ export function extractAssessmentsBasic(
 ): ExtractedAssessment[] {
   const found: RawExtractedAssessment[] = [];
   const assignmentPattern = new RegExp(
-    `([Aa]ssignment|[Qq]uiz|[Tt]est|[Ee]xam|[Pp]roject|[Pp]aper|[Ll]ab)\\s*(\\d*)\\s*[-:\\.]*\\s*([Dd]ue|[Dd]eadline|[Ss]ubmission)?\\s*[-:\\.]*\\s*(${DATE_TEXT})(\\s*at\\s*(\\d{1,2}:\\d{2}\\s*[APap][Mm])|\\s*(\\d{1,2}:\\d{2}))?`,
+    `([Aa]ssignment|[Qq]uiz|[Tt]est|[Ee]xam|[Pp]roject|[Pp]aper|[Ll]ab)\\s*(\\d+(?!\\d))?\\s*[-:\\.]*\\s*([Dd]ue|[Dd]eadline|[Ss]ubmission)?\\s*[-:\\.]*\\s*(${DATE_TEXT})(\\s*at\\s*(\\d{1,2}:\\d{2}\\s*[APap][Mm])|\\s*(\\d{1,2}:\\d{2}))?`,
     "gi",
   );
   const sections = extractedText.split(/\n{2,}/);
   let match;
   while ((match = assignmentPattern.exec(extractedText)) !== null) {
+    const dateIndex = match.index + match[0].indexOf(match[4]);
+    const dueDate = withWordsBefore(extractedText, dateIndex, match[4]);
     found.push({
-      assignmentName: `${match[1]} ${match[2] || ""}`,
-      dueDate: match[4],
+      assignmentName: `${match[1]} ${match[2] ?? labelOrDay(dueDate) ?? ""}`,
+      dueDate,
       dueTime: match[6] || match[7],
       weight: extractWeight(extractedText, match[0]),
     });
@@ -95,7 +102,7 @@ export function extractCourseName(text: string): string | null {
 function extractDate(text: string): string | undefined {
   for (const form of DATE_FORMS) {
     const match = text.match(form);
-    if (match) return match[0];
+    if (match) return withWordsBefore(text, match.index!, match[0]);
   }
   return undefined;
 }
