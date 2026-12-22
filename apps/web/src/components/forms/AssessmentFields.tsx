@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { MAX_YEAR, MIN_YEAR } from "../../lib/upload/normalize";
 import type { EditErrors, EditValues } from "../../utils/assessmentEdit";
 import StatusSelect from "../tables/assessments/StatusSelect";
 import CourseCombobox from "../ui/CourseCombobox";
@@ -116,7 +117,12 @@ const AssessmentFields = ({
             showWeight ? "list-md:col-span-3" : "list-md:col-span-4",
           )}
         >
-          <Input {...input("dueDate")} type="date" />
+          <Input
+            {...input("dueDate")}
+            type="date"
+            min={`${MIN_YEAR}-01-01`}
+            max={`${MAX_YEAR}-12-31`}
+          />
         </Field>
       )}
       <Field

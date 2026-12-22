@@ -45,8 +45,8 @@ export const DEFAULT_DUE_TIME = "23:59";
 export const MAX_ASSESSMENT_NAME_LENGTH = 200;
 
 // Years outside this range are misreads (page numbers, ISBNs), not due dates.
-const MIN_YEAR = 2000;
-const MAX_YEAR = 2099;
+export const MIN_YEAR = 2000;
+export const MAX_YEAR = 2099;
 
 const MONTHS = [
   "january",

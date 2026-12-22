@@ -95,6 +95,19 @@ describe("workloadByWeek", () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys).toHaveLength(21);
   });
+
+  it("ignores out-of-range years so a bad saved date does not explode the chart", () => {
+    const weeks = workloadByWeek([
+      makeAssessment({ id: "bad-far", dueDate: "202703-03-25", weight: 20 }),
+      makeAssessment({ id: "bad-early", dueDate: "0026-01-15", weight: 10 }),
+      makeAssessment({ id: "ok-a", dueDate: "2026-12-02", weight: 15 }),
+      makeAssessment({ id: "ok-b", dueDate: "2026-12-09", weight: 25 }),
+    ]);
+    expect(weeks.map(({ key, weight, count }) => [key, weight, count])).toEqual([
+      ["2026-11-29", 15, 1],
+      ["2026-12-06", 25, 1],
+    ]);
+  });
 });
 
 describe("weekKeyOf", () => {

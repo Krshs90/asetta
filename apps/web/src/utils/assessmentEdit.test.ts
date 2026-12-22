@@ -69,6 +69,15 @@ describe("checkEdit", () => {
       },
     });
   });
+
+  it.each(["0026-01-15", "1999-12-31", "2100-01-01", "202703-03-25"])(
+    "refuses a due date outside 2000 to 2099 (%j)",
+    (dueDate) => {
+      expect(check({ dueDate })).toEqual({
+        errors: { dueDate: "Enter a year from 2000 to 2099" },
+      });
+    },
+  );
 });
 
 describe("a new assessment", () => {

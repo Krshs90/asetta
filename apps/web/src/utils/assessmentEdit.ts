@@ -1,3 +1,4 @@
+import { MAX_YEAR, MIN_YEAR } from "../lib/upload/normalize";
 import type { Assessment, AssessmentStatus } from "../types/assessment";
 import { validateCourseName } from "./courseName";
 import { matchingCourse } from "./courseSuggestions";
@@ -56,7 +57,14 @@ export function checkEdit(
   const courseError = validateCourseName(values.courseName);
   if (courseError) errors.courseName = courseError;
 
-  if (!values.dueDate) errors.dueDate = "Pick a date";
+  if (!values.dueDate) {
+    errors.dueDate = "Pick a date";
+  } else {
+    const year = Number(values.dueDate.split("-")[0]);
+    if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
+      errors.dueDate = `Enter a year from ${MIN_YEAR} to ${MAX_YEAR}`;
+    }
+  }
   if (!values.dueTime) errors.dueTime = "Pick a time";
 
   const weight = Number(values.weight);

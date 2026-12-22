@@ -1,3 +1,4 @@
+import { MAX_YEAR, MIN_YEAR } from "../lib/upload/normalize";
 import type { Assessment } from "../types/assessment";
 import { dateString, parseLocalDateTime } from "./dateUtils";
 
@@ -53,7 +54,10 @@ export const weekKeyOf = (date: Date): string => dateString(sundayOf(date));
  * the term show. Weeks step by calendar days, so each starts on a Sunday at midnight.
  */
 export function workloadByWeek(assessments: Assessment[]): WorkloadWeek[] {
-  const list = dated(assessments);
+  const list = dated(assessments).filter((a) => {
+    const year = Number(a.dueDate.split("-")[0]);
+    return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
+  });
   if (list.length === 0) return [];
 
   const starts = list.map((a) => sundayOf(parseLocalDateTime(a.dueDate, a.dueTime)));
