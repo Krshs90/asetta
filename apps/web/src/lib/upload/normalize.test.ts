@@ -183,7 +183,7 @@ describe("parseWeight", () => {
     ["none", 0],
     [null, 0],
     [undefined, 0],
-  ])("reads %j as %s", (input, expected) => {
+  ])("reads %s as %s", (input, expected) => {
     expect(parseWeight(input)).toBe(expected);
   });
 });
