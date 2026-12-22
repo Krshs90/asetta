@@ -2108,3 +2108,8 @@ Oldest first. One entry per session: date, branch, items, what changed, what's l
 - **What moved:** the Firebase steps, corrected, and when CI runs, to `docs/ops.md`. Deploys, CI, reminders and the file list were already there and in `CLAUDE.md`, so they were cut.
 - **Checked against the code, no errors found:** `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `PRODUCT.md`, `AGENTS.md` and `.github/`. The README was rendered by GitHub's own Markdown service and looked at in light, dark and at 390px.
 - **Not checked:** the steps for your own Firebase project, on a real one.
+
+### 2026-12-21 · the founder's request: the platform's page titles (`docs/readme`)
+
+- **Done:** every title is now `{Page} | Asetta` in sentence case, as on the marketing site, and the default is "Asetta | Know what's due. Know what you need." The rule is in `standards.md` ("Conventions"). The descriptions of the reset password, onboarding and dashboard pages are in plain words. `DashboardLayout`'s unused default title and description are gone, and both props are required.
+- **Checked:** the verification loop (2,380 tests, page sizes unchanged), and every page's title in a browser on `dev:local`: signed out, after sending a reset link, signed in on each tab and Settings, and in onboarding with a new account.

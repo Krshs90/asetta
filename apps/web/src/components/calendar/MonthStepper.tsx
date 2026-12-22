@@ -7,7 +7,7 @@ interface MonthStepperProps {
   onNext: () => void;
 }
 
-/** Which month the calendar shows: one control, as the course menu is on the Grades tab. */
+/** Which month the calendar shows, as one control. */
 const MonthStepper = ({ label, onPrevious, onNext }: MonthStepperProps) => (
   <div
     role="group"

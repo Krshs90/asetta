@@ -12,7 +12,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       {/* defaultTheme stays "light": System is an explicit opt-in, so nobody's appearance changes without their action (zero drift - see standards.md) */}
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
         <Head>
-          <title>Asetta - Academic Dashboard</title>
+          <title>{"Asetta | Know what's due. Know what you need."}</title>
           <meta
             name="description"
             content="Upload your course outlines and Asetta tracks every assessment, deadline and grade."

@@ -64,7 +64,7 @@ const ConfirmEmail = () => {
 
   return (
     <AuthShell
-      title="Asetta - Confirm Email"
+      title="Confirm email | Asetta"
       description="Confirm the address your Asetta reminders go to."
       heading={COPY[view].heading}
       subheading={COPY[view].subheading}

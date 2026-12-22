@@ -47,8 +47,8 @@ const ResetPassword = () => {
   if (sentTo) {
     return (
       <AuthShell
-        title="Asetta - Reset Password"
-        description="Reset your Asetta account password to regain access to your academic dashboard."
+        title="Reset password | Asetta"
+        description="Reset the password you use to sign in to Asetta."
         heading="Check your inbox"
         subheading="Follow the link in the email to set a new password"
       >
@@ -78,8 +78,8 @@ const ResetPassword = () => {
 
   return (
     <AuthShell
-      title="Asetta - Reset Password"
-      description="Reset your Asetta account password to regain access to your academic dashboard."
+      title="Reset password | Asetta"
+      description="Reset the password you use to sign in to Asetta."
       heading="Reset password"
       subheading="Enter your email and we'll send you a link to reset your password"
     >

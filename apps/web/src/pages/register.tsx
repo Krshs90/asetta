@@ -73,7 +73,7 @@ const Register = () => {
 
   return (
     <AuthShell
-      title="Asetta - Sign Up"
+      title="Sign up | Asetta"
       description="Create an Asetta account to track your courses, deadlines and grades."
       heading="Create your account"
       subheading="Upload a course outline and every deadline in it is tracked for you."
