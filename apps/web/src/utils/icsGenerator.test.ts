@@ -52,6 +52,20 @@ describe("generateICSFile", () => {
     expect(eventLines(ics)).toHaveLength(2);
   });
 
+  it("leaves out assessments whose due date still needs review", () => {
+    const ics = generateICSFile(
+      [
+        makeAssessment({ id: "ok", assignmentName: "Midterm" }),
+        makeAssessment({ id: "placeholder", assignmentName: "Research participation", needsReview: true }),
+      ],
+      "Fall 2026",
+      NOW,
+    );
+    const events = eventLines(ics);
+    expect(events).toHaveLength(1);
+    expect(field(events[0], "UID")).toBe("ok@asetta.app");
+  });
+
   it("starts at the due moment in floating local time, the same in every zone", () => {
     const lines = onlyEvent({ dueDate: "2026-10-15", dueTime: "14:30" });
     expect(field(lines, "DTSTART")).toBe("20261015T143000");

@@ -57,7 +57,14 @@ const CalendarView = ({
   const dueThisMonth = assessments.filter((a) => a.dueDate.startsWith(monthKey));
   const toDo = dueThisMonth.filter((a) => !isCompletedStatus(a.status));
 
+  const unconfirmedCount = useMemo(
+    () => assessments.filter((a) => a.needsReview).length,
+    [assessments],
+  );
+  const [exportedSkipped, setExportedSkipped] = useState(0);
+
   const handleExport = () => {
+    setExportedSkipped(unconfirmedCount);
     const blob = new Blob([generateICSFile(assessments, selectedSemester)], {
       type: "text/calendar",
     });
@@ -99,6 +106,13 @@ const CalendarView = ({
           </>
         }
       />
+
+      {exportedSkipped > 0 && unconfirmedCount > 0 && (
+        <p role="status" className="text-body text-muted-foreground">
+          Left out {exportedSkipped} {exportedSkipped === 1 ? "assessment" : "assessments"} because{" "}
+          {exportedSkipped === 1 ? "its due date still needs confirmation" : "their due dates still need confirmation"}.
+        </p>
+      )}
 
       <CalendarGrid
         cursor={cursor}

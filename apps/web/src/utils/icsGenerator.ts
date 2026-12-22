@@ -15,7 +15,9 @@ export function generateICSFile(
     "CALSCALE:GREGORIAN",
   ];
 
-  assessments.forEach((assessment) => {
+  assessments
+    .filter((assessment) => !assessment.needsReview)
+    .forEach((assessment) => {
     const startDateTime = formatFloatingDateTime(assessment.dueDate, assessment.dueTime);
     // One hour long; a late due time ends on the next day
     const endDateTime = formatFloatingDateTime(assessment.dueDate, assessment.dueTime, 1);
