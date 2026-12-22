@@ -15,7 +15,7 @@ The platform moves to `app.asetta.me` and the marketing site to `asetta.me` ([th
 
 1. This file.
 2. The app's `CLAUDE.md` (`apps/web/CLAUDE.md` or `apps/landing/CLAUDE.md`).
-3. `apps/web/standards.md`, before any change in the platform.
+3. `apps/web/standards.md`: Part 1 before any change in the platform, and Part 2 before changing anything a student sees (a screen, its copy, an email).
 4. The [GitHub issue](https://github.com/P541M/asetta/issues) you're working on, comments included, when picking up work.
 5. `docs/ops.md`, for deploys, the cron, env vars, Firestore rules and npm.
 
@@ -64,7 +64,7 @@ Add a dependency to one app with `npm install <pkg> -w apps/web` (or `-w apps/la
 
 ## Verification loop
 
-Every task, both apps, before work is called done:
+Every task, both apps, before work is called done. A change to Markdown files alone needs only `npm run check:copy`; CI runs the rest on the pull request.
 
 ```bash
 npm run lint && npm run format:check && npm run check:copy && npm run typecheck && npm test && npm run build

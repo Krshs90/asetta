@@ -1,8 +1,9 @@
 # Asetta Engineering & Design Standards
 
 **This file is the single source of truth for code norms and UI styling/theming on the main
-platform.** Read it before writing or reviewing any code. If a change conflicts with this file,
-either the change is wrong or this file must be updated in the same change; never let them drift.
+platform.** Read Part 1 before writing or reviewing any code, and Part 2 before changing or reviewing
+anything a student sees (a screen, its copy, an email). If a change conflicts with this file, either
+the change is wrong or this file must be updated in the same change; never let them drift.
 It holds current rules only; history lives in git, closed issues and pull requests. The verification
 loop and the writing rules are in the root `CLAUDE.md`.
 
@@ -72,8 +73,8 @@ All new code follows these.
   collection lists the keys a client may write, with a type and a size cap. A new field the
   client writes needs a rules change and a case in `src/rules/firestore.rules.test.ts`
   (`npm run test:rules`), and the rules deploy after the app (`docs/ops.md`). Write only the
-  fields you mean to change, never a whole object read back from Firestore (the old edit row
-  wrote the doc's own `id`).
+  fields you mean to change, never a whole object read back from Firestore (it can
+  carry keys that aren't fields, such as the doc's own `id`).
 - **A failed load shows an error state, never a spinner that waits forever.** A page that needs
   the user doc returns `ui/LoadErrorScreen` on `userDocError` (the dashboard layout, Settings,
   onboarding). It stays out of `_app`, where its UI imports would land in every page's shared
@@ -97,11 +98,36 @@ All new code follows these.
 - No dead code: unused exports, unreachable branches, and "just in case" props get deleted, not
   commented out. (Deliberate exception: `src/pages/index.tsx` is kept as a redirect safety net.)
 - Default a stored or chosen boolean with `??`, never `||` toward `true`: `false || true` is
-  `true`, which once saved switched-off reminders as on.
+  `true`, which would save switched-off reminders as on.
 - Page titles are `{Page} | Asetta` in sentence case, as on the marketing site; `_app.tsx`'s default
   is `Asetta | ` and the tagline. A `<title>` holds one string, never text beside an expression.
 - Comments explain constraints the code can't express (see the adjust-state-during-render note in
   `components/layout/Sidebar.tsx`), never narrate what the next line does.
+
+### Dates and extracted assessments
+
+- **Due dates are local calendar days**: day counts come from `getDaysUntil`
+  (`utils/dateUtils.ts`), which counts calendar days in the viewer's timezone (due tomorrow is
+  "Due tomorrow" at any hour) and goes negative once the due moment passes. Stored
+  `dueDate`/`dueTime` pairs are parsed only via `parseLocalDateTime`, never
+  `new Date("YYYY-MM-DD")` (UTC midnight, the wrong local day for most users) or
+  `` new Date(`${date}T${time}`) `` (Safari's strict parser rejects unpadded times). The one
+  exception is the ICS export (`utils/icsGenerator.ts`): it writes floating wall-clock time, so
+  it does its date math in UTC, where no DST gap can shift it. On the server, which has no
+  viewer, a stored date and time become an instant only in `lib/reminderSchedule.ts`, in the
+  user's stored `timeZone`; it is the only module that imports the time zone library
+  (`@date-fns/tz`). Anything
+  that renders time-relative text reads the clock from `hooks/useNow` (ticks each minute and on
+  tab wake), so labels on a page left open overnight stay true.
+- **Extracted assessments are stored only through `normalizeExtractedAssessment`**
+  (`lib/upload/normalize.ts`), for Gemini and the regex fallback alike: a real calendar
+  `dueDate`, a padded 24-hour `dueTime`, a weight from 0 to 100, trimmed and capped names. An
+  assessment without a usable date (unreadable, impossible, a day and month that could swap, or a
+  day that could be a label's number, as in "Lab 3 Dec 2026") is kept with `needsReview: true`,
+  dated the uploader's local today (the upload form sends it; the server never uses its own UTC
+  day). A flagged row shows "Check the due date" (`NEEDS_REVIEW_LABEL` in `utils/urgency.ts`) in
+  place of the urgency label, is never a course's next deadline and gets no reminder; saving the
+  row's edit clears the flag.
 
 ### API routes and server code
 
@@ -120,7 +146,9 @@ All new code follows these.
   doc's tree, the docs whose ID is the uid (`singleAccountDocPaths`) and those whose ID starts with
   `{uid}_` (`UID_PREFIXED_COLLECTIONS`). A new collection keyed by the uid joins one of those lists
   in the same change, or deleted accounts leave it behind. Key such docs by the uid, or by `{uid}_`
-  and more; never by a value the deletion can't find from the uid.
+  and more; never by a value the deletion can't find from the uid. The route
+  (`pages/api/account/delete.ts`) refuses a sign-in older than 5 minutes (`isRecentSignIn`) and deletes
+  the data first and the sign-in last, so a failure part way leaves an account that can try again.
 - **Email goes only to an address its owner proved**: reminders use the chosen `email` only
   when it is the account's own or equals `verifiedEmail` (`utils/notificationEmail.ts`), else the
   account email. Addresses saved before the confirm link existed count as confirmed (set once by
@@ -293,8 +321,9 @@ are what make Asetta look like Asetta and not a default shadcn app:
 ### Motion
 
 - **Two motions: a fade and a pop-in** (founder call). `animate-fade-in` (150ms) for something that
-  appears in answer to the student, `animate-scale-in` (120ms, with a fade) for what opens: a menu, a
-  met password rule. Both ease out and stop. Nothing bounces, overshoots, slides in, or shrinks when
+  appears in answer to the student, `animate-scale-in` (120ms, with a fade) for a menu that opens and a
+  password rule that is met. Dialogs and popovers open with no animation ("Overlays"). Both ease out
+  and stop. Nothing bounces, overshoots, slides in, or shrinks when
   it is pressed; a pressed button only changes color, and a progress bar just has its new length.
 - **No entrance animations on app screens.** Fade-up reveals belong to the marketing site; the
   platform is a tool people open many times a day, so screens appear instantly. Motion is feedback,
@@ -303,9 +332,11 @@ are what make Asetta look like Asetta and not a default shadcn app:
   fired even on static banners that aren't feedback to any action). `ui/alert.tsx` has no entrance
   animation in its base class; this applies to every Alert everywhere, including conditional
   error/success/rate-limit notices, the same instant-appearance rule overlays follow.
-- **`transition-colors` is the only transition on a control**, never `transition-all`, which also
-  animates size and position. The two exceptions move because they show time or state: the
-  rate-limit countdown and the switch's thumb.
+- **Hovering or pressing a control changes only its color** (`transition-colors`), never
+  `transition-all`, which also animates size and position. What else transitions shows time, state or
+  focus: the rate-limit countdown, the switch's thumb, the chevron that opens the sidebar's courses, a
+  text field's focus ring. A hint that shows on hover or focus (a tooltip, the "+" on a calendar day)
+  fades with `transition-opacity`.
 - **Changing the theme or color** cross-fades the page via the View Transitions API (skipped
   under `prefers-reduced-motion`, falls back to instant). `disableTransitionOnChange` stays ON in
   `ThemeProvider`: per-element CSS transitions during a theme flip cause mismatched fades; the
@@ -664,28 +695,6 @@ never duplicated into component state (duplicating it caused a flicker on switch
 - **Urgency labels and tints come from `utils/urgency.ts`** (`daysUntilLabel`,
   `urgencyTextClass`), shared with the course cards; never re-derive the thresholds (3 days or less
   destructive, 7 or less warning, else neutral).
-- **Due dates are local calendar days**: day counts come from `getDaysUntil`
-  (`utils/dateUtils.ts`), which counts calendar days in the viewer's timezone (due tomorrow is
-  "Due tomorrow" at any hour) and goes negative once the due moment passes. Stored
-  `dueDate`/`dueTime` pairs are parsed only via `parseLocalDateTime`, never
-  `new Date("YYYY-MM-DD")` (UTC midnight, the wrong local day for most users) or
-  `` new Date(`${date}T${time}`) `` (Safari's strict parser rejects unpadded times). The one
-  exception is the ICS export (`utils/icsGenerator.ts`): it writes floating wall-clock time, so
-  it does its date math in UTC, where no DST gap can shift it. On the server, which has no
-  viewer, a stored date and time become an instant only in `lib/reminderSchedule.ts`, in the
-  user's stored `timeZone`; it is the only module that imports the time zone library
-  (`@date-fns/tz`). Anything
-  that renders time-relative text reads the clock from `hooks/useNow` (ticks each minute and on
-  tab wake), so labels on a page left open overnight stay true.
-- **Extracted assessments are stored only through `normalizeExtractedAssessment`**
-  (`lib/upload/normalize.ts`), for Gemini and the regex fallback alike: a real calendar
-  `dueDate`, a padded 24-hour `dueTime`, a weight from 0 to 100, trimmed and capped names. An
-  assessment without a usable date (unreadable, impossible, a day and month that could swap, or a
-  day that could be a label's number, as in "Lab 3 Dec 2026") is kept with `needsReview: true`,
-  dated the uploader's local today (the upload form sends it; the server never uses its own UTC
-  day). A flagged row shows "Check the due date" (`NEEDS_REVIEW_LABEL` in `utils/urgency.ts`) in
-  place of the urgency label, is never a course's next deadline and gets no reminder; saving the
-  row's edit clears the flag.
 
 ### Course cards
 
@@ -767,8 +776,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
   chip that is only read hugs its word, while a menu may fill its column; a card's actions are in its
   "..." menu.
 - **The controls never slide over the title**: when both don't fit on a line, the controls take the
-  next one. A title that could shrink under them once left the calendar's arrows unclickable from 640
-  to 848px and 1024 to 1192px.
+  next one. A title that can shrink under them covers the calendar's arrows at some widths, and they
+  can't be clicked.
 - **The calendar is a grid of day cards, and every day is a button** (`CalendarGrid`): it opens
   `DayDialog`, with what is due that day, its statuses to change, a pencil to edit each (the list's
   own form, shown alone in the dialog while it is open; Escape closes the form, not the day), and a
@@ -833,9 +842,8 @@ never duplicated into component state (duplicating it caused a flicker on switch
 - **A student deletes their own account** (the founder's call; Account, last row). `DeleteAccountDialog`
   says what goes, asks for a fresh sign-in (the password, or Google's own window for an account
   without one) and the word "delete" typed out (`isDeleteConfirmed`: case and spaces don't count).
-  The route (`pages/api/account/delete.ts`) refuses a sign-in older than 5 minutes
-  (`isRecentSignIn`), deletes the data first and the sign-in last, so a failure part way leaves an
-  account that can try again, and the client then signs out and loads `/`. The dialog is portaled to
+  What the route does is in Part 1 ("API routes and server code"); the client then signs out and
+  loads `/`. The dialog is portaled to
   `document.body`, because Settings is one form and a form can't hold another. Any other open
   session signs itself out when its user doc disappears (`listenToUserDoc`): its token works for
   up to an hour, and a save in that time would make a new doc for an account that no longer exists.
@@ -929,7 +937,7 @@ never duplicated into component state (duplicating it caused a flicker on switch
   the destructive button). No decorative icons in confirmations. Deleting the account is the one
   that asks for more than a click, so it has its own dialog on the same recipe
   (`settings/DeleteAccountDialog`, "Settings page").
-- Modals that must escape a legacy stacking context (`ExtractionSuccessModal`,
+- Modals that must escape a stacking context (`ExtractionSuccessModal`,
   `ApiLimitReachedModal`) portal to `document.body`; recipe `z-150` still applies.
 - Content-listing overlays (e.g. `DayDialog`) may widen to `max-w-lg`; `max-w-sm` is the
   confirmation-dialog size.
