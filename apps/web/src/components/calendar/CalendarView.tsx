@@ -110,7 +110,10 @@ const CalendarView = ({
       {exportedSkipped > 0 && unconfirmedCount > 0 && (
         <p role="status" className="text-body text-muted-foreground">
           Left out {exportedSkipped} {exportedSkipped === 1 ? "assessment" : "assessments"} because{" "}
-          {exportedSkipped === 1 ? "its due date still needs confirmation" : "their due dates still need confirmation"}.
+          {exportedSkipped === 1
+            ? "its due date still needs confirmation"
+            : "their due dates still need confirmation"}
+          .
         </p>
       )}
 

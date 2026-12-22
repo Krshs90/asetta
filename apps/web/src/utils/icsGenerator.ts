@@ -18,31 +18,31 @@ export function generateICSFile(
   assessments
     .filter((assessment) => !assessment.needsReview)
     .forEach((assessment) => {
-    const startDateTime = formatFloatingDateTime(assessment.dueDate, assessment.dueTime);
-    // One hour long; a late due time ends on the next day
-    const endDateTime = formatFloatingDateTime(assessment.dueDate, assessment.dueTime, 1);
-    // Calendars match re-imported events by UID: changing the domain duplicates them
-    const uid = `${assessment.id}@asetta.app`;
-    const summary = `${assessment.courseName}: ${assessment.assignmentName}`;
-    const description = `Weight: ${assessment.weight}%\nStatus: ${assessment.status}`;
+      const startDateTime = formatFloatingDateTime(assessment.dueDate, assessment.dueTime);
+      // One hour long; a late due time ends on the next day
+      const endDateTime = formatFloatingDateTime(assessment.dueDate, assessment.dueTime, 1);
+      // Calendars match re-imported events by UID: changing the domain duplicates them
+      const uid = `${assessment.id}@asetta.app`;
+      const summary = `${assessment.courseName}: ${assessment.assignmentName}`;
+      const description = `Weight: ${assessment.weight}%\nStatus: ${assessment.status}`;
 
-    icsContent.push(
-      "BEGIN:VEVENT",
-      `UID:${uid}`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART:${startDateTime}`,
-      `DTEND:${endDateTime}`,
-      `SUMMARY:${escapeText(summary)}`,
-      `DESCRIPTION:${escapeText(description)}`,
-      "STATUS:CONFIRMED",
-      "BEGIN:VALARM",
-      "TRIGGER:-PT1H", // Reminder 1 hour before
-      "ACTION:DISPLAY",
-      "DESCRIPTION:Reminder",
-      "END:VALARM",
-      "END:VEVENT",
-    );
-  });
+      icsContent.push(
+        "BEGIN:VEVENT",
+        `UID:${uid}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${startDateTime}`,
+        `DTEND:${endDateTime}`,
+        `SUMMARY:${escapeText(summary)}`,
+        `DESCRIPTION:${escapeText(description)}`,
+        "STATUS:CONFIRMED",
+        "BEGIN:VALARM",
+        "TRIGGER:-PT1H", // Reminder 1 hour before
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Reminder",
+        "END:VALARM",
+        "END:VEVENT",
+      );
+    });
 
   icsContent.push("END:VCALENDAR");
 

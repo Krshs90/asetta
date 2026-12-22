@@ -56,7 +56,11 @@ describe("generateICSFile", () => {
     const ics = generateICSFile(
       [
         makeAssessment({ id: "ok", assignmentName: "Midterm" }),
-        makeAssessment({ id: "placeholder", assignmentName: "Research participation", needsReview: true }),
+        makeAssessment({
+          id: "placeholder",
+          assignmentName: "Research participation",
+          needsReview: true,
+        }),
       ],
       "Fall 2026",
       NOW,
