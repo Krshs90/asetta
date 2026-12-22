@@ -510,7 +510,7 @@ The latest numbers to compare a change against. Update the ones a change moves.
   158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route
   included), `/settings` 280, `/onboarding` 271. A dashboard fetches the other tabs after first paint
   and the semester drag list when its menu opens.
-- **Tests** (2026-12-21): 48 suites, 1,235 tests in each of the two time zones (2,470 in all). The rules
+- **Tests** (2026-12-21): 48 suites, 1,237 tests in each of the two time zones (2,474 in all). The rules
   suite has 47 cases.
 - **`npm audit --omit=dev`** (2026-12-21): 6 vulnerabilities (5 high, 1 moderate), and the same 6 with
   dev dependencies. Dependabot: 6 open alerts (3 high, 2 medium, 1 low). "Dependencies and `npm audit`"

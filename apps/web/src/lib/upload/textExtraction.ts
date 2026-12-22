@@ -38,17 +38,20 @@ export function extractAssessmentsBasic(
     "gi",
   );
   const sections = extractedText.split(/\n{2,}/);
-  let match;
-  while ((match = assignmentPattern.exec(extractedText)) !== null) {
+  const matches = [...extractedText.matchAll(assignmentPattern)];
+  matches.forEach((match, index) => {
     const dateIndex = match.index + match[0].indexOf(match[4]);
     const dueDate = withWordsBefore(extractedText, dateIndex, match[4]);
+    // Each assessment only owns the text up to the next one, so a missing weight reads as 0
+    // instead of the next assessment's.
+    const nextIndex = matches[index + 1]?.index ?? extractedText.length;
     found.push({
       assignmentName: `${match[1]} ${match[2] ?? labelOrDay(dueDate) ?? ""}`,
       dueDate,
       dueTime: match[6] || match[7],
-      weight: extractWeight(extractedText, match[0]),
+      weight: findWeight(extractedText.slice(match.index, nextIndex)),
     });
-  }
+  });
 
   if (found.length === 0) {
     for (const section of sections) {
@@ -64,7 +67,7 @@ export function extractAssessmentsBasic(
             "Assignment from " + section.slice(0, 30).trim() + "...",
           dueDate: extractDate(section),
           dueTime: extractTimeFromSection(section),
-          weight: extractWeight(section),
+          weight: findWeight(section),
         });
       }
     }
@@ -129,17 +132,6 @@ const findWeight = (text: string): string | undefined => {
   const match = text.match(WEIGHT_PATTERN);
   return match?.slice(1).find(Boolean);
 };
-
-function extractWeight(text: string, context?: string): string | undefined {
-  if (context) {
-    const contextIndex = text.indexOf(context);
-    if (contextIndex !== -1) {
-      const weight = findWeight(text.substring(contextIndex, contextIndex + 200));
-      if (weight) return weight;
-    }
-  }
-  return findWeight(text);
-}
 
 function extractTimeFromSection(section: string): string | undefined {
   return section.match(/\d{1,2}:\d{2}(?:\s*[ap]\.?\s*m\b\.?)?/i)?.[0];
