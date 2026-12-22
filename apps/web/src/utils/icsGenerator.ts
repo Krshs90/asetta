@@ -44,8 +44,8 @@ export function generateICSFile(
 
   icsContent.push("END:VCALENDAR");
 
-  // Join with CRLF (required by ICS spec)
-  return icsContent.map(foldLine).join("\r\n");
+  // Join with CRLF (required by ICS spec), ending the last line too
+  return `${icsContent.map(foldLine).join("\r\n")}\r\n`;
 }
 
 const pad = (value: number, width = 2) => String(value).padStart(width, "0");
