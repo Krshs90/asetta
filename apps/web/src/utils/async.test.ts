@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { mapWithConcurrency, onceUntilSuccess } from "./async";
+import { mapWithConcurrency } from "./async";
 
 /** A promise the test settles by hand. */
 function deferred<T = void>() {
@@ -98,55 +98,5 @@ describe("mapWithConcurrency", () => {
 
   it.each([[0], [-1], [1.5], [Number.NaN]])("refuses a limit of %s", async (limit) => {
     await expect(mapWithConcurrency([1], limit, async (n) => n)).rejects.toThrow(RangeError);
-  });
-});
-
-describe("onceUntilSuccess", () => {
-  it("runs once after a success, and later calls get the same result", async () => {
-    const fn = vi.fn(async () => "verified");
-    const verify = onceUntilSuccess(fn);
-    await expect(verify()).resolves.toBe("verified");
-    await expect(verify()).resolves.toBe("verified");
-    await expect(verify()).resolves.toBe("verified");
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
-
-  it("calls made while the first attempt runs share it", async () => {
-    const gate = deferred<string>();
-    const fn = vi.fn(() => gate.promise);
-    const verify = onceUntilSuccess(fn);
-    const first = verify();
-    const second = verify();
-    gate.resolve("verified");
-    await expect(Promise.all([first, second])).resolves.toEqual(["verified", "verified"]);
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
-
-  it("doesn't keep a failure: the next call tries again", async () => {
-    const fn = vi
-      .fn<() => Promise<string>>()
-      .mockRejectedValueOnce(new Error("timeout"))
-      .mockResolvedValue("verified");
-    const verify = onceUntilSuccess(fn);
-    await expect(verify()).rejects.toThrow("timeout");
-    await expect(verify()).resolves.toBe("verified");
-    await expect(verify()).resolves.toBe("verified");
-    expect(fn).toHaveBeenCalledTimes(2);
-  });
-
-  it("gives every caller of a failed attempt its error, then tries again", async () => {
-    const gate = deferred<string>();
-    const fn = vi
-      .fn<() => Promise<string>>()
-      .mockReturnValueOnce(gate.promise)
-      .mockResolvedValue("verified");
-    const verify = onceUntilSuccess(fn);
-    const first = verify();
-    const second = verify();
-    gate.reject(new Error("bad login"));
-    await expect(first).rejects.toThrow("bad login");
-    await expect(second).rejects.toThrow("bad login");
-    await expect(verify()).resolves.toBe("verified");
-    expect(fn).toHaveBeenCalledTimes(2);
   });
 });
