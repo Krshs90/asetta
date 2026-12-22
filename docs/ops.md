@@ -261,7 +261,8 @@ goes with it.
   In development the route also takes `?now=<ISO instant>` and runs as of that moment, so a script
   can walk through each zone's 9:30.
 - **Ports:** 3000, 9099 (Auth) and 8080 (Firestore), from `firebase.json`. `npm run test:rules` uses
-  8080 too, so stop one before starting the other.
+  8080 too, so stop one before starting the other. On Windows the rules suite can leave its
+  emulator running (A155): `curl -X POST http://127.0.0.1:8080/shutdown` stops it.
 - `npx` runs firebase-tools at a pinned version, because it isn't a dependency: 14 and later need the
   emulators' newer Java.
 
@@ -275,7 +276,8 @@ the server, a second copy):
   warning in its log.
 - Give the app the variables `local-env.mjs` sets. `FIREBASE_AUTH_EMULATOR_HOST` and
   `FIRESTORE_EMULATOR_HOST` go together: emulator ID tokens are unsigned and pass only with the first,
-  and the second keeps every server write off production.
+  and the second keeps every server write off production. Set the `NEXT_PUBLIC_` ones before the
+  build, which fixes their values: a build made for another project answers 401 to every token.
 - A production build connects its browser side through a `__FIREBASE_DEFAULTS__` cookie, set on the
   server's origin before the app loads: web-safe base64 (no padding) of
   `{"emulatorHosts":{"auth":"127.0.0.1:9099","firestore":"127.0.0.1:8080"}}`. The page then shows a
@@ -401,6 +403,12 @@ the captures when the platform's screens change. They come from the dev build on
     back avoids touching `node_modules`.
   - `npm audit fix` stops with `ERESOLVE` when a fix for `next` is outside its range. Move the Next
     pins first, then run it.
+  - `npm install <pkg> -w <app>` with no `node_modules` installs that app's packages only. Run
+    `npm ci` afterwards.
+  - An update that moves a whole chain can place the new packages around the old ones before it
+    removes those, and leave two copies of each (firebase-admin 14.7 got two `google-gax`). Compare
+    the lockfile's entries before and after. To fix it, take the old lockfile, delete the entries the
+    update removed, and run `npm install --package-lock-only` in a scratch folder as above.
 - Check the tree with `npm ls --all`. Plain `npm ls` checks top-level dependencies only and
   reports an invalid nested package as valid.
 - npm 10.9 crashes with `Cannot read properties of null (reading 'edgesOut')` when peer
@@ -422,8 +430,17 @@ the captures when the platform's screens change. They come from the dev build on
 - Web `next` and `eslint-config-next` are exact pins (`15.5.31`). Move them together.
 - The landing's `next`, `eslint-config-next` and `@next/third-parties` are `^16.5.3`. Move them
   together. Next 16.4.0 and 16.4.1 break Pages Router dev under Turbopack (vercel/next.js#99789).
-- The root `package.json` overrides `jose` to `^5`: the upload route crashed at module load with
-  jose 6 under `jwks-rsa`. Revisit when firebase-admin bumps `jwks-rsa`.
+- The root `package.json` overrides `jose` to `^5`. `jwks-rsa` 4 (under firebase-admin) asks for
+  jose 6, which is ESM only and loads through Node's `require(esm)`. Where that is off, every route
+  that uses `firebase-admin/auth` crashes at module load (`ERR_REQUIRE_ESM`), as the upload route
+  once did. A local `next start` passes with jose 6, so it proves nothing: drop the override only
+  after a Vercel deployment without it answers 401, not 500, from `/api/upload`.
+- `@firebase/database-types` (under firebase-admin) is held at 1.0.22 by the lockfile alone: 1.0.23
+  brings in `@firebase/util` 1.15.4, which asks for Node 24.12, and we run 22. If an update moves it,
+  npm prints an `EBADENGINE` warning. The package holds only types, so nothing breaks at runtime.
+- `google-auth-library` 11 logs two warnings when a server instance starts with a service account
+  ("The `credentials` option is deprecated", "The `fromJSON` method is deprecated"). They come from
+  inside firebase-admin and Google's own packages, not from our code, and are harmless.
 - The root `package.json` overrides `vite` to `^6.4.4`. Only Vitest uses Vite; neither app does.
   Vitest 4.1 accepts Vite 6 to 8, but npm 10.9 crashes resolving Vite 8: its optional
   `@vitejs/devtools` peer brings in `@vitejs/devtools-vitest`, which peers back on `vitest`. Vite 7

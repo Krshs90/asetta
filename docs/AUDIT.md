@@ -23,7 +23,7 @@ items off and add a session log entry to docs/AUDIT-archive.md when done. Don't 
 
 **Rules:**
 
-- IDs are permanent. Never renumber. New items take the next free number (**next: A155, D19**); split an item as A9a/A9b.
+- IDs are permanent. Never renumber. New items take the next free number (**next: A156, D19**); split an item as A9a/A9b.
 - Dropped items move to the archive struck through with a reason: `~~A24~~ dropped: <why>`.
 - Line numbers in items drift. Search by symbol name.
 - One theme per branch and PR.
@@ -52,7 +52,7 @@ Answered decisions are in the archive ("Answered decisions"); an item that depen
 | next | B30 | A152 | Open source | The license, the setup with no accounts, the contributor docs, the source links and the preview secrets are done (A149, A150, A151, A153, A154). |
 | any | B28 | A98 | One domain | D13 decided: the platform moves to `app.asetta.me`. Touches only config, env and cross-app links, so it can run beside any batch. |
 | any | B29 | A68 | Marketing site: tests | The landing shares no code with the platform, so this runs beside any batch. The redesign (A105, A124 to A128, A27) and Lenis (A90) are done; `lib/grades.ts` is the first thing worth a test. |
-| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59, A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
+| any | | A101 (the founder reads the docs), A14 (a manual check), A26, A28, A39, A40, A42, A45, A46, A49, A52, A55, A59, A61, A63, A64, A70 to A73, A80, A81, A82, A131, A148, A155 | Remaining items | As time allows. Founder calls first: D12, A73, A80 and A81. A64 once the D11 marker has `finishedAt`; A148 after two weeks of good runs; A71 only if spam arrives. |
 
 ## Open items
 
@@ -107,7 +107,7 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Done when:** A21, A22, A23 and A54 are done and the lint rule is on with zero warnings.
 
 - [ ] **A96 · Deprecated packages, dependencies and methods** · M each · risk M · one change per PR
-  - **Packages:** A25 has the list (`@google/generative-ai` to `@google/genai`; `pdf-parse` 1.1.1; Tiptap 2 to 3; firebase 11 to 12; web Next 15 to 16 and `next lint` to the ESLint CLI; firebase-admin's `uuid` chain; `@types/node` 20 to 22), plus A62 (Tiptap's `immediatelyRender` warning).
+  - **Packages:** A25 has the list (`@google/generative-ai` to `@google/genai`; `pdf-parse` 1.1.1; Tiptap 2 to 3; firebase 11 to 12; web Next 15 to 16 and `next lint` to the ESLint CLI; `@types/node` 20 to 22), plus A62 (Tiptap's `immediatelyRender` warning).
   - **Add to A25:** start with a fresh inventory, since A25 was written 2026-10-10: `npm outdated --workspaces`, the `npm warn deprecated` lines from a clean `npm install`, and `npm audit --omit=dev`, recorded in the B27 log. Then search the code for deprecated APIs the upgrades will remove (React 19 and Next 16 deprecations, Firebase calls marked deprecated in the installed types).
   - **Done when:** the inventory shows no deprecated direct dependency and no deprecated API in use, or each one left has a reason in `docs/ops.md` ("Pins to know").
 
@@ -149,7 +149,6 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
     - Tiptap 3 is no longer a security fix: the `mergeAttributes` advisory (GHSA-cp6q-959q-f8rh) now lists 2.27.3 as fixed, and that is the `@tiptap/core` installed. Since A2 the core and StarterKit extensions are 2.27.3 while `@tiptap/react`, `starter-kit`, `pm`, `extension-link` and `extension-placeholder` stay 2.11.7 (`npm audit fix` moved only the transitive ones).
     - firebase 13.5.0 and later clear the `@grpc/grpc-js` high (`~1.14.7`; every release up to 13.4 pins `~1.9.0`, and the fix is 1.13.6), so go to 13.5 or later rather than 12. Why it doesn't apply to us is in the B2 log.
   - Web Next 15 to 16, to match the landing. `next lint` is removed in 16; the codemod is `npx @next/codemod@canary next-lint-to-eslint-cli .`. It also clears the web `postcss` high (Next 15.5.31 pins `postcss` 8.4.31). Set `agentRules` and `experimental.agentUpgrade` to `false`, as the landing does.
-  - The firebase-admin moderates: `uuid` (`@google-cloud/storage` 7 → `gaxios` 6 / `teeny-request` 9), and `glob` with its `minimatch` (`@google-cloud/firestore` 8 → `google-gax` 5 → `rimraf` 5). npm calls them fixable, but `npm audit fix` leaves them; firebase-admin 14.4 and later (in range) move its Google Cloud dependencies up a major (`@google-cloud/storage` 8, `@google-cloud/firestore` 9), so treat it as its own change. It clears 4 of the 10 Dependabot alerts left.
   - `@types/node` is `^20` in web while `engines` says Node 22. (`@types/react` and `@types/react-dom` are one shared 19.3.0 since A2.) Moving it to `^22` also unblocks Vitest 5, which declares `@types/node` `^22 || >=24` as a peer, and the removal of the root `vite` override (B4 log; `docs/ops.md`, "Pins to know").
 
 - [ ] **A26 · Align tooling across the apps** · S · risk L
@@ -274,13 +273,19 @@ Severity is Impeccable's: P0 blocks a task, P1 makes it hard or fails WCAG 2.2 A
   - **Fix:** once `cronRuns` shows about 48 runs a day for two weeks, delete the workflow, then the secret. The daily Vercel cron stays as the backstop.
   - **Done when:** the workflow and the secret are gone and `cronRuns` still shows about 48 runs a day.
 
+- [ ] **A155 · `npm run test:rules` can leave its emulator running on Windows** · S · risk L · found during the firebase-admin update
+  - **Problem:** with Oracle's Java, firebase-tools stops only the launcher, so the Firestore emulator keeps port 8080 after the suite passes and the next `npm run dev:local` stops with "Could not start Firestore Emulator, port taken". `dev-local.mjs` avoids this by asking the emulator to shut down itself; the rules suite doesn't.
+  - **Workaround:** `curl -X POST http://127.0.0.1:8080/shutdown`.
+  - **Fix:** the same request when the rules suite ends (a Vitest global teardown, or a small wrapper script like `dev-local.mjs`).
+  - **Done when:** `npm run test:rules && npm run dev:local` starts on a Windows machine with Oracle's Java.
+
 ## Baseline
 
 The latest numbers to compare against. Every earlier value is in the archive ("Baselines as recorded").
 
-- `npm audit --omit=dev`: 17 vulnerabilities (0 critical, 5 high, 12 moderate) after the Dependabot update (2026-12-21; 24 before it: 3 critical, 6 high, 15 moderate); the same 17 with dev dependencies (34 before). Dependabot: 10 of the 63 open alerts stay (3 high, 6 medium, 1 low). Why each stays is in that session log.
-- `apps/web` build (Next 15.5.31, the same sizes as 15.5.27 after `feat/account-deletion`, 2026-12-21): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
-- Tests (after `feat/local-setup`, 2026-12-21): 46 suites, 1,185 tests per zone, all passing (2,370 across the two zones). The rules suite (`npm run test:rules`): 47 cases.
+- `npm audit --omit=dev`: 6 vulnerabilities (0 critical, 5 high, 1 moderate) after firebase-admin 14.7 (2026-12-21; 17 before it: 5 high, 12 moderate); the same 6 with dev dependencies. Dependabot: 6 of the 63 alerts stay (3 high, 2 medium, 1 low), all on `@grpc/grpc-js` under the firebase client SDK and the `postcss` that web's Next 15 pins. Why each stays is in the Dependabot session log of the same day.
+- `apps/web` build (Next 15.5.31, 2026-12-21; the same sizes after firebase-admin 14.7): First Load JS shared by every page 157 kB; `/login` 167 kB, `/register` 168, `/reset-password` 166, `/confirm-email` 163, `/404` 158, `/dashboard` 146, `/dashboard/*` and `/dashboard/[semester]/*` 276 (the Overview's route included), `/settings` 280 (the account deletion dialog), `/onboarding` 271. A dashboard fetches the other tabs after first paint and the semester drag list when its menu opens.
+- Tests (after `feat/local-setup`, 2026-12-21; the same after firebase-admin 14.7): 46 suites, 1,185 tests per zone, all passing (2,370 across the two zones). The rules suite (`npm run test:rules`): 47 cases.
 - Reminder cron (B15, emulators, a simulated 25 ms per Firestore call): a day's first run with nobody due reads 4 docs at 10 to 500 users (6 at 2,000); a run with 300 of 500 users due takes 13.3 s and 3,514 reads.
 - Firestore reads (B10, emulator rule coverage): a dashboard load reads the user doc once and writes nothing; a day's first load also writes `lastLogin` once.
 - Vercel limits: `docs/ops.md`.
